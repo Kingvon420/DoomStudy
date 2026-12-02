@@ -1,0 +1,1639 @@
+<title>Nova Atlantis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: the city fills the screen; a thin inscription bar on top, a dock at the bottom, glass sheets for Reels / Senate / Citizens. One deep-sea look by choice. */
+:root {
+  --abyss: #041320;
+  --glass: rgba(6, 24, 36, .88);
+  --glass-2: rgba(10, 34, 50, .92);
+  --line: rgba(224, 180, 96, .32);
+  --ink: #f1e8d4;
+  --muted: #9db3bb;
+  --gold: #e3b45e;
+  --holo: #63f5ff;
+  --crimson: #c0313b;
+  --aye: #7fe0a0;
+  --nay: #ff7a7a;
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-body: "Saira", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--abyss); color: var(--ink); font-family: var(--font-body); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+#city { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#city:active { cursor: grabbing; }
+button { font-family: var(--font-body); }
+button:focus-visible { outline: 2px solid var(--holo); outline-offset: 2px; }
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.mark { display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+.mark h1 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: .14em; color: var(--gold); text-transform: uppercase; }
+#clock { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--holo); }
+.tabs { display: flex; gap: 6px; pointer-events: auto; }
+.tabs button {
+  position: relative; font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; backdrop-filter: blur(6px);
+}
+.tabs b { position: absolute; top: -5px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--crimson); color: #fff; font-size: 10px; line-height: 18px; text-align: center; }
+
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.ticker {
+  margin: 0 auto; max-width: 620px; width: 100%; box-sizing: border-box; min-height: 20px; text-align: center; font-size: 13px; line-height: 1.4;
+  color: var(--ink); text-shadow: 0 1px 8px rgba(0,0,0,.9); text-wrap: balance;
+}
+.ticker:empty { visibility: hidden; }
+.ticker em { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; color: var(--gold); margin-right: 6px; }
+.row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; pointer-events: auto; }
+.ctl { display: flex; gap: 6px; }
+.ctl button { width: 40px; height: 40px; border-radius: 50%; font-size: 18px; font-weight: 600; color: var(--ink); background: var(--glass); border: 1px solid var(--line); cursor: pointer; }
+#spd { font-size: 12px; font-family: var(--font-mono); }
+.primary {
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+  color: #1a1206; background: linear-gradient(180deg, #f3cd7f, #c98f33); border: 1px solid #f7dc9e; border-radius: 999px; padding: 11px 22px; cursor: pointer;
+  box-shadow: 0 0 24px rgba(227,180,94,.35);
+}
+.primary:disabled { filter: grayscale(.7) brightness(.7); cursor: default; box-shadow: none; }
+.primary[hidden] { display: none; }
+.note { margin: 0; text-align: center; font-size: 11.5px; color: var(--muted); text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.note:empty { display: none; }
+
+.card {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100% - 32px)); box-sizing: border-box; background: var(--glass-2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 16px 14px; backdrop-filter: blur(10px); box-shadow: 0 10px 40px rgba(0,0,0,.5); max-height: 52vh; overflow-y: auto;
+}
+.x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
+.eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.card h3, .sheet h3 { margin: 2px 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: .04em; text-wrap: balance; }
+.card p, .sheet p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; max-width: 62ch; }
+.k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin-right: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.chip { font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--ink); }
+.chip.aye { border-color: var(--aye); color: var(--aye); }
+.chip.nay { border-color: var(--nay); color: var(--nay); }
+.chip.love { border-color: #ff8fb6; color: #ff8fb6; }
+.chip.rival { border-color: var(--nay); color: var(--nay); }
+.ghost { font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+
+.session {
+  position: fixed; z-index: 7; left: 50%; top: calc(112px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  width: min(380px, calc(100% - 32px)); box-sizing: border-box; text-align: center; padding: 12px 14px;
+  background: linear-gradient(180deg, #2a0e11, #0a1824); border: 1px solid var(--gold); border-radius: 12px;
+  box-shadow: 0 0 40px rgba(192,49,59,.35); pointer-events: none;
+}
+.s-eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .2em; color: var(--gold); }
+.s-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin: 6px 0 2px; text-wrap: balance; }
+.s-by { font-size: 12px; color: var(--muted); }
+.s-pitch { font-size: 12.5px; margin: 6px 0; line-height: 1.45; }
+.s-votes { display: flex; justify-content: center; gap: 16px; font-family: var(--font-mono); font-size: 14px; }
+.s-votes .a { color: var(--aye); } .s-votes .n { color: var(--nay); }
+.s-faces { display: flex; justify-content: center; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+.s-faces span { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 22px; color: #10161c; opacity: .25; transition: opacity .2s; }
+.s-faces span.on { opacity: 1; }
+.s-faces span.nay { outline: 2px solid var(--nay); }
+.s-verdict { font-family: var(--font-display); font-weight: 900; font-size: 22px; letter-spacing: .2em; margin-top: 8px; min-height: 28px; }
+.s-verdict.pass { color: var(--aye); } .s-verdict.fail { color: var(--nay); }
+
+.sheet {
+  position: fixed; inset: 0; z-index: 10; background: rgba(3,12,20,.94); overflow-y: auto; backdrop-filter: blur(6px);
+  padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet-in { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 24px; letter-spacing: .1em; color: var(--gold); text-transform: uppercase; }
+.sec { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sec h4 { margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.item { background: rgba(255,255,255,.03); border: 1px solid rgba(224,180,96,.16); border-radius: 10px; padding: 12px; min-width: 0; }
+.item .t { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.item .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.item .b { font-size: 13.5px; margin-top: 6px; line-height: 1.45; }
+.verdict { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; }
+.verdict.pass { color: var(--aye); } .verdict.fail { color: var(--nay); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.who { display: flex; gap: 10px; align-items: center; }
+.dot { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; color: #10161c; }
+
+.reel-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#reelCanvas { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 0 60px rgba(99,245,255,.12); max-width: 100%; cursor: pointer; background: #000; }
+.reel-ctl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px; }
+@media (prefers-reduced-motion: reduce) { .s-faces span { transition: none; } }
+</style>
+
+<canvas id="city" aria-label="Nova Atlantis, a city of rings under the sea"></canvas>
+
+<header class="top">
+  <div class="mark"><h1>Nova Atlantis</h1><span id="clock">DIES I · HORA I</span></div>
+  <nav class="tabs" aria-label="Views">
+    <button id="tReels" type="button">Reels<b id="badge" hidden></b></button>
+    <button id="tSenate" type="button">Senate</button>
+    <button id="tCitizens" type="button">Citizens</button>
+  </nav>
+</header>
+
+<aside id="card" class="card" hidden aria-live="polite">
+  <button id="cardX" class="x" type="button" aria-label="Close">×</button>
+  <div id="cardBody"></div>
+</aside>
+
+<div id="session" class="session" hidden aria-live="polite">
+  <div class="s-eyebrow" id="sEyebrow">SENATVS IN SESSION</div>
+  <div class="s-title" id="sTitle"></div>
+  <div class="s-by" id="sBy"></div>
+  <div class="s-pitch" id="sPitch"></div>
+  <div class="s-votes"><span class="a" id="sAye">AYE 0</span><span class="n" id="sNay">NAY 0</span></div>
+  <div class="s-faces" id="sFaces"></div>
+  <div class="s-verdict" id="sVerdict"></div>
+</div>
+
+<footer class="dock">
+  <p id="ticker" class="ticker" aria-live="polite"></p>
+  <div class="row">
+    <div class="ctl">
+      <button id="zOut" type="button" aria-label="Zoom out">−</button>
+      <button id="zIn" type="button" aria-label="Zoom in">+</button>
+      <button id="spd" type="button" aria-label="Change time speed">1×</button>
+    </div>
+    <button id="convene" class="primary" type="button" disabled>Connecting…</button>
+  </div>
+  <p id="dockNote" class="note"></p>
+</footer>
+
+<section id="sheetReels" class="sheet" hidden aria-label="Reels">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>Reels</h2><button class="ghost" type="button" data-close>Back to the city</button></div>
+    <div class="reel-wrap">
+      <canvas id="reelCanvas" width="360" height="640" aria-label="Reel player. Tap for the next reel."></canvas>
+      <div class="reel-ctl">
+        <button id="rPrev" class="ghost" type="button">Previous</button>
+        <button id="rVoice" class="ghost" type="button" hidden>Play with voice</button>
+        <button id="rNext" class="ghost" type="button">Next</button>
+      </div>
+      <p id="reelText" class="note"></p>
+    </div>
+  </div>
+</section>
+
+<section id="sheetSenate" class="sheet" hidden aria-label="Senate">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>Senate</h2><button class="ghost" type="button" data-close>Back to the city</button></div>
+    <p>Every citizen sits in the Senate and Consul Tiberius presides. Each day a few ideas reach the floor: new buildings or new laws. A majority passes them. Ideas that repeat something already built, passed or rejected get voted down, so the city has to keep inventing.</p>
+    <div id="senateBody"></div>
+  </div>
+</section>
+
+<section id="sheetCitizens" class="sheet" hidden aria-label="Citizens">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>Citizens</h2><button class="ghost" type="button" data-close>Back to the city</button></div>
+    <div id="citizensBody" class="grid"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+/* ======================================================================
+   SMALL HELPERS
+   ====================================================================== */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, C30 = Math.cos(Math.PI / 6), K1 = 1.2247, K2 = 0.7071;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const D = d => d * Math.PI / 180;
+const pol = (r, a) => [r * Math.cos(D(a)), r * Math.sin(D(a))];
+const rid = () => Math.random().toString(36).slice(2, 9);
+let seed = 11;
+const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ROMAN = n => { n = Math.max(1, Math.floor(n)); const t = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; };
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const k in props) { if (k === 'class') el.className = props[k]; else if (k === 'style') el.style.cssText = props[k]; else if (k.startsWith('on')) el.addEventListener(k.slice(2), props[k]); else el.setAttribute(k, props[k]); }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+
+/* ======================================================================
+   THE CAST: eight citizens shaped by their city
+   ====================================================================== */
+const CAST = [
+  { id: 'livia', name: 'Livia Aurelia', short: 'LIVIA', role: 'Senator', handle: 'livia.senate', robe: '#f1ece2', trim: '#c0313b', skin: '#c98e6b', hair: '#2b1a12', acc: 'laurel', voice: 'glassy', rate: 1,
+    home: 'insulae_e', work: 'forum', after: 'library', eve: 'baths',
+    goal: 'Open the Curia so any citizen can bring an idea to the floor', belief: 'A city is only as good as its arguments.', mood: 'determined' },
+  { id: 'tiberius', name: 'Tiberius Corvus', short: 'TIBERIUS', role: 'Consul', handle: 'consul.tiberius', robe: '#ece6da', trim: '#7a1f5c', skin: '#b98a6a', hair: '#cfcac2', acc: 'laurel', voice: 'rounded', rate: 0.92,
+    home: 'insulae_w', work: 'forum', after: 'temple', eve: 'baths',
+    goal: 'Keep Atlantis standing for another thousand years', belief: 'Every new idea must prove it is not an old mistake.', mood: 'watchful' },
+  { id: 'marcus', name: 'Marcus Vitruvio', short: 'MARCUS', role: 'Master of Waters', handle: 'marcus.builds', robe: '#9a6a3c', trim: '#e3b45e', skin: '#a8714e', hair: '#1d140e', acc: 'goggles', voice: 'buttery', rate: 1.02,
+    home: 'insulae_w', work: 'fabrica', after: 'harbor', eve: 'macellum',
+    goal: 'Run the whole city on the tides and retire the old furnaces', belief: 'If you can’t measure it, it isn’t real.', mood: 'restless' },
+  { id: 'neria', name: 'Neria', short: 'NERIA', role: 'Oracle of the Core', handle: 'oracle.neria', robe: '#0f5c6b', trim: '#63f5ff', skin: '#8e5f4a', hair: '#0b0b12', acc: 'halo', voice: 'airy', rate: 0.88,
+    home: 'temple', work: 'temple', after: 'harbor', eve: 'temple',
+    goal: 'Hear what the sea has been trying to say for nine thousand years', belief: 'The sea remembers everything we forget.', mood: 'distant' },
+  { id: 'cassius', name: 'Cassius Ferox', short: 'CASSIUS', role: 'Champion of the Colosseum', handle: 'cassius.undefeated', robe: '#b9813e', trim: '#c0313b', skin: '#d0a07c', hair: '#3a2414', acc: 'helmet', voice: 'buttery', rate: 1.1,
+    home: 'insulae_e', work: 'colosseum', after: 'colosseum', eve: 'macellum',
+    goal: 'Win a hundred straight days in the arena', belief: 'Glory is just practice nobody saw.', mood: 'cocky' },
+  { id: 'octavia', name: 'Octavia Nyx', short: 'OCTAVIA', role: 'Merchant Queen', handle: 'octavia.trades', robe: '#5b1f6e', trim: '#e3b45e', skin: '#e2b896', hair: '#120a0a', acc: 'pearls', voice: 'glassy', rate: 1.04,
+    home: 'insulae_e', work: 'macellum', after: 'harbor', eve: 'baths',
+    goal: 'Win a seat on the Senate’s inner council', belief: 'Everything has a price, even a vote.', mood: 'scheming' },
+  { id: 'felix', name: 'Felix Lumen', short: 'FELIX', role: 'Keeper of the Archive', handle: 'felix.archives', robe: '#23345e', trim: '#63f5ff', skin: '#c49a7a', hair: '#5a3a1e', acc: 'specs', voice: 'rounded', rate: 1.06,
+    home: 'insulae_w', work: 'library', after: 'library', eve: 'temple',
+    goal: 'Catalog every idea Atlantis has ever had and find the forgotten ones', belief: 'Nothing is new. It has only been misplaced.', mood: 'nervous' },
+  { id: 'juno', name: 'Juno Maris', short: 'JUNO', role: 'Harbor Captain', handle: 'captain.juno', robe: '#1f7a6a', trim: '#63f5ff', skin: '#7a4b34', hair: '#141010', acc: 'visor', voice: 'airy', rate: 1.04,
+    home: 'insulae_w', work: 'harbor', after: 'pharos', eve: 'macellum',
+    goal: 'Find the outer cities beyond the dome', belief: 'Walls are just doors nobody has opened yet.', mood: 'restless' },
+];
+const BY = Object.fromEntries(CAST.map(c => [c.id, c]));
+const IDS = CAST.map(c => c.id);
+
+/* ======================================================================
+   THE MAP: Plato's rings of land and water, Roman city on top
+   ====================================================================== */
+const LOC = {
+  temple:    { name: 'Temple of Poseidon', r: 0,   a: 0,   hit: 85, desc: 'The Oracle Core hums under a golden dome on the central island. Neria listens to the sea here.' },
+  forum:     { name: 'Forum & Curia',      r: 262, a: 45,  hit: 70, desc: 'Every citizen sits in the Senate. Passed laws glow on the stele by the rostra, a platform decorated with bronze ship prows like Rome’s.' },
+  library:   { name: 'Great Library',      r: 265, a: 160, hit: 60, desc: 'The Archive. Every idea the city has ever had, including the ones it forgot. Felix guards it.' },
+  baths:     { name: 'Thermae',            r: 265, a: 290, hit: 55, desc: 'Hot pools under a copper dome gone green. Most deals in Atlantis close here.' },
+  colosseum: { name: 'Colosseum',          r: 495, a: 225, hit: 100, desc: 'The Ludi Atlantici run every afternoon. Cassius has not lost yet.' },
+  macellum:  { name: 'Macellum',           r: 495, a: 20,  hit: 60, desc: 'The market: pearls, code, spices and gossip, priced in orichalcum.' },
+  fabrica:   { name: 'Waterworks',         r: 495, a: 255, hit: 55, desc: 'The aqueduct ends here and Marcus’s tide turbine turns day and night.' },
+  insulae_e: { name: 'East Insulae',       r: 500, a: 100, hit: 60, desc: 'Apartment blocks with rooftop gardens. Livia, Cassius and Octavia live here.' },
+  insulae_w: { name: 'West Insulae',       r: 500, a: 335, hit: 60, desc: 'Apartment blocks over the canal. Tiberius, Marcus, Felix and Juno live here.' },
+  harbor:    { name: 'Harbor',             r: 705, a: 45,  hit: 70, desc: 'Submarine galleys dock here. Captain Juno runs the port.' },
+  pharos:    { name: 'Pharos',             r: 705, a: 315, hit: 45, desc: 'The lighthouse sweeps the dark beyond the dome. Something out there sometimes answers.' },
+};
+for (const k in LOC) { const [x, y] = pol(LOC[k].r, LOC[k].a); LOC[k].x = x; LOC[k].y = y; LOC[k].id = k; }
+const LOC_IDS = Object.keys(LOC);
+const PLOTS = [
+  { id: 'a1', r: 268, a: 95 }, { id: 'a2', r: 268, a: 205 }, { id: 'a3', r: 268, a: 245 }, { id: 'a4', r: 268, a: 345 }, { id: 'a5', r: 268, a: 8 },
+  { id: 'b1', r: 500, a: 65 }, { id: 'b2', r: 500, a: 157 }, { id: 'b3', r: 500, a: 180 }, { id: 'b4', r: 500, a: 200 }, { id: 'b5', r: 500, a: 280 }, { id: 'b6', r: 500, a: 300 }, { id: 'b7', r: 500, a: 357 },
+  { id: 'c1', r: 700, a: 100 }, { id: 'c2', r: 700, a: 168 }, { id: 'c3', r: 700, a: 195 }, { id: 'c4', r: 700, a: 280 }, { id: 'c5', r: 700, a: 345 }, { id: 'c6', r: 700, a: 10 },
+];
+for (const p of PLOTS) { const [x, y] = pol(p.r, p.a); p.x = x; p.y = y; }
+const PLOT_BY = Object.fromEntries(PLOTS.map(p => [p.id, p]));
+const KINDS = ['tower', 'dome', 'arch', 'garden', 'statue', 'lab', 'theater', 'obelisk'];
+const AVENUES = [45, 135, 225, 315];
+const ROADS = [92, 195, 415, 672];
+const roadR = r => r < 120 ? 92 : r < 340 ? 195 : r < 600 ? 415 : 672;
+
+/* ======================================================================
+   PILOT EPISODE (Day I): where the show starts
+   ====================================================================== */
+function pilotState() {
+  const residents = {};
+  for (const c of CAST) residents[c.id] = { mood: c.mood, goal: c.goal, belief: c.belief, memories: [], rel: {} };
+  const rel = (a, b, v) => { residents[a].rel[b] = v; };
+  rel('livia', 'tiberius', -3); rel('tiberius', 'livia', -3);
+  rel('felix', 'neria', 3); rel('neria', 'felix', 1);
+  rel('cassius', 'juno', 4); rel('juno', 'cassius', 4);
+  rel('octavia', 'marcus', 2); rel('marcus', 'octavia', 2);
+  rel('marcus', 'neria', -2); rel('neria', 'marcus', -1);
+  rel('livia', 'octavia', -1); rel('octavia', 'livia', 1);
+  rel('tiberius', 'neria', 2); rel('neria', 'tiberius', 2);
+  rel('cassius', 'tiberius', 1);
+  const mem = {
+    livia: 'Won the vote to open the Curia to every citizen. Tiberius did not clap.',
+    tiberius: 'Lost the vote on open debate. Told Livia one vote is not a revolution.',
+    marcus: 'Showed Octavia the tide turbine. She asked who pays for it.',
+    neria: 'The tide was restless at dawn. Something is about to change.',
+    cassius: 'Day 1 of 100 won. My second Colosseum was rejected.',
+    octavia: 'Voted with Livia. Everyone noticed. That was the point.',
+    felix: 'Proved the second Colosseum had been proposed forty times before. Returned a scroll to Neria that was not overdue.',
+    juno: 'Saw a light beyond the dome from the Pharos. Not ours.',
+  };
+  for (const id in mem) residents[id].memories.push(mem[id]);
+  const day1 = {
+    n: 1,
+    headline: 'The Curia opens its doors, and the Archive remembers everything',
+    events: [
+      { slot: 'dawn', who: ['neria'], where: 'temple', action: 'Neria lights the Oracle Core and listens to the tide.', quote: { by: 'neria', text: 'The water is restless. Someone is going to change something today.' } },
+      { slot: 'morning', who: ['marcus', 'octavia'], where: 'fabrica', action: 'Marcus shows Octavia his tide turbine prototype.', quote: { by: 'octavia', text: 'Brilliant. Now tell me who pays for it.' } },
+      { slot: 'morning', who: ['cassius', 'juno'], where: 'colosseum', action: 'Cassius trains for day one of his hundred-day streak while Juno heckles.', quote: { by: 'cassius', text: 'Day one of a hundred. Somebody write it down.' } },
+      { slot: 'midday', who: ['livia'], where: 'forum', action: 'Livia argues that any citizen should be able to bring an idea to the floor.', quote: { by: 'livia', text: 'If only senators can speak, we’re just a club with columns.' } },
+      { slot: 'afternoon', who: ['felix', 'livia'], where: 'library', action: 'Felix shows Livia how many ideas Atlantis has already had, and forgotten.', quote: { by: 'felix', text: 'A second Colosseum was proposed forty times before. Forty.' } },
+      { slot: 'afternoon', who: ['juno', 'cassius'], where: 'pharos', action: 'Juno spots a light beyond the dome from the top of the Pharos.', quote: { by: 'juno', text: 'There’s a light out past the dome. It isn’t ours.' } },
+      { slot: 'evening', who: ['tiberius', 'livia'], where: 'baths', action: 'Tiberius and Livia share a very polite, very tense soak.', quote: { by: 'tiberius', text: 'You won today. Don’t mistake one vote for a revolution.' } },
+      { slot: 'night', who: ['felix', 'neria'], where: 'temple', action: 'Felix returns a scroll to the Temple. It was not overdue.', quote: { by: 'felix', text: 'I was just… in the neighborhood. Of the ocean.' } },
+    ],
+    senate: { proposals: [
+      { by: 'livia', title: 'Hanging Gardens of the First Ring', kind: 'garden', pitch: 'Terraced gardens watered by Marcus’s tide pumps, open to every citizen.', votes: { livia: 'aye', tiberius: 'nay', marcus: 'aye', neria: 'aye', cassius: 'aye', octavia: 'aye', felix: 'aye', juno: 'aye' }, reason: 'Tiberius called it frivolous. Everyone else wanted somewhere green to argue.' },
+      { by: 'cassius', title: 'A Second Colosseum', kind: 'theater', pitch: 'One arena is not big enough for my legend.', votes: { livia: 'nay', tiberius: 'nay', marcus: 'nay', neria: 'nay', cassius: 'aye', octavia: 'nay', felix: 'nay', juno: 'aye' }, reason: 'Felix showed it had been proposed forty times. The Senate wants new ideas, not bigger copies.' },
+      { by: 'livia', title: 'Any citizen may bring an idea to the floor', kind: 'law', pitch: 'Open debate: the Curia hears every citizen, not only senators.', votes: { livia: 'aye', tiberius: 'nay', marcus: 'aye', neria: 'nay', cassius: 'aye', octavia: 'aye', felix: 'aye', juno: 'aye' }, reason: 'Octavia’s vote surprised everyone, including Livia.' },
+    ] },
+    reels: [
+      { who: 'livia', where: 'forum', title: 'We opened the doors', lines: ['Today the Curia voted to let anyone bring an idea to the floor.', 'Tiberius looked at me like I had flooded the city.', 'Tomorrow the real work starts. Listening.'], tags: ['#SenateDay', '#NovaAtlantis'] },
+      { who: 'cassius', where: 'colosseum', title: 'Day 1 of 100', lines: ['One win down. Ninety-nine to go.', 'They rejected my second Colosseum. Fine. I’ll fill the first one.', 'Juno says there’s a light past the dome. I say it’s my reflection.'], tags: ['#100Days', '#LudiAtlantici'] },
+      { who: 'felix', where: 'temple', title: 'Confessional: the scroll', lines: ['I returned a scroll to the Temple tonight.', 'It was not overdue.', 'Please don’t show this to Neria.'], tags: ['#Archive', '#Confessional'] },
+    ],
+  };
+  finishProposals(day1);
+  const s = { v: 1, rev: 'pilot', day: 1, residents, buildings: [], laws: [], rejected: [], chronicle: [], days: [] };
+  return applyResults(s, day1, false);
+}
+function finishProposals(day) {
+  for (const p of day.senate.proposals) {
+    let ayes = 0, nays = 0;
+    for (const id of IDS) { if (p.votes[id] === 'aye') ayes++; else { p.votes[id] = 'nay'; nays++; } }
+    p.ayes = ayes; p.nays = nays; p.passed = ayes > nays;
+  }
+}
+function freePlot(s) { const used = new Set(s.buildings.map(b => b.plot)); return PLOTS.find(p => !used.has(p.id)) || null; }
+// Fold a finished day into the city state. Returns a new state.
+function applyResults(prev, day, bumpDay = true) {
+  const s = JSON.parse(JSON.stringify(prev));
+  if (bumpDay) s.day += 1;
+  day.n = s.day;
+  day.senate.proposals.forEach((p, k) => {
+    const votes = `${p.ayes}–${p.nays}`;
+    if (p.passed && p.kind === 'law') s.laws.push({ title: p.title, by: p.by, day: s.day, votes });
+    else if (p.passed) { const plot = freePlot(s); s.buildings.push({ id: `d${s.day}p${k}`, plot: plot ? plot.id : null, kind: p.kind, name: p.title, by: p.by, day: s.day, votes, pitch: p.pitch }); }
+    else s.rejected.push({ title: p.title, by: p.by, day: s.day, votes, reason: p.reason || '' });
+  });
+  if (day.residents) for (const id of IDS) {
+    const u = day.residents[id], r = s.residents[id];
+    if (!u || !r) continue;
+    if (u.mood) r.mood = u.mood;
+    if (u.memory) { r.memories.push(u.memory); r.memories = r.memories.slice(-8); }
+    if (u.goal) r.goal = u.goal;
+    if (u.belief) r.belief = u.belief;
+  }
+  for (const rel of day.relationships || []) {
+    const A = s.residents[rel.a], B = s.residents[rel.b];
+    if (!A || !B) continue;
+    A.rel[rel.b] = clamp((A.rel[rel.b] || 0) + rel.delta, -5, 5);
+    B.rel[rel.a] = clamp((B.rel[rel.a] || 0) + Math.sign(rel.delta) * Math.ceil(Math.abs(rel.delta) / 2), -5, 5);
+  }
+  s.chronicle.push({ day: s.day, headline: day.headline });
+  const { residents, relationships, ...keep } = day;
+  s.days.push(keep);
+  s.days = s.days.slice(-6); s.laws = s.laws.slice(-30); s.rejected = s.rejected.slice(-30); s.chronicle = s.chronicle.slice(-40);
+  s.rev = rid();
+  return s;
+}
+
+/* ======================================================================
+   CANVAS, CAMERA, LIGHT
+   ====================================================================== */
+const cv = $('city'), g = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1, zoom = 0.5, camX = 0, camY = -30, zShift = 0;
+function resize() {
+  W = cv.clientWidth; H = cv.clientHeight;
+  dpr = Math.min(devicePixelRatio || 1, W * H > 600000 ? 1.35 : 1.75);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+}
+function P(x, y, z = 0) { return [W / 2 + ((x - y) * C30 - camX) * zoom, H / 2 + ((x + y) * 0.5 - (z + zShift) - camY) * zoom]; }
+
+let hour = 9.2, LIGHT = 1, NIGHT = 0, GLOW = 0.4, time = 0;
+const rgbCache = new Map();
+const rgbOf = hex => { let c = rgbCache.get(hex); if (!c) { const n = parseInt(hex.slice(1), 16); c = [n >> 16, (n >> 8) & 255, n & 255]; rgbCache.set(hex, c); } return c; };
+let pal = new Map();
+const TINT = [26, 66, 104];
+const EMISSIVE = new Set(['#dba43f', '#86dce2', '#e3b45e']);
+function M(hex, f = 1) {
+  const key = hex + f; let s = pal.get(key);
+  if (s) return s;
+  const c = rgbOf(hex), em = EMISSIVE.has(hex), k = ((em ? 0.72 : 0.46) + (em ? 0.28 : 0.54) * LIGHT) * f, t = NIGHT * (em ? 0.12 : 0.34);
+  s = `rgb(${Math.min(255, c[0] * k * (1 - t) + TINT[0] * t) | 0},${Math.min(255, c[1] * k * (1 - t) + TINT[1] * t) | 0},${Math.min(255, c[2] * k * (1 - t) + TINT[2] * t) | 0})`;
+  pal.set(key, s); return s;
+}
+const rgba = (hex, a) => { const c = rgbOf(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+const mixHex = (a, b, t) => { const x = rgbOf(a), y = rgbOf(b); return `rgb(${lerp(x[0], y[0], t) | 0},${lerp(x[1], y[1], t) | 0},${lerp(x[2], y[2], t) | 0})`; };
+function lightAt(hr) { return Math.pow(clamp(Math.sin((hr - 5.5) / 14 * Math.PI), 0, 1), 0.7); }
+
+const MARBLE = '#efe8d9', MARBLE2 = '#dcd2bf', STONE = '#aca290', STONE2 = '#8f8675', PAVE = '#d2c6ab', TRAV = '#cfbd98', ROOF = '#b5583c',
+  GOLD = '#dba43f', BRONZE = '#a8743a', PATINA = '#4f9e90', GLASS = '#86dce2', SAND = '#d9bc80', LAND = '#b9ad90', LAND2 = '#a99c80',
+  GRASS = '#5f9156', CYPRESS = '#2d5b3d', WATER = '#106f84', WATERD = '#0a4a5c', WALL = '#8c816c', DARK = '#231c17';
+
+/* ======================================================================
+   DRAWING PRIMITIVES (isometric)
+   ====================================================================== */
+function poly(pts, fill) {
+  g.beginPath();
+  for (let i = 0; i < pts.length; i++) { const p = P(pts[i][0], pts[i][1], pts[i][2] || 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.closePath(); g.fillStyle = fill; g.fill();
+}
+const rect = (x, y, w, d, z) => [[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]];
+function box(x, y, z, w, d, h, col, topCol) {
+  const x1 = x + w, y1 = y + d, z1 = z + h;
+  poly([[x1, y, z], [x1, y1, z], [x1, y1, z1], [x1, y, z1]], M(col, 0.8));
+  poly([[x, y1, z], [x1, y1, z], [x1, y1, z1], [x, y1, z1]], M(col, 0.63));
+  poly([[x, y, z1], [x1, y, z1], [x1, y1, z1], [x, y1, z1]], M(topCol || col, 1));
+}
+const boxc = (cx, cy, z, w, d, h, col, topCol) => box(cx - w / 2, cy - d / 2, z, w, d, h, col, topCol);
+// box turned to any angle; returns the visible face info for decorations
+function obox(cx, cy, z, len, wid, h, ang, col) {
+  const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux, hl = len / 2, hw = wid / 2;
+  const c = [[cx - ux * hl - vx * hw, cy - uy * hl - vy * hw], [cx + ux * hl - vx * hw, cy + uy * hl - vy * hw], [cx + ux * hl + vx * hw, cy + uy * hl + vy * hw], [cx - ux * hl + vx * hw, cy - uy * hl + vy * hw]];
+  const nrm = [[-vx, -vy], [ux, uy], [vx, vy], [-ux, -uy]];
+  const faces = [];
+  for (let i = 0; i < 4; i++) {
+    const n = nrm[i];
+    if (n[0] + n[1] <= 0.001) continue;
+    const a = c[i], b = c[(i + 1) % 4];
+    const f = 0.62 + 0.2 * clamp((n[0] - n[1]) / 1.414 * 0.5 + 0.5, 0, 1);
+    poly([[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z + h], [a[0], a[1], z + h]], M(col, f));
+    faces.push({ a, b, n });
+  }
+  poly(c.map(p => [p[0], p[1], z + h]), M(col, 1));
+  return faces;
+}
+function cyl(x, y, z, r, hgt, col, topCol) {
+  const b = P(x, y, z), t = P(x, y, z + hgt), rx = r * K1 * zoom, ry = r * K2 * zoom;
+  g.beginPath(); g.moveTo(t[0] + rx, t[1]); g.lineTo(b[0] + rx, b[1]); g.ellipse(b[0], b[1], rx, ry, 0, 0, Math.PI); g.lineTo(t[0] - rx, t[1]); g.closePath();
+  g.fillStyle = M(col, 0.64); g.fill();
+  if (rx > 2) { g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(t[0] + rx, t[1]); g.lineTo(b[0] + rx, b[1]); g.ellipse(b[0], b[1], rx, ry, 0, 0, Math.PI / 2); g.lineTo(t[0], t[1] + ry); g.closePath(); g.fillStyle = M(col, 0.84); g.fill(); }
+  g.beginPath(); g.ellipse(t[0], t[1], rx, ry, 0, 0, TAU); g.fillStyle = M(topCol || col, 1); g.fill();
+}
+function column(x, y, z, r, hgt, col) {
+  if (r * K1 * zoom < 1.3) {
+    const a = P(x, y, z), b = P(x, y, z + hgt);
+    g.strokeStyle = M(col, 0.85); g.lineWidth = Math.max(1, r * K1 * zoom * 2); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    return;
+  }
+  cyl(x, y, z, r * 1.35, 2, col); cyl(x, y, z + 2, r, hgt - 4, col); cyl(x, y, z + hgt - 2, r * 1.5, 2, col);
+}
+function columns(pts, z, r, hgt, col) { pts.slice().sort((a, b) => (a[0] + a[1]) - (b[0] + b[1])).forEach(p => column(p[0], p[1], z, r, hgt, col)); }
+function dome(x, y, z, r, hgt, col) {
+  const b = P(x, y, z), rx = r * K1 * zoom, ry = r * K2 * zoom, hz = hgt * zoom;
+  g.beginPath(); g.ellipse(b[0], b[1], rx, ry, 0, 0, Math.PI); g.ellipse(b[0], b[1], rx, hz, 0, Math.PI, TAU); g.closePath();
+  g.fillStyle = M(col, 0.72); g.fill();
+  g.beginPath(); g.ellipse(b[0] + rx * 0.22, b[1] - hz * 0.42, rx * 0.5, hz * 0.38, 0, 0, TAU); g.fillStyle = M(col, 1.02); g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 1;
+}
+function cone(x, y, z, r, hgt, col) {
+  const b = P(x, y, z), a = P(x, y, z + hgt), rx = r * K1 * zoom, ry = r * K2 * zoom;
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - rx, b[1]); g.ellipse(b[0], b[1], rx, ry, 0, Math.PI, Math.PI / 2, true); g.closePath(); g.fillStyle = M(col, 0.66); g.fill();
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1] + ry); g.ellipse(b[0], b[1], rx, ry, 0, Math.PI / 2, 0, true); g.closePath(); g.fillStyle = M(col, 0.9); g.fill();
+}
+function pyramid(x, y, z, s, hgt, col) {
+  const a = [x, y, z + hgt];
+  poly([[x + s, y - s, z], [x + s, y + s, z], a], M(col, 0.85));
+  poly([[x - s, y + s, z], [x + s, y + s, z], a], M(col, 0.66));
+}
+function gable(x, y, z, w, d, hgt, col, endCol) {
+  const ym = y + d / 2;
+  poly([[x, y, z], [x + w, y, z], [x + w, ym, z + hgt], [x, ym, z + hgt]], M(col, 0.92));
+  poly([[x, y + d, z], [x + w, y + d, z], [x + w, ym, z + hgt], [x, ym, z + hgt]], M(col, 0.68));
+  poly([[x + w, y, z], [x + w, y + d, z], [x + w, ym, z + hgt]], M(endCol || MARBLE2, 0.82));
+}
+function ellipseW(x, y, z, rx, ry, fill, n = 30) {
+  g.beginPath();
+  for (let i = 0; i <= n; i++) { const t = i / n * TAU, p = P(x + Math.cos(t) * rx, y + Math.sin(t) * ry, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.closePath(); g.fillStyle = fill; g.fill();
+}
+// arched openings on a vertical face running from a to b (world xy), between z0 and z1
+function arches(a, b, z0, z1, n, fill, litFrac = 0, salt = 0) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  for (let i = 0; i < n; i++) {
+    const u0 = (i + 0.2) / n, u1 = (i + 0.8) / n, um = (u0 + u1) / 2, half = (u1 - u0) / 2, rw = half * L, vtop = Math.max(z0 + 1, z1 - rw);
+    const at = (u, v) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, v];
+    const pts = [at(u0, z0), at(u1, z0), at(u1, vtop)];
+    for (let k = 1; k < 8; k++) { const ang = k / 8 * Math.PI; pts.push(at(um + Math.cos(ang) * half, vtop + Math.sin(ang) * rw)); }
+    pts.push(at(u0, vtop));
+    const lit = litFrac > 0 && hash(i * 7 + salt) < litFrac;
+    poly(pts, lit && NIGHT > 0.3 ? rgba('#ffbe6b', 0.35 + NIGHT * 0.55) : M(fill, 1));
+  }
+}
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// window grid on a face of an axis-aligned box: face 'x' at x = const, or 'y' at y = const
+function windows(face, fixed, u0, u1, z0, z1, cols, rows, salt) {
+  const lit = [], dark = [];
+  const du = (u1 - u0) / cols, dz = (z1 - z0) / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const ua = u0 + du * (i + 0.28), ub = u0 + du * (i + 0.72), za = z0 + dz * (j + 0.25), zb = z0 + dz * (j + 0.75);
+    const q = face === 'x' ? [[fixed, ua, za], [fixed, ub, za], [fixed, ub, zb], [fixed, ua, zb]] : [[ua, fixed, za], [ub, fixed, za], [ub, fixed, zb], [ua, fixed, zb]];
+    (hash(salt + i * 13 + j * 7) < 0.55 ? lit : dark).push(q);
+  }
+  const fillQuads = (qs, style) => { if (!qs.length) return; g.beginPath(); for (const q of qs) { q.forEach((pt, k) => { const p = P(pt[0], pt[1], pt[2]); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); } g.fillStyle = style; g.fill(); };
+  fillQuads(dark, M(DARK, 1.4));
+  fillQuads(lit, NIGHT > 0.25 ? rgba('#ffd28a', 0.45 + NIGHT * 0.5) : M(DARK, 1.4));
+}
+
+/* glows: pre-rendered light sprites, added on top */
+const glowCache = new Map();
+function glowSprite(hex) {
+  let c = glowCache.get(hex);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32), [r, gg, b] = rgbOf(hex);
+  gr.addColorStop(0, `rgba(${r},${gg},${b},0.95)`); gr.addColorStop(0.3, `rgba(${r},${gg},${b},0.4)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); glowCache.set(hex, c); return c;
+}
+function glowAt(sx, sy, s, hex, a) {
+  if (a <= 0.01) return;
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a);
+  g.drawImage(glowSprite(hex), sx - s, sy - s, s * 2, s * 2);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+function glow(x, y, z, rad, hex, a = 1) { const p = P(x, y, z); glowAt(p[0], p[1], rad * zoom, hex, a * GLOW); }
+function holoSign(x, y, z, text, hex, size = 15) {
+  const p = P(x, y, z), fs = Math.min(size * zoom * 1.25, size * 1.15);
+  if (fs < 5) return;
+  g.font = `700 ${fs}px Cinzel, Georgia, serif`;
+  const w = g.measureText(text).width + fs * 1.2, hh = fs * 1.7, flick = 0.82 + Math.sin(time * 9 + x) * 0.05;
+  g.globalCompositeOperation = 'lighter';
+  g.fillStyle = rgba(hex, 0.1 * flick); g.fillRect(p[0] - w / 2, p[1] - hh / 2, w, hh);
+  g.strokeStyle = rgba(hex, 0.55 * flick); g.lineWidth = 1; g.strokeRect(p[0] - w / 2, p[1] - hh / 2, w, hh);
+  g.fillStyle = rgba(hex, 0.95 * flick); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, p[0], p[1] + 1);
+  g.globalCompositeOperation = 'source-over'; g.textBaseline = 'alphabetic';
+}
+function holoRing(x, y, z, r, hex) {
+  const p = P(x, y, z);
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(hex, 0.6); g.lineWidth = Math.max(1, 1.5 * zoom);
+  g.setLineDash([6 * zoom, 5 * zoom]); g.lineDashOffset = -time * 20;
+  g.beginPath(); g.ellipse(p[0], p[1], r * K1 * zoom, r * K2 * zoom, 0, 0, TAU); g.stroke();
+  g.setLineDash([]); g.globalCompositeOperation = 'source-over';
+}
+
+/* ======================================================================
+   BUILDINGS: the original city
+   ====================================================================== */
+function drawTemple(b) {
+  const x = b.x, y = b.y;
+  cyl(x, y, 0, 78, 5, STONE); cyl(x, y, 5, 70, 5, MARBLE2); cyl(x, y, 10, 62, 5, MARBLE);
+  const ring = [];
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; ring.push([x + Math.cos(a) * 52, y + Math.sin(a) * 52]); }
+  columns(ring.filter(p => p[0] + p[1] < x + y - 1), 15, 3.6, 46, MARBLE);
+  cyl(x, y, 15, 37, 46, MARBLE2);
+  const dx = x + 26.5, dy = y + 26.5;
+  poly([[dx - 6, dy + 6, 15], [dx + 6, dy - 6, 15], [dx + 6, dy - 6, 40], [dx - 6, dy + 6, 40]], NIGHT > 0.3 ? rgba('#ffc35a', 0.9) : M(GOLD, 0.9));
+  columns(ring.filter(p => p[0] + p[1] >= x + y - 1), 15, 3.6, 46, MARBLE);
+  cyl(x, y, 61, 58, 6, MARBLE); cyl(x, y, 67, 59, 2.5, GOLD);
+  dome(x, y, 69.5, 52, 48, GOLD);
+  glow(x, y, 96, 70, '#ffc35a', 0.35);
+  cyl(x, y, 116, 8, 10, MARBLE); dome(x, y, 126, 8, 7, GOLD);
+  glow(dx, dy, 26, 34, '#ffc35a', 0.9);
+  glow(x, y, 130, 46, '#63f5ff', 1.1);
+  holoSign(x, y - 10, 170, 'ORACVLVM', '#63f5ff', 13);
+}
+function drawForum(b) {
+  const x = b.x, y = b.y;
+  poly(rect(x - 52, y - 44, 104, 88, 0.6), M(PAVE, 1.05));
+  g.strokeStyle = M(PAVE, 0.86); g.lineWidth = Math.max(0.5, zoom * 0.8); g.beginPath();
+  for (let i = 1; i < 8; i++) { const a = P(x - 52 + i * 13, y - 44, 0.6), c = P(x - 52 + i * 13, y + 44, 0.6); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }
+  for (let i = 1; i < 7; i++) { const a = P(x - 52, y - 44 + i * 12.6, 0.6), c = P(x + 52, y - 44 + i * 12.6, 0.6); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }
+  g.stroke();
+  const cA = [], cB = [];
+  for (let i = 0; i <= 8; i++) cA.push([x - 50 + i * 12.5, y - 42]);
+  for (let i = 1; i <= 6; i++) cB.push([x - 50, y - 42 + i * 13]);
+  columns([...cA, ...cB], 0.6, 2.3, 22, MARBLE);
+  box(x - 52, y - 44.5, 22.6, 104, 5, 3, MARBLE); box(x - 52.5, y - 44, 22.6, 5, 88, 3, MARBLE);
+  // the Curia: where the Senate meets
+  box(x - 14, y - 40, 0.6, 42, 28, 32, MARBLE2);
+  gable(x - 16, y - 42, 32.6, 46, 32, 13, ROOF, MARBLE2);
+  poly([[x + 1, y - 12, 0.6], [x + 13, y - 12, 0.6], [x + 13, y - 12, 18], [x + 1, y - 12, 18]], NIGHT > 0.3 ? rgba('#ffb84d', 0.85) : M(BRONZE, 1));
+  columns([[x - 10, y - 6], [x, y - 6], [x + 10, y - 6], [x + 20, y - 6]], 0.6, 2.1, 30, MARBLE);
+  box(x - 14, y - 8, 30.6, 42, 5, 3, MARBLE);
+  // rostra with bronze ship prows, and the stele of laws
+  box(x + 12, y + 14, 0.6, 24, 12, 6, MARBLE2);
+  for (let i = 0; i < 3; i++) poly([[x + 15 + i * 8, y + 26, 2], [x + 19 + i * 8, y + 26, 2], [x + 17 + i * 8, y + 30, 4]], M(BRONZE, 1));
+  box(x - 42, y + 8, 0.6, 10, 5, 20, STONE);
+  const laws = Math.min(state.laws.length, 6);
+  for (let i = 0; i < laws; i++) { const z = 4 + i * 2.6; poly([[x - 41, y + 13.1, z], [x - 33, y + 13.1, z], [x - 33, y + 13.1, z + 1.1], [x - 41, y + 13.1, z + 1.1]], rgba('#63f5ff', 0.5 + GLOW * 0.5)); }
+  glow(x + 7, y - 12, 10, 22, '#ffb84d', 0.6);
+  holoSign(x + 6, y - 26, 72, 'S·P·Q·A', '#63f5ff', 16);
+}
+function drawLibrary(b) {
+  const x = b.x, y = b.y;
+  box(x - 48, y - 26, 0, 96, 52, 6, STONE);
+  box(x - 42, y - 22, 6, 84, 38, 26, MARBLE2);
+  windows('y', y + 16, x - 40, x + 40, 10, 28, 8, 1, 3);
+  const cs = [];
+  for (let i = 0; i <= 9; i++) cs.push([x - 44 + i * 9.8, y + 22]);
+  for (let i = 0; i < 4; i++) cs.push([x + 46, y - 20 + i * 12]);
+  columns(cs, 6, 2.2, 26, MARBLE);
+  box(x - 47, y - 25, 32, 95, 50, 4, MARBLE);
+  dome(x, y - 2, 36, 17, 15, GLASS);
+  glow(x, y - 2, 44, 30, '#63f5ff', 0.8);
+  holoRing(x, y - 2, 66, 26, '#63f5ff');
+  holoSign(x, y, 90, 'ARCHIVVM', '#63f5ff', 13);
+}
+function drawBaths(b) {
+  const x = b.x, y = b.y;
+  box(x - 44, y - 38, 0, 54, 50, 24, MARBLE2);
+  box(x + 10, y - 38, 0, 32, 36, 16, MARBLE2);
+  arches([x - 44, y + 12], [x + 10, y + 12], 3, 20, 4, DARK, 0.7, 5);
+  arches([x + 42, y - 38], [x + 42, y - 2], 2, 13, 3, DARK, 0.7, 9);
+  dome(x - 17, y - 13, 24, 25, 22, PATINA);
+  cyl(x - 17, y - 13, 46, 3, 6, MARBLE);
+  // pool
+  poly(rect(x + 2, y + 16, 44, 28, 0.4), M(STONE, 0.95));
+  poly(rect(x + 5, y + 19, 38, 22, 0.8), NIGHT > 0.2 ? rgba('#3fe6dc', 0.55 + NIGHT * 0.3) : M('#3fb8c0', 1));
+  glow(x + 24, y + 30, 2, 30, '#3fe6dc', 0.7);
+}
+function drawColosseum(b) {
+  const x = b.x, y = b.y, RX = 92, RY = 76, HC = 52;
+  for (let k = 0; k < 6; k++) { const f = 1 - k * 0.075; ellipseW(x, y, HC - 2 - k * 7.4, RX * f, RY * f, M(k % 2 ? STONE : MARBLE2, 1)); }
+  ellipseW(x, y, 2, RX * 0.52, RY * 0.52, M(SAND, 1));
+  ellipseW(x, y, 2.2, RX * 0.3, RY * 0.3, M(SAND, 0.9));
+  const N = 36;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N * TAU, t1 = (i + 1) / N * TAU, tm = (t0 + t1) / 2, nx = Math.cos(tm) / RX, ny = Math.sin(tm) / RY;
+    if (nx + ny <= 0) continue;
+    const p0 = [x + RX * Math.cos(t0), y + RY * Math.sin(t0)], p1 = [x + RX * Math.cos(t1), y + RY * Math.sin(t1)];
+    const nl = Math.hypot(nx, ny), sh = 0.6 + 0.28 * clamp((nx - ny) / nl * 0.5 + 0.5, 0, 1);
+    poly([[p0[0], p0[1], 0], [p1[0], p1[1], 0], [p1[0], p1[1], HC], [p0[0], p0[1], HC]], M(TRAV, sh));
+    for (let tier = 0; tier < 3; tier++) arches(p0, p1, 3 + tier * 15, 14 + tier * 15, 1, DARK, 0.5, i * 3 + tier);
+  }
+  g.strokeStyle = M(MARBLE, 1); g.lineWidth = Math.max(1, 2 * zoom); g.beginPath();
+  for (let i = 0; i <= 40; i++) { const t = -Math.PI / 4 + i / 40 * Math.PI, p = P(x + RX * Math.cos(t), y + RY * Math.sin(t), HC); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.stroke();
+  glow(x, y, 10, 70, '#ffb84d', 0.35);
+  holoSign(x, y, HC + 44, 'LVDI ATLANTICI', '#ffc35a', 14);
+}
+function drawMacellum(b) {
+  const x = b.x, y = b.y;
+  poly(rect(x - 46, y - 46, 92, 92, 0.5), M(PAVE, 1));
+  const awn = ['#c0313b', '#1fa59a', '#dba43f', '#5b1f6e'];
+  for (let i = 0; i < 5; i++) { box(x - 44 + i * 18, y - 44, 0.5, 14, 10, 9, MARBLE2); gable(x - 45 + i * 18, y - 45, 9.5, 16, 12, 5, awn[i % 4], awn[i % 4]); }
+  for (let i = 1; i < 5; i++) { box(x - 44, y - 44 + i * 18, 0.5, 10, 14, 9, MARBLE2); gable(x - 45, y - 45 + i * 18, 9.5, 12, 16, 5, awn[(i + 2) % 4], awn[(i + 2) % 4]); }
+  const ring = [];
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; ring.push([x + 6 + Math.cos(a) * 15, y + 6 + Math.sin(a) * 15]); }
+  columns(ring.filter(p => p[0] + p[1] < x + y + 12), 0.5, 1.8, 20, MARBLE);
+  cyl(x + 6, y + 6, 0.5, 6, 12, BRONZE);
+  glow(x + 6, y + 6, 14, 20, '#ffc35a', 0.9);
+  columns(ring.filter(p => p[0] + p[1] >= x + y + 12), 0.5, 1.8, 20, MARBLE);
+  cone(x + 6, y + 6, 20.5, 19, 14, GOLD);
+  holoSign(x + 30, y - 26, 34, '◈ PEARLS', '#ffc35a', 9);
+  holoSign(x - 18, y + 28, 26, '◈ CODE', '#63f5ff', 9);
+}
+function drawInsulae(b) {
+  const x = b.x, y = b.y;
+  for (const u of b.units) {
+    const bx = x + u.dx, by = y + u.dy;
+    box(bx, by, 0, u.w, u.d, u.h, u.col);
+    windows('x', bx + u.w + 0.05, by + 2, by + u.d - 2, 4, u.h - 3, Math.max(2, Math.round(u.d / 9)), Math.max(2, Math.round(u.h / 10)), u.salt);
+    windows('y', by + u.d + 0.05, bx + 2, bx + u.w - 2, 4, u.h - 3, Math.max(2, Math.round(u.w / 9)), Math.max(2, Math.round(u.h / 10)), u.salt + 50);
+    if (u.gable) gable(bx - 1, by - 1, u.h, u.w + 2, u.d + 2, 9, ROOF, u.col);
+    else { box(bx + 3, by + 3, u.h, u.w - 6, u.d - 6, 1.5, GRASS); cone(bx + u.w * 0.3, by + u.d * 0.3, u.h + 1.5, 3, 12, CYPRESS); }
+  }
+}
+function drawFabrica(b) {
+  const x = b.x, y = b.y;
+  box(x - 30, y - 30, 0, 58, 50, 36, STONE);
+  arches([x - 30, y + 20], [x + 28, y + 20], 3, 22, 4, DARK, 0.6, 21);
+  box(x - 25, y - 26, 36, 38, 30, 8, STONE2);
+  cyl(x - 16, y - 16, 44, 4, 24, BRONZE);
+  // the tide turbine: a wheel on the +x face
+  const xf = x + 28.5, cy = y - 6, cz = 20, R = 16;
+  const pt = (t, rr) => P(xf, cy + Math.cos(t) * rr, cz + Math.sin(t) * rr);
+  g.strokeStyle = M(GOLD, 1.05); g.lineWidth = Math.max(1, 2.5 * zoom); g.beginPath();
+  for (let i = 0; i <= 28; i++) { const p = pt(i / 28 * TAU, R); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.stroke();
+  g.lineWidth = Math.max(1, 1.4 * zoom); g.beginPath();
+  for (let k = 0; k < 8; k++) { const t = time * 0.9 + k / 8 * TAU, a = pt(t, 2), c = pt(t, R); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }
+  g.stroke();
+  const hub = P(xf, cy, cz); glowAt(hub[0], hub[1], 22 * zoom, '#63f5ff', 0.5 + GLOW * 0.5);
+  holoSign(x, y, 84, 'AQVA', '#63f5ff', 13);
+}
+function drawHarbor(b) {
+  const x = b.x, y = b.y, ang = D(135);
+  obox(x - 10, y - 10, 0, 160, 28, 4, ang, STONE);
+  for (let k = -1; k <= 1; k++) { const c = [x + Math.cos(ang) * k * 55 + Math.cos(D(45)) * 38, y + Math.sin(ang) * k * 55 + Math.sin(D(45)) * 38]; obox(c[0], c[1], 0, 70, 9, 3, D(45), STONE2); glow(c[0] + 24, c[1] + 24, 5, 14, '#ffc35a', 0.9); }
+  box(x - 52, y - 52, 0, 34, 24, 18, MARBLE2); gable(x - 53, y - 53, 18, 36, 26, 8, ROOF);
+  box(x - 8, y - 30, 4, 4, 4, 44, BRONZE);
+  const top = P(x - 6, y - 28, 48), arm = P(x + 22, y + 0, 46);
+  g.strokeStyle = M(BRONZE, 1); g.lineWidth = Math.max(1, 2 * zoom); g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(arm[0], arm[1]); g.stroke();
+  glowAt(arm[0], arm[1], 10 * zoom, '#ff6a4d', 0.4 + 0.5 * ((time * 1.5) % 1 < 0.5 ? 1 : 0));
+  holoSign(x - 34, y - 40, 46, 'PORTVS', '#63f5ff', 12);
+}
+function drawPharos(b) {
+  const x = b.x, y = b.y;
+  boxc(x, y, 0, 40, 40, 8, STONE);
+  boxc(x, y, 8, 30, 30, 46, MARBLE2);
+  windows('x', x + 15.05, y - 12, y + 12, 14, 50, 2, 3, 77);
+  windows('y', y + 15.05, x - 12, x + 12, 14, 50, 2, 3, 78);
+  boxc(x, y, 54, 22, 22, 32, MARBLE2);
+  cyl(x, y, 86, 8, 24, MARBLE); cyl(x, y, 110, 11, 3, BRONZE);
+  dome(x, y, 113, 6, 6, GOLD);
+  glow(x, y, 116, 44, '#ffc35a', 1.2);
+}
+function drawArch(b) {
+  const x = b.x, y = b.y, ang = D(135);
+  const faces = obox(x, y, 0, 58, 14, 42, ang, MARBLE2);
+  for (const f of faces) if (f.n[0] + f.n[1] > 1) {
+    const a = f.a, c = f.b, at = (u, v) => [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u, v];
+    const pts = [at(0.36, 0), at(0.64, 0), at(0.64, 18)];
+    for (let k = 1; k < 9; k++) { const t = k / 9 * Math.PI; pts.push(at(0.5 + Math.cos(t) * 0.14, 18 + Math.sin(t) * 8)); }
+    pts.push(at(0.36, 18));
+    poly(pts, M(DARK, 1.5));
+    poly([at(0.1, 30), at(0.9, 30), at(0.9, 34), at(0.1, 34)], NIGHT > 0.3 ? rgba('#ffc35a', 0.8) : M(GOLD, 1));
+  }
+  obox(x, y, 42, 62, 16, 8, ang, MARBLE);
+  boxc(x, y, 50, 10, 10, 8, GOLD);
+}
+
+/* ======================================================================
+   BUILDINGS THE SENATE VOTES INTO EXISTENCE
+   ====================================================================== */
+const KIND_DRAW = {
+  tower(b) { const x = b.x, y = b.y; boxc(x, y, 0, 30, 30, 18, MARBLE2); boxc(x, y, 18, 22, 22, 44, MARBLE); windows('x', x + 11.05, y - 9, y + 9, 22, 60, 2, 5, b.salt); windows('y', y + 11.05, x - 9, x + 9, 22, 60, 2, 5, b.salt + 9); boxc(x, y, 62, 15, 15, 26, MARBLE2); pyramid(x, y, 88, 7.5, 26, GOLD); glow(x, y, 112, 26, '#63f5ff', 1); },
+  dome(b) { const x = b.x, y = b.y; cyl(x, y, 0, 32, 6, STONE); const ring = []; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; ring.push([x + Math.cos(a) * 25, y + Math.sin(a) * 25]); } columns(ring.filter(p => p[0] + p[1] < x + y), 6, 2, 26, MARBLE); cyl(x, y, 6, 16, 26, GLASS); glow(x, y, 20, 26, '#63f5ff', 0.9); columns(ring.filter(p => p[0] + p[1] >= x + y), 6, 2, 26, MARBLE); cyl(x, y, 32, 28, 4, MARBLE); dome(x, y, 36, 26, 24, GLASS); },
+  arch(b) { drawArch({ x: b.x, y: b.y }); },
+  garden(b) { const x = b.x, y = b.y; boxc(x, y, 0, 52, 52, 10, STONE, GRASS); boxc(x - 4, y - 4, 10, 38, 38, 10, STONE, GRASS); boxc(x - 8, y - 8, 20, 24, 24, 10, STONE, GRASS); for (const t of [[x + 18, y + 18, 10], [x + 18, y - 10, 10], [x - 10, y + 18, 10], [x + 6, y + 6, 20], [x - 8, y - 8, 30]]) cone(t[0], t[1], t[2], 3.5, 14, CYPRESS); poly([[x + 4, y + 26.2, 1], [x + 8, y + 26.2, 1], [x + 8, y + 26.2, 20], [x + 4, y + 26.2, 20]], rgba('#63f5ff', 0.45 + GLOW * 0.4)); glow(x + 6, y + 26, 4, 18, '#63f5ff', 0.6); },
+  statue(b) { const x = b.x, y = b.y; boxc(x, y, 0, 20, 20, 14, MARBLE2); const p = P(x, y, 14), s = zoom; g.fillStyle = M(BRONZE, 1.05); g.beginPath(); g.moveTo(p[0] - 7 * s, p[1]); g.lineTo(p[0] + 7 * s, p[1]); g.lineTo(p[0] + 4 * s, p[1] - 30 * s); g.lineTo(p[0] - 4 * s, p[1] - 30 * s); g.closePath(); g.fill(); g.beginPath(); g.arc(p[0], p[1] - 34 * s, 4.5 * s, 0, TAU); g.fill(); g.strokeStyle = M(BRONZE, 1.05); g.lineWidth = Math.max(1, 2.2 * s); g.beginPath(); g.moveTo(p[0] + 4 * s, p[1] - 26 * s); g.lineTo(p[0] + 12 * s, p[1] - 44 * s); g.stroke(); glowAt(p[0] + 12 * s, p[1] - 46 * s, 12 * s, '#ffc35a', 0.6 + GLOW * 0.6); holoRing(x, y, 52, 14, '#63f5ff'); },
+  lab(b) { const x = b.x, y = b.y; boxc(x, y, 0, 46, 36, 22, '#e9eef0'); poly([[x + 23.05, y - 14, 6], [x + 23.05, y + 14, 6], [x + 23.05, y + 14, 12], [x + 23.05, y - 14, 12]], rgba('#63f5ff', 0.5 + GLOW * 0.5)); dome(x - 4, y - 2, 22, 13, 12, GLASS); box(x + 10, y - 10, 22, 2, 2, 24, BRONZE); const t = P(x + 11, y - 9, 47); glowAt(t[0], t[1], 9 * zoom, '#ff5a5a', (time * 2) % 1 < 0.5 ? 1 : 0.3); glow(x - 4, y - 2, 30, 22, '#63f5ff', 0.8); },
+  theater(b) { const x = b.x, y = b.y; for (let k = 0; k < 5; k++) { const r = 34 - k * 5, z = 16 - k * 3.2; g.beginPath(); for (let i = 0; i <= 18; i++) { const t = D(135) + Math.PI + i / 18 * Math.PI, p = P(x + Math.cos(t) * r, y + Math.sin(t) * r, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } const c0 = P(x, y, z); g.lineTo(c0[0], c0[1]); g.closePath(); g.fillStyle = M(k % 2 ? STONE : MARBLE2, 1); g.fill(); } boxc(x + 8, y + 8, 0, 22, 22, 4, MARBLE); glow(x + 8, y + 8, 6, 24, '#ffc35a', 0.6); },
+  obelisk(b) { const x = b.x, y = b.y; boxc(x, y, 0, 18, 18, 6, STONE); poly([[x + 5, y - 5, 6], [x + 5, y + 5, 6], [x + 3, y + 3, 70], [x + 3, y - 3, 70]], M(MARBLE2, 0.82)); poly([[x - 5, y + 5, 6], [x + 5, y + 5, 6], [x + 3, y + 3, 70], [x - 3, y + 3, 70]], M(MARBLE2, 0.64)); pyramid(x, y, 70, 3, 8, GOLD); for (let i = 0; i < 6; i++) { const z = 14 + i * 9; poly([[x + 5.05 - i * 0.25, y - 1.5, z], [x + 5.05 - i * 0.25, y + 1.5, z], [x + 5.05 - i * 0.25, y + 1.5, z + 4], [x + 5.05 - i * 0.25, y - 1.5, z + 4]], rgba('#63f5ff', 0.4 + GLOW * 0.5)); } holoRing(x, y, 40, 12, '#63f5ff'); glow(x, y, 80, 18, '#ffc35a', 0.8); },
+};
+
+/* ======================================================================
+   THE SCENE GRAPH
+   ====================================================================== */
+const staticDrawables = [];
+function addStatic(x, y, draw, extra) { staticDrawables.push({ x, y, key: x + y, draw, ...extra }); }
+const CORE = [];
+function buildCity() {
+  seed = 11;
+  const coreDraw = { temple: drawTemple, forum: drawForum, library: drawLibrary, baths: drawBaths, colosseum: drawColosseum, macellum: drawMacellum, fabrica: drawFabrica, insulae_e: drawInsulae, insulae_w: drawInsulae, harbor: drawHarbor, pharos: drawPharos };
+  for (const id of LOC_IDS) {
+    const L = LOC[id], b = { kind: 'core', id, name: L.name, desc: L.desc, x: L.x, y: L.y, hit: L.hit, draw: coreDraw[id] };
+    if (id.startsWith('insulae')) {
+      b.units = [];
+      const cols = ['#e3d6bd', '#d8c3a0', '#e9dcc6', '#cdb593'];
+      for (let i = 0; i < 6; i++) {
+        const dx = -48 + (i % 3) * 34 + srand() * 6, dy = -40 + Math.floor(i / 3) * 40 + srand() * 6;
+        b.units.push({ dx, dy, w: 24 + srand() * 6, d: 26 + srand() * 6, h: 26 + Math.floor(srand() * 4) * 10, col: cols[i % 4], gable: srand() < 0.5, salt: i * 31 + (id === 'insulae_e' ? 0 : 200) });
+      }
+      b.units.sort((p, q) => (p.dx + p.dy) - (q.dx + q.dy));
+    }
+    CORE.push(b);
+    addStatic(b.x, b.y, () => b.draw(b), { building: b });
+  }
+  const [ax, ay] = pol(432, 45);
+  addStatic(ax, ay, () => drawArch({ x: ax, y: ay }));
+  // aqueduct from the dome wall to the waterworks
+  const A = pol(890, 247), B = pol(548, 254), n = 12;
+  const ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, c = [lerp(A[0], B[0], (t0 + t1) / 2), lerp(A[1], B[1], (t0 + t1) / 2)];
+    const p0 = [lerp(A[0], B[0], t0), lerp(A[1], B[1], t0)], p1 = [lerp(A[0], B[0], t1), lerp(A[1], B[1], t1)];
+    addStatic(c[0], c[1], () => drawAqueduct(p0, p1, c, ang));
+  }
+  // cypress trees
+  let tries = 0, made = 0;
+  while (made < 90 && tries < 2000) {
+    tries++;
+    const band = srand() < 0.35 ? [200, 325] : srand() < 0.75 ? [420, 585] : [678, 726];
+    const r = lerp(band[0], band[1], srand()), a = srand() * 360, [x, y] = pol(r, a);
+    if (ROADS.some(R => Math.abs(r - R) < 16)) continue;
+    if (AVENUES.some(v => Math.abs(((a - v + 540) % 360) - 180) * Math.PI / 180 * r < 20)) continue;
+    if (CORE.some(b => Math.hypot(b.x - x, b.y - y) < b.hit + 12)) continue;
+    if (PLOTS.some(p => Math.hypot(p.x - x, p.y - y) < 42)) continue;
+    if (Math.hypot(x - ax, y - ay) < 40) continue;
+    const hgt = 16 + srand() * 14;
+    addStatic(x, y, () => cone(x, y, 0, 3.6 + hgt * 0.06, hgt, CYPRESS));
+    made++;
+  }
+  // the elevated tram loop over the second canal
+  for (let i = 0; i < 30; i++) {
+    const a0 = i * 12, a1 = a0 + 12, [mx, my] = pol(360, a0 + 6);
+    addStatic(mx, my, () => drawRail(a0, a1));
+  }
+}
+function drawAqueduct(p0, p1, c, ang) {
+  const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+  obox(p0[0], p0[1], -8, 9, 11, 68, ang, TRAV);
+  const n = [-Math.sin(ang), Math.cos(ang)], s = n[0] + n[1] > 0 ? 1 : -1, off = 5.6 * s;
+  const at = (u, v) => P(lerp(p0[0], p1[0], u) + n[0] * off, lerp(p0[1], p1[1], u) + n[1] * off, v);
+  g.strokeStyle = M(TRAV, 0.8); g.lineWidth = Math.max(1.5, 5 * zoom); g.beginPath();
+  for (let k = 0; k <= 10; k++) { const u = 0.08 + k / 10 * 0.84, v = 40 + Math.sin(k / 10 * Math.PI) * 14, p = at(u, v); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+  g.stroke();
+  obox(c[0], c[1], 54, len + 1, 12, 8, ang, TRAV);
+  const a = P(p0[0], p0[1], 62.5), b = P(p1[0], p1[1], 62.5);
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#63f5ff', 0.35 + GLOW * 0.5); g.lineWidth = Math.max(1, 3 * zoom);
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.globalCompositeOperation = 'source-over';
+}
+function drawRail(a0, a1) {
+  const z = 24;
+  const [px, py] = pol(360, a0);
+  const base = P(px, py, -8), top = P(px, py, z);
+  g.strokeStyle = M(STONE2, 1); g.lineWidth = Math.max(1, 2.5 * zoom); g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(top[0], top[1]); g.stroke();
+  g.strokeStyle = M('#b8c4c9', 0.85); g.lineWidth = Math.max(1, 2.6 * zoom); g.beginPath();
+  for (let a = a0; a <= a1 + 0.01; a += 3) { const [x, y] = pol(360, a), p = P(x, y, z); a === a0 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); }
+  g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#63f5ff', 0.25 + GLOW * 0.5); g.lineWidth = Math.max(1, 1.2 * zoom); g.stroke(); g.globalCompositeOperation = 'source-over';
+}
+function senateBuildings() {
+  return state.buildings.filter(b => b.plot && PLOT_BY[b.plot] && KIND_DRAW[b.kind]).map(b => {
+    const p = PLOT_BY[b.plot];
+    return { kind: b.kind, id: b.id, name: b.name, desc: b.pitch, by: b.by, day: b.day, votes: b.votes, x: p.x, y: p.y, hit: 40, salt: b.day * 17, senate: true };
+  });
+}
+
+/* ======================================================================
+   GROUND: sea floor, the dome, rings of land and water, roads, bridges
+   ====================================================================== */
+function disk(r, z, fill) { const c = P(0, 0, z); g.beginPath(); g.ellipse(c[0], c[1], r * K1 * zoom, r * K2 * zoom, 0, 0, TAU); g.fillStyle = fill; g.fill(); }
+function band(r, z0, z1, a0, a1, fill) {
+  g.beginPath();
+  for (let a = a0; a <= a1 + 0.01; a += 5) { const [x, y] = pol(r, a), s = P(x, y, z1); a === a0 ? g.moveTo(s[0], s[1]) : g.lineTo(s[0], s[1]); }
+  for (let a = a1; a >= a0 - 0.01; a -= 5) { const [x, y] = pol(r, a), s = P(x, y, z0); g.lineTo(s[0], s[1]); }
+  g.closePath(); g.fillStyle = fill; g.fill();
+}
+function ringStroke(r, z, style, w, dash) {
+  const c = P(0, 0, z); g.strokeStyle = style; g.lineWidth = w;
+  if (dash) { g.setLineDash(dash); g.lineDashOffset = -time * 8; }
+  g.beginPath(); g.ellipse(c[0], c[1], r * K1 * zoom, r * K2 * zoom, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+}
+const SPARKS = [];
+function initSparks() {
+  const bands = [[112, 168], [332, 388], [592, 648], [735, 860]];
+  for (let i = 0; i < 220; i++) { const bd = bands[i % 4]; SPARKS.push({ r: lerp(bd[0], bd[1], hash(i * 3.1)), a: hash(i * 7.7) * 360, ph: hash(i * 1.3) * TAU, sp: 0.4 + hash(i) * 0.8 }); }
+}
+function drawGround() {
+  disk(1300, -44, M('#123f4c', 0.9));
+  for (let i = 0; i < 26; i++) { const [x, y] = pol(980 + hash(i) * 260, hash(i * 9) * 360); const p = P(x, y, -44); g.fillStyle = M('#1b4e59', 0.9); g.beginPath(); g.ellipse(p[0], p[1], (14 + hash(i * 4) * 30) * zoom, (7 + hash(i * 5) * 12) * zoom, 0, 0, TAU); g.fill(); }
+  band(885, -44, -10, -45, 135, M(WALL, 0.55));
+  disk(885, -10, M(WATERD, 1));
+  disk(730, 0, M(LAND2)); band(730, -10, 0, -45, 135, M(WALL, 0.75));
+  disk(650, -8, M(WATER)); band(650, -8, 0, 135, 315, M(WALL, 0.58));
+  disk(590, 0, M(LAND)); band(590, -8, 0, -45, 135, M(WALL, 0.75));
+  disk(390, -8, M(WATER)); band(390, -8, 0, 135, 315, M(WALL, 0.58));
+  disk(330, 0, M(LAND)); band(330, -8, 0, -45, 135, M(WALL, 0.75));
+  disk(170, -8, M(WATER)); band(170, -8, 0, 135, 315, M(WALL, 0.58));
+  disk(110, 0, M(LAND2)); band(110, -8, 0, -45, 135, M(WALL, 0.75));
+  // gardens on the rings
+  for (let i = 0; i < 26; i++) {
+    const bd = i % 2 ? [220, 310] : [440, 570], r = lerp(bd[0], bd[1], hash(i * 2.2)), a = hash(i * 5.5) * 360, [x, y] = pol(r, a);
+    if (CORE.some(b => Math.hypot(b.x - x, b.y - y) < b.hit + 10)) continue;
+    const p = P(x, y, 0.2); g.fillStyle = M(GRASS, 0.95); g.beginPath(); g.ellipse(p[0], p[1], (16 + hash(i) * 14) * K1 * zoom, (16 + hash(i) * 14) * K2 * zoom, 0, 0, TAU); g.fill();
+  }
+  // orichalcum trim along every shore
+  g.globalCompositeOperation = 'lighter';
+  for (const r of [730, 650, 590, 390, 330, 170, 110]) ringStroke(r, 0.2, rgba('#ffc35a', 0.12 + GLOW * 0.45), Math.max(1, 1.6 * zoom));
+  g.globalCompositeOperation = 'source-over';
+  for (const r of ROADS) { ringStroke(r, 0.3, M(PAVE, 0.95), 18 * zoom * 0.8); ringStroke(r, 0.4, M(STONE, 1), Math.max(0.6, zoom * 0.9), [4 * zoom, 6 * zoom]); }
+  for (const a of AVENUES) drawAvenue(a);
+  // water sparkle
+  g.globalCompositeOperation = 'lighter'; g.lineWidth = Math.max(0.8, 1.4 * zoom);
+  for (const s of SPARKS) {
+    const al = (Math.sin(time * s.sp * 2 + s.ph) * 0.5 + 0.5) * (0.18 + LIGHT * 0.3);
+    if (al < 0.05) continue;
+    const a = s.a + time * s.sp * 0.6, [x0, y0] = pol(s.r, a), [x1, y1] = pol(s.r, a + 1.4), p = P(x0, y0, -7.8), q = P(x1, y1, -7.8);
+    g.strokeStyle = `rgba(170,250,255,${al})`; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+function drawAvenue(a) {
+  const ux = Math.cos(D(a)), uy = Math.sin(D(a)), vx = -uy * 12, vy = ux * 12, r0 = 92, r1 = 732;
+  poly([[ux * r0 - vx, uy * r0 - vy, 0.5], [ux * r1 - vx, uy * r1 - vy, 0.5], [ux * r1 + vx, uy * r1 + vy, 0.5], [ux * r0 + vx, uy * r0 + vy, 0.5]], M(PAVE, 1.02));
+  const side = (-uy + ux) > 0.01 ? 1 : (uy - ux) > 0.01 ? -1 : 0;
+  for (const [w0, w1] of [[110, 170], [330, 390], [590, 650]]) {
+    if (side) { const ex = vx * side, ey = vy * side; poly([[ux * w0 + ex, uy * w0 + ey, 0.5], [ux * w1 + ex, uy * w1 + ey, 0.5], [ux * w1 + ex, uy * w1 + ey, -8], [ux * w0 + ex, uy * w0 + ey, -8]], M(TRAV, 0.7)); }
+    for (const sgn of [-1, 1]) { const a0 = P(ux * w0 + vx * sgn, uy * w0 + vy * sgn, 3.5), a1 = P(ux * w1 + vx * sgn, uy * w1 + vy * sgn, 3.5); g.strokeStyle = M(MARBLE, 0.9); g.lineWidth = Math.max(0.8, 1.6 * zoom); g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke(); }
+  }
+}
+
+/* ======================================================================
+   THE PEOPLE: walking the rings, living their routines and storylines
+   ====================================================================== */
+const agents = CAST.map((c, i) => ({ id: c.id, c, x: 0, y: 0, ar: 195, aa: 45, path: [], walking: false, phase: i, lane: (i % 4 - 1.5) * 5, bubble: null, target: null, quote: null, scatter: [(hash(i * 3) - 0.5) * 26, (hash(i * 5) - 0.5) * 10] }));
+const angDiff = (a, b) => ((b - a + 540) % 360) - 180;
+function arcPts(pts, r, a0, a1, lane) {
+  const d = angDiff(a0, a1), steps = Math.max(1, Math.ceil(Math.abs(d) / 5));
+  for (let i = 1; i <= steps; i++) pts.push(pol(r + lane, a0 + d * i / steps));
+}
+function spotFor(locId, ag) {
+  const L = LOC[locId], R = roadR(L.r), f = ag.form || { k: 0, n: 1 };
+  const along = (f.k - (f.n - 1) / 2) * 18 + ag.scatter[0] * 0.3;
+  return { r: R, a: (L.r === 0 ? 45 : L.a) + along / R * 57.3 };
+}
+function routeTo(ag, locId) {
+  const goal = spotFor(locId, ag), from = { r: ag.ar, a: ag.aa }, pts = [];
+  if (from.r === goal.r) arcPts(pts, from.r, from.a, goal.a, ag.lane * 0.4);
+  else {
+    let best = null;
+    for (const b of AVENUES) { const d = Math.abs(angDiff(from.a, b)) * from.r + Math.abs(angDiff(b, goal.a)) * goal.r; if (!best || d < best.d) best = { b, d }; }
+    arcPts(pts, from.r, from.a, best.b, ag.lane * 0.4);
+    const off = ag.lane * 0.5, steps = Math.ceil(Math.abs(goal.r - from.r) / 20);
+    for (let i = 1; i <= steps; i++) { const r = lerp(from.r, goal.r, i / steps); const [x, y] = pol(r, best.b); pts.push([x - Math.sin(D(best.b)) * off, y + Math.cos(D(best.b)) * off]); }
+    arcPts(pts, goal.r, best.b, goal.a, ag.lane * 0.4);
+  }
+  const [gx, gy] = pol(goal.r + ((ag.form && ag.form.k % 2) ? 7 : -5), goal.a);
+  pts.push([gx, gy]);
+  ag.path = pts; ag.ar = goal.r; ag.aa = goal.a; ag.target = locId;
+}
+function placeAt(ag, locId) { const s = spotFor(locId, ag), [x, y] = pol(s.r + ((ag.form && ag.form.k % 2) ? 7 : -5), s.a); ag.x = x; ag.y = y; ag.ar = s.r; ag.aa = s.a; ag.target = locId; ag.path = []; }
+const SLOT_OF = h => h >= 20 || h < 5 ? 'night' : h < 8 ? 'dawn' : h < 11 ? 'morning' : h < 14 ? 'midday' : h < 17 ? 'afternoon' : 'evening';
+const SLOT_LABEL = { dawn: 'DAWN', morning: 'MORNING', midday: 'MIDDAY', afternoon: 'AFTERNOON', evening: 'EVENING', night: 'NIGHT' };
+function routine(c, slot) { return { dawn: c.home, morning: c.work, midday: 'forum', afternoon: c.after, evening: c.eve, night: c.home }[slot]; }
+function episode() { return state.days[state.days.length - 1] || null; }
+function plan(slot, teleport) {
+  const ep = episode(), evs = ep ? ep.events.filter(e => e.slot === slot) : [];
+  const dests = agents.map(ag => { const ev = evs.find(e => e.who.includes(ag.id)); return slot === 'midday' ? 'forum' : ev ? ev.where : routine(ag.c, slot); });
+  const groups = {};
+  agents.forEach((ag, i) => { (groups[dests[i]] = groups[dests[i]] || []).push(ag); });
+  for (const k in groups) groups[k].forEach((ag, i) => { ag.form = { k: i, n: groups[k].length }; });
+  for (const ag of agents) {
+    const ev = evs.find(e => e.who.includes(ag.id));
+    const dest = dests[agents.indexOf(ag)];
+    ag.quote = ev && ev.quote && ev.quote.by === ag.id ? ev.quote.text : null;
+    if (teleport) placeAt(ag, dest); else routeTo(ag, dest);
+    if (teleport && ag.quote) { ag.bubble = { text: ag.quote, until: time + 7 }; ag.quote = null; }
+  }
+  Ticker.queue(evs.map(e => ({ label: SLOT_LABEL[slot], text: e.action })));
+}
+function updateAgents(dtHours) {
+  for (const ag of agents) {
+    let move = dtHours * 620;
+    ag.walking = ag.path.length > 0;
+    while (move > 0 && ag.path.length) {
+      const [tx, ty] = ag.path[0], dx = tx - ag.x, dy = ty - ag.y, d = Math.hypot(dx, dy);
+      if (d <= move) { ag.x = tx; ag.y = ty; ag.path.shift(); move -= d; } else { ag.x += dx / d * move; ag.y += dy / d * move; move = 0; }
+    }
+    if (ag.walking) ag.phase += dtHours * 60;
+    if (!ag.path.length && ag.quote) { ag.bubble = { text: ag.quote, until: time + 7 }; ag.quote = null; }
+    if (ag.bubble && ag.bubble.until < time) ag.bubble = null;
+  }
+}
+function personScale() { return clamp(zoom * 1.5, 0.85, 2.4); }
+function drawPerson(ag) {
+  const c = ag.c, p = P(ag.x, ag.y, 0), s = personScale(), bob = ag.walking ? Math.abs(Math.sin(ag.phase)) * 1.4 * s : 0;
+  const bx = p[0], by = p[1] - bob;
+  g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(p[0], p[1], 5.5 * s, 2.6 * s, 0, 0, TAU); g.fill();
+  if (selected && selected.agent === ag) { g.strokeStyle = rgba('#63f5ff', 0.9); g.lineWidth = 2; g.beginPath(); g.ellipse(p[0], p[1], 10 * s, 4.6 * s, 0, 0, TAU); g.stroke(); }
+  const top = by - 14 * s;
+  g.fillStyle = M(c.robe, 1.05); g.beginPath(); g.moveTo(bx - 5 * s, by); g.lineTo(bx + 5 * s, by); g.lineTo(bx + 3.8 * s, top); g.lineTo(bx - 3.8 * s, top); g.closePath(); g.fill();
+  g.fillStyle = M(c.trim, 1.05); g.fillRect(bx - 0.9 * s, top, 1.8 * s, 14 * s);
+  if (c.acc === 'helmet') { g.fillStyle = M(BRONZE, 1.1); g.fillRect(bx - 4 * s, top, 8 * s, 6 * s); }
+  g.fillStyle = M(c.skin, 1.05); g.beginPath(); g.arc(bx, top - 3.4 * s, 3.4 * s, 0, TAU); g.fill();
+  g.fillStyle = M(c.hair, 1); g.beginPath(); g.arc(bx, top - 4.4 * s, 3.4 * s, Math.PI, TAU); g.fill();
+  if (c.acc === 'laurel') { g.strokeStyle = M(GOLD, 1.2); g.lineWidth = 1.2 * s; g.beginPath(); g.arc(bx, top - 4 * s, 3.9 * s, Math.PI * 0.95, Math.PI * 2.05); g.stroke(); }
+  if (c.acc === 'helmet') { g.fillStyle = M(BRONZE, 1.15); g.beginPath(); g.arc(bx, top - 4 * s, 3.8 * s, Math.PI, TAU); g.fill(); g.fillStyle = M('#c0313b', 1.1); g.fillRect(bx - 0.8 * s, top - 10.5 * s, 1.6 * s, 4 * s); g.beginPath(); g.ellipse(bx, top - 9.5 * s, 4.2 * s, 1.6 * s, 0, 0, TAU); g.fill(); }
+  if (c.acc === 'halo') glowAt(bx, top - 4 * s, 10 * s, '#63f5ff', 0.5 + GLOW * 0.5);
+  if (c.acc === 'visor' || c.acc === 'goggles') { g.fillStyle = c.acc === 'visor' ? rgba('#63f5ff', 0.9) : M(GOLD, 1.2); g.fillRect(bx - 3.4 * s, top - 4.4 * s, 6.8 * s, 1.5 * s); }
+  if (c.acc === 'pearls') { g.fillStyle = '#f3efe6'; for (let k = -2; k <= 2; k++) { g.beginPath(); g.arc(bx + k * 1.3 * s, top + 0.8 * s + Math.abs(k) * -0.3 * s, 0.6 * s, 0, TAU); g.fill(); } }
+  if (c.acc === 'specs') { g.strokeStyle = rgba('#63f5ff', 0.9); g.lineWidth = 0.8 * s; g.beginPath(); g.arc(bx - 1.3 * s, top - 3.4 * s, 1.1 * s, 0, TAU); g.arc(bx + 1.3 * s, top - 3.4 * s, 1.1 * s, 0, TAU); g.stroke(); }
+}
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+function freeY(rects, x, y, w, hh) {
+  let r = { x, y, w, h: hh }, guard = 0;
+  while (rects.some(o => overlaps(o, r)) && guard++ < 12) { const hit = rects.find(o => overlaps(o, r)); r = { x, y: hit.y - hh - 2, w, h: hh }; }
+  rects.push(r); return r.y;
+}
+function drawTags() {
+  const s = personScale(), fs = Math.round(9 + s * 1.5), tags = [], bubs = [];
+  const order = agents.slice().sort((a, b) => (b.x + b.y) - (a.x + a.y));
+  for (const ag of agents) ag.tagY = null;
+  for (const ag of order) {
+    const p = P(ag.x, ag.y, 0);
+    if (p[0] < -60 || p[0] > W + 60 || p[1] < -60 || p[1] > H + 60) continue;
+    g.font = `700 ${fs}px Saira, sans-serif`; g.textAlign = 'center';
+    const tw = g.measureText(ag.c.short).width + 4, y = freeY(tags, p[0] - tw / 2, p[1] - 26 * s - fs, tw, fs + 1) + fs;
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(ag.c.short, p[0] + 1, y + 1);
+    g.fillStyle = ag.c.trim === '#c0313b' || ag.c.trim === '#7a1f5c' ? '#ffd8a8' : ag.c.trim; g.fillText(ag.c.short, p[0], y);
+    ag.tagY = y;
+  }
+  for (const ag of order) if (ag.bubble && ag.tagY != null && ag.tagY < H - 150) { const p = P(ag.x, ag.y, 0); drawBubble(p[0], ag.tagY - 10, ag.bubble.text, ag.c, bubs); }
+}
+function wrapText(text, maxW) {
+  const words = text.split(/\s+/), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 4);
+}
+function drawBubble(x, y, text, c, rects) {
+  g.font = '500 12.5px Saira, sans-serif';
+  const lines = wrapText(text, 180), lh = 16, w = Math.max(...lines.map(l => g.measureText(l).width)) + 20, hh = lines.length * lh + 12;
+  const bx = clamp(x - w / 2, 8, W - w - 8), by = rects ? freeY(rects, bx, y - hh, w, hh + 6) : y - hh;
+  g.fillStyle = 'rgba(6,22,34,.92)'; g.strokeStyle = c.trim === '#c0313b' ? '#e3b45e' : c.trim; g.lineWidth = 1.2;
+  g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, hh, 8) : g.rect(bx, by, w, hh); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(clamp(x, bx + 10, bx + w - 10) - 5, by + hh); g.lineTo(clamp(x, bx + 10, bx + w - 10), by + hh + 6); g.lineTo(clamp(x, bx + 10, bx + w - 10) + 5, by + hh); g.fill();
+  g.fillStyle = '#f1e8d4'; g.textAlign = 'left';
+  lines.forEach((l, i) => g.fillText(l, bx + 10, by + 18 + i * lh));
+}
+
+/* moving machines and sea life */
+const boats = [0, 1, 2].map(i => ({ a: 30 + i * 14, r: 790 + i * 22, sp: (i % 2 ? -1 : 1) * (0.6 + i * 0.2) }));
+function drawBoat(bt) {
+  const [x, y] = pol(bt.r, bt.a), ang = D(bt.a + 90), z = -8 + Math.sin(time * 1.5 + bt.r) * 0.8;
+  const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux, L = 30, Wd = 7;
+  const hull = [[-L, 0], [-L + 8, Wd], [L - 8, Wd], [L, 0], [L - 8, -Wd], [-L + 8, -Wd]].map(([u, v]) => [x + ux * u + vx * v, y + uy * u + vy * v, z + 3]);
+  poly(hull, M(BRONZE, 0.9));
+  obox(x, y, z + 3, 18, 8, 6, ang, MARBLE2);
+  for (let k = -3; k <= 3; k++) for (const sg of [-1, 1]) { const p0 = P(x + ux * k * 5 + vx * Wd * sg, y + uy * k * 5 + vy * Wd * sg, z + 3), p1 = P(x + ux * (k * 5 - 3) + vx * (Wd + 7) * sg, y + uy * (k * 5 - 3) + vy * (Wd + 7) * sg, z); g.strokeStyle = rgba('#ffc35a', 0.5 + GLOW * 0.5); g.lineWidth = Math.max(0.8, 1.2 * zoom); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
+}
+let tramA = 0;
+function drawTram() {
+  const [x, y] = pol(360, tramA), ang = D(tramA + 90);
+  obox(x, y, 26, 34, 10, 9, ang, '#eef2f3');
+  const faces = obox(x, y, 26, 34.2, 10.2, 4, ang, '#eef2f3');
+  for (const f of faces) { const a = P(f.a[0], f.a[1], 32), b = P(f.b[0], f.b[1], 32); g.strokeStyle = rgba('#63f5ff', 0.6 + GLOW * 0.4); g.lineWidth = Math.max(1, 2 * zoom); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  glow(x, y, 30, 26, '#63f5ff', 0.6);
+}
+const fish = Array.from({ length: 3 }, (_, i) => ({ a: i * 120, r: 1050 + i * 70, z: 140 + i * 60, sp: 3 + i, n: 9 }));
+const bubbles = [];
+function drawFish() {
+  g.fillStyle = `rgba(160,230,240,${0.15 + LIGHT * 0.25})`;
+  for (const f of fish) for (let k = 0; k < f.n; k++) {
+    const a = f.a + k * 1.6 + Math.sin(time + k) * 0.6, [x, y] = pol(f.r + Math.sin(k * 2.1) * 30, a), p = P(x, y, f.z + Math.cos(k * 1.7 + time) * 10), s = Math.max(1.2, 3 * zoom);
+    g.beginPath(); g.moveTo(p[0] + s * 2, p[1]); g.lineTo(p[0] - s, p[1] - s * 0.8); g.lineTo(p[0] - s, p[1] + s * 0.8); g.closePath(); g.fill();
+  }
+}
+function emitBubbles(dt) {
+  if (bubbles.length < 70 && Math.random() < dt * 6) { const src = [[0, 0, 130], [LOC.baths.x + 24, LOC.baths.y + 30, 2], [LOC.fabrica.x - 16, LOC.fabrica.y - 16, 68]][Math.floor(Math.random() * 3)]; bubbles.push({ x: src[0] + (Math.random() - 0.5) * 10, y: src[1] + (Math.random() - 0.5) * 10, z: src[2], v: 20 + Math.random() * 30, r: 1 + Math.random() * 2.2 }); }
+  for (const b of bubbles) { b.z += b.v * dt; b.x += Math.sin(time * 2 + b.z * 0.05) * 3 * dt; }
+  for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].z > 460) bubbles.splice(i, 1);
+}
+function drawBubbles() {
+  g.strokeStyle = 'rgba(190,245,255,.45)'; g.lineWidth = 1;
+  for (const b of bubbles) { const p = P(b.x, b.y, b.z); g.beginPath(); g.arc(p[0], p[1], Math.max(1, b.r * zoom * 1.6), 0, TAU); g.stroke(); }
+}
+function drawBeams() {
+  // oracle beam from the temple lantern
+  const a = P(0, 0, 132), top = P(0, 0, 900);
+  g.globalCompositeOperation = 'lighter';
+  const gr = g.createLinearGradient(a[0], a[1], top[0], top[1]); gr.addColorStop(0, rgba('#63f5ff', 0.32 * (0.5 + GLOW))); gr.addColorStop(1, 'rgba(99,245,255,0)');
+  g.fillStyle = gr; const bw = 7 * zoom * (1 + Math.sin(time * 2) * 0.1);
+  g.beginPath(); g.moveTo(a[0] - bw, a[1]); g.lineTo(a[0] + bw, a[1]); g.lineTo(top[0] + bw * 3, top[1]); g.lineTo(top[0] - bw * 3, top[1]); g.closePath(); g.fill();
+  // pharos sweep at night
+  if (GLOW > 0.35) {
+    const L = LOC.pharos, o = P(L.x, L.y, 116), ang = time * 0.6, len = 520;
+    const e1 = P(L.x + Math.cos(ang - 0.12) * len, L.y + Math.sin(ang - 0.12) * len, 116), e2 = P(L.x + Math.cos(ang + 0.12) * len, L.y + Math.sin(ang + 0.12) * len, 116);
+    const gb = g.createRadialGradient(o[0], o[1], 0, o[0], o[1], len * zoom * 1.2); gb.addColorStop(0, `rgba(255,200,110,${0.32 * GLOW})`); gb.addColorStop(1, 'rgba(255,200,110,0)');
+    g.fillStyle = gb; g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.closePath(); g.fill();
+  }
+  // lamps along the ring roads
+  for (const R of ROADS) for (let a = 0; a < 360; a += R < 100 ? 30 : R < 300 ? 15 : 9) { const [x, y] = pol(R + 13, a), p = P(x, y, 6); glowAt(p[0], p[1], 9 * zoom, '#ffc35a', GLOW * 0.55); }
+  g.globalCompositeOperation = 'source-over';
+}
+function drawDomeBack() {
+  const c = P(0, 0, -10), rx = 885 * K1 * zoom, ry = 885 * K2 * zoom, hz = 700 * zoom;
+  g.beginPath(); g.ellipse(c[0], c[1], rx, ry, 0, Math.PI, TAU, true); g.ellipse(c[0], c[1], rx, hz, 0, 0, Math.PI, true); g.closePath();
+  g.fillStyle = `rgba(120,225,255,${0.03 + LIGHT * 0.03})`; g.fill();
+  g.strokeStyle = `rgba(150,240,255,${0.12 + GLOW * 0.1})`; g.lineWidth = Math.max(1, 2 * zoom);
+  g.beginPath(); g.ellipse(c[0], c[1], rx, hz, 0, Math.PI, TAU); g.stroke();
+  for (let i = 1; i < 6; i++) { g.beginPath(); g.ellipse(c[0], c[1], rx * (i / 6), hz, 0, Math.PI, TAU); g.strokeStyle = `rgba(150,240,255,${0.03 + GLOW * 0.03})`; g.stroke(); }
+}
+function drawDomeFront() {
+  const c = P(0, 0, -10), rx = 885 * K1 * zoom, hz = 700 * zoom;
+  g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = `rgba(200,250,255,${0.1 + LIGHT * 0.08})`; g.lineWidth = Math.max(2, 5 * zoom);
+  g.beginPath(); g.ellipse(c[0], c[1], rx * 0.96, hz * 0.96, 0, Math.PI * 1.12, Math.PI * 1.36); g.stroke();
+  ringStroke(885, -10, `rgba(99,245,255,${0.2 + GLOW * 0.35})`, Math.max(1, 2 * zoom));
+  // light from the surface
+  if (LIGHT > 0.05) for (let i = 0; i < 5; i++) {
+    const x0 = W * (0.1 + i * 0.22) + Math.sin(time * 0.3 + i) * 40, w0 = 40 + i * 14;
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgba(180,240,255,${0.06 * LIGHT})`); gr.addColorStop(1, 'rgba(180,240,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + w0, 0); g.lineTo(x0 + w0 * 3 - 160, H); g.lineTo(x0 - 160, H); g.closePath(); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+
+/* ======================================================================
+   STATE, PERSISTENCE AND THE SHOW
+   ====================================================================== */
+const LOCAL_KEY = 'nova-atlantis.state.v1';
+let state = pilotState();
+let fresh = null; // { buildingIds } of a day that just aired and has not been revealed yet
+let selected = null;
+function cleanStr(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+function sanitizeState(d) {
+  try {
+    if (!d || typeof d !== 'object' || typeof d.day !== 'number' || d.day < 1) return null;
+    const s = { v: 1, rev: cleanStr(d.rev, 20) || rid(), day: Math.floor(d.day), residents: {}, buildings: [], laws: [], rejected: [], chronicle: [], days: [] };
+    for (const id of IDS) {
+      const r = (d.residents && d.residents[id]) || {}, c = BY[id];
+      const rel = {};
+      if (r.rel && typeof r.rel === 'object') for (const k of IDS) if (typeof r.rel[k] === 'number') rel[k] = clamp(Math.round(r.rel[k]), -5, 5);
+      s.residents[id] = { mood: cleanStr(r.mood, 24) || c.mood, goal: cleanStr(r.goal, 120) || c.goal, belief: cleanStr(r.belief, 120) || c.belief, memories: (Array.isArray(r.memories) ? r.memories : []).map(m => cleanStr(m, 200)).filter(Boolean).slice(-8), rel };
+    }
+    for (const b of Array.isArray(d.buildings) ? d.buildings : []) if (b && KIND_DRAW[b.kind]) s.buildings.push({ id: cleanStr(b.id, 20) || rid(), plot: PLOT_BY[b.plot] ? b.plot : null, kind: b.kind, name: cleanStr(b.name, 60), by: IDS.includes(b.by) ? b.by : 'livia', day: Number(b.day) || 1, votes: cleanStr(b.votes, 8), pitch: cleanStr(b.pitch, 200) });
+    const plain = (arr, n, f) => (Array.isArray(arr) ? arr : []).slice(-n).map(f).filter(Boolean);
+    s.laws = plain(d.laws, 30, l => l && { title: cleanStr(l.title, 80), by: IDS.includes(l.by) ? l.by : 'livia', day: Number(l.day) || 1, votes: cleanStr(l.votes, 8) });
+    s.rejected = plain(d.rejected, 30, l => l && { title: cleanStr(l.title, 80), by: IDS.includes(l.by) ? l.by : 'livia', day: Number(l.day) || 1, votes: cleanStr(l.votes, 8), reason: cleanStr(l.reason, 200) });
+    s.chronicle = plain(d.chronicle, 40, c => c && { day: Number(c.day) || 1, headline: cleanStr(c.headline, 120) });
+    s.days = plain(d.days, 6, x => { try { return cleanDay(x, false); } catch (e) { return null; } });
+    if (!s.days.length) return null;
+    return s;
+  } catch (e) { return null; }
+}
+// Turn whatever Claude (or the store) sent into a safe, complete day.
+function cleanDay(raw, fromClaude) {
+  if (!raw || typeof raw !== 'object') throw new Error('No day came back.');
+  const slots = ['dawn', 'morning', 'midday', 'afternoon', 'evening', 'night'];
+  const events = (Array.isArray(raw.events) ? raw.events : []).slice(0, 12).map(e => e && ({
+    slot: slots.includes(e.slot) ? e.slot : 'morning',
+    who: (Array.isArray(e.who) ? e.who : []).filter(id => IDS.includes(id)).slice(0, 4),
+    where: LOC_IDS.includes(e.where) ? e.where : 'forum',
+    action: cleanStr(e.action, 140),
+    quote: e.quote && IDS.includes(e.quote.by) && cleanStr(e.quote.text, 140) ? { by: e.quote.by, text: cleanStr(e.quote.text, 140) } : null,
+  })).filter(e => e && e.who.length && e.action);
+  if (events.length < 3) throw new Error('The day came back too thin.');
+  const props = (raw.senate && Array.isArray(raw.senate.proposals) ? raw.senate.proposals : []).slice(0, 3).map(p => {
+    if (!p || !IDS.includes(p.by) || !cleanStr(p.title, 60)) return null;
+    const votes = {};
+    for (const id of IDS) votes[id] = p.votes && String(p.votes[id]).toLowerCase() === 'aye' ? 'aye' : 'nay';
+    return { by: p.by, title: cleanStr(p.title, 60), kind: p.kind === 'law' || KINDS.includes(p.kind) ? p.kind : 'law', pitch: cleanStr(p.pitch, 180), votes, reason: cleanStr(p.reason, 180) };
+  }).filter(Boolean);
+  const reels = (Array.isArray(raw.reels) ? raw.reels : []).slice(0, 3).map(r => r && IDS.includes(r.who) && ({
+    who: r.who, where: LOC_IDS.includes(r.where) ? r.where : 'forum', title: cleanStr(r.title, 50),
+    lines: (Array.isArray(r.lines) ? r.lines : []).map(l => cleanStr(l, 120)).filter(Boolean).slice(0, 4),
+    tags: (Array.isArray(r.tags) ? r.tags : []).map(t => '#' + cleanStr(t, 24).replace(/^#+/, '').replace(/[^A-Za-z0-9_]/g, '')).filter(t => t.length > 1).slice(0, 3),
+  })).filter(r => r && r.lines.length);
+  const day = { n: Number(raw.n) || 0, headline: cleanStr(raw.headline, 100) || 'Another day under the dome', events, senate: { proposals: props }, reels };
+  if (fromClaude) {
+    day.residents = {};
+    for (const id of IDS) { const u = raw.residents && raw.residents[id]; if (u && typeof u === 'object') day.residents[id] = { mood: cleanStr(u.mood, 24), memory: cleanStr(u.memory, 200), goal: cleanStr(u.goal, 120), belief: cleanStr(u.belief, 120) }; }
+    day.relationships = (Array.isArray(raw.relationships) ? raw.relationships : []).slice(0, 6).map(r => r && IDS.includes(r.a) && IDS.includes(r.b) && r.a !== r.b && { a: r.a, b: r.b, delta: clamp(Math.round(Number(r.delta) || 0), -2, 2), why: cleanStr(r.why, 100) }).filter(Boolean);
+  }
+  finishProposals(day);
+  return day;
+}
+function loadLocal() { try { const s = sanitizeState(JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null')); if (s) state = s; } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {} }
+
+const NET = { phase: 'connecting', sample: null, db: null, tts: null, owner: false, writing: false };
+async function connect() {
+  if (!window.claude || typeof window.claude.use !== 'function') { NET.phase = 'none'; dockSync(); return; }
+  const use = n => window.claude.use(n).catch(() => null);
+  const [sample, db, user, tts] = await Promise.all([use('sample'), use('db'), use('user'), use('tts')]);
+  NET.sample = sample; NET.tts = tts;
+  if (user) { try { NET.owner = !!(await user.isOwner()); } catch (e) {} }
+  if (db) {
+    NET.db = db;
+    let first = true;
+    db.doc('atlantis/state').onSnapshot(snap => {
+      if (!snap.exists) { first = false; return; }
+      const s = sanitizeState(snap.data());
+      if (!s || s.rev === state.rev) { first = false; return; }
+      const newer = s.day > state.day;
+      adopt(s, newer && !first);
+      first = false;
+    }, () => {});
+  }
+  NET.phase = 'ready'; dockSync(); $('rVoice').hidden = !NET.tts;
+}
+const canConvene = () => !!NET.sample && (!NET.db || NET.owner);
+function adopt(s, air) {
+  const prevIds = new Set(state.buildings.map(b => b.id));
+  state = s;
+  if (!NET.db) saveLocal();
+  if (air) {
+    fresh = { ids: new Set(state.buildings.filter(b => !prevIds.has(b.id)).map(b => b.id)), sessionDone: false };
+    hour = 5.0; lastSlot = null; sessionShownFor = null;
+    const ep = episode();
+    Ticker.say('DIES ' + ROMAN(state.day), ep ? ep.headline : '');
+    setBadge(3);
+  }
+  rebuildSenateBuildings(); renderSheets(); dockSync();
+}
+async function persist() {
+  if (NET.db) {
+    NET.writing = true;
+    try { await NET.db.doc('atlantis/state').set(JSON.parse(JSON.stringify(state))); }
+    catch (e) { Ticker.say('ERROR', 'The day aired here but could not be saved for other viewers.'); }
+    NET.writing = false;
+  } else saveLocal();
+}
+
+/* ---------- writing a new day with Claude ---------- */
+const relWord = v => v >= 3 ? 'adores' : v >= 1 ? 'likes' : v <= -3 ? 'rival of' : v <= -1 ? 'wary of' : 'neutral on';
+function dayPrompt() {
+  const next = state.day + 1;
+  const cit = CAST.map(c => {
+    const r = state.residents[c.id];
+    const rels = Object.entries(r.rel).filter(([, v]) => v).map(([k, v]) => `${relWord(v)} ${k} (${v > 0 ? '+' : ''}${v})`).join(', ') || 'no strong feelings yet';
+    return `- ${c.id}: ${c.name}, ${c.role}. Mood: ${r.mood}. Goal: ${r.goal}. Believes: ${r.belief}. Recent memories: ${r.memories.slice(-4).join(' | ') || 'none'}. Feelings: ${rels}. Usually: morning at ${c.work}, afternoon at ${c.after}, evening at ${c.eve}, sleeps at ${c.home}.`;
+  }).join('\n');
+  const built = [...CORE.map(b => b.name), ...state.buildings.map(b => `${b.name} (${b.kind}, by ${b.by}, day ${b.day})`)].join('; ');
+  const laws = state.laws.map(l => `${l.title} (day ${l.day})`).join('; ') || 'none yet';
+  const rejected = state.rejected.slice(-20).map(r => `${r.title} (by ${r.by}, day ${r.day}: ${r.reason})`).join('; ') || 'none yet';
+  const prev = state.chronicle.slice(-6).map(c => `Day ${c.day}: ${c.headline}`).join('\n');
+  const plots = PLOTS.length - state.buildings.filter(b => b.plot).length;
+  return `You are the writers' room and the simulation engine for "Nova Atlantis", a reality show about eight citizens living in a lost city that is half Atlantis and half Roman Empire, rebuilt with glowing orichalcum technology under a glass dome on the sea floor.
+
+THE CITY follows Plato's description of Atlantis: rings of land and water around a central island. The Temple of Poseidon with the Oracle Core sits on the island. The first land ring holds the Forum & Curia (the Senate), the Great Library and the Thermae (baths). The second ring holds the Colosseum, the Macellum market, the Waterworks where the aqueduct ends, and the East and West Insulae (apartments). The outer ring holds the Harbor and the Pharos lighthouse. A maglev tram loops over the second canal. Location ids: ${LOC_IDS.join(', ')}.
+
+THE GOVERNMENT: every citizen sits in the Senate and Consul Tiberius presides. Each day 1 to 3 proposals reach the floor: a new building (kinds: ${KINDS.join(', ')}) or a law (kind: law). Each citizen votes aye or nay according to personality, goals and relationships. The Senate rejects ideas that repeat or barely rework existing buildings, laws or previously rejected ideas, and rewards ideas that are genuinely new or that refine something meaningfully. Felix, the archivist, is the one who catches repeats. Not everything should pass. Building plots left: ${plots}${plots === 0 ? ' (the city is full, so new buildings need a very good reason)' : ''}.
+
+CITIZENS NOW:
+${cit}
+
+ALREADY BUILT: ${built}
+LAWS: ${laws}
+REJECTED BEFORE: ${rejected}
+
+PREVIOUSLY ON NOVA ATLANTIS:
+${prev}
+
+Write Day ${next}. Advance at least one storyline (a rivalry, a romance, an ambition, the mystery of the light beyond the dome). People change slowly and remember what happened. Make it warm, witty and dramatic like a reality show, PG, with no real-world politics or real people. End on a hook.
+
+Reply with only JSON in exactly this shape:
+{
+  "headline": "one line, at most 90 characters",
+  "events": [
+    {"slot": "dawn|morning|midday|afternoon|evening|night", "who": ["citizen ids"], "where": "location id", "action": "what happens, at most 120 characters", "quote": {"by": "citizen id", "text": "what they say, at most 110 characters"}}
+  ],
+  "senate": {"proposals": [
+    {"by": "citizen id", "title": "at most 50 characters", "kind": "law or a building kind", "pitch": "at most 150 characters", "votes": {"livia": "aye|nay", "tiberius": "aye|nay", "marcus": "aye|nay", "neria": "aye|nay", "cassius": "aye|nay", "octavia": "aye|nay", "felix": "aye|nay", "juno": "aye|nay"}, "reason": "why it passed or failed, at most 150 characters"}
+  ]},
+  "residents": {"livia": {"mood": "one word", "memory": "what they will remember from today, at most 150 characters", "goal": "only if it changed, else empty", "belief": "only if it changed, else empty"}, "...": "one entry for every citizen"},
+  "relationships": [{"a": "citizen id", "b": "citizen id", "delta": -2, "why": "at most 90 characters"}],
+  "reels": [{"who": "citizen id", "where": "location id", "title": "at most 40 characters", "lines": ["2 to 4 first-person confessional lines, each at most 110 characters"], "tags": ["2 or 3 hashtags without spaces"]}]
+}
+Rules: 7 to 10 events spread across all six slots, every citizen appears at least once, midday events happen at the forum. Exactly 3 reels from 3 different citizens. 2 to 5 relationship changes, delta between -2 and 2.`;
+}
+let convening = false;
+async function convene() {
+  if (convening || !canConvene()) return;
+  convening = true; dockSync();
+  Ticker.say('THE WRITERS’ ROOM', `Claude is writing Day ${ROMAN(state.day + 1)}… this takes about a minute.`);
+  try {
+    const raw = await NET.sample.json(dayPrompt(), { cache: false });
+    const day = cleanDay(raw, true);
+    const next = applyResults(state, day, true);
+    adopt(next, true);
+    await persist();
+  } catch (e) {
+    const code = e && e.code;
+    const msg = code === 'not_granted' ? 'Claude is not allowed on this page yet. Allow it from the page’s permissions to convene a day.'
+      : code === 'rate_limited' ? 'Claude is busy or a usage limit was reached. Try again in a little while.'
+      : code === 'invalid_json' ? 'The day came back garbled. Try again.'
+      : code === 'cancelled' ? 'Stopped.'
+      : (e && e.message && !code) ? e.message : 'Something went wrong reaching Claude. Try again.';
+    Ticker.say('ERROR', msg);
+  }
+  convening = false; dockSync();
+}
+
+/* ======================================================================
+   THE SENATE SESSION (plays at midday)
+   ====================================================================== */
+let sessionShownFor = null, sessionTimer = 0;
+function runSession() {
+  const ep = episode();
+  if (!ep || !ep.senate.proposals.length) return;
+  sessionShownFor = ep.n;
+  const el = $('session'), props = ep.senate.proposals;
+  let i = 0;
+  const show = () => {
+    if (i >= props.length) { el.hidden = true; if (fresh) fresh.sessionDone = true; return; }
+    const p = props[i];
+    $('sEyebrow').textContent = `SENATVS IN SESSION · DIES ${ROMAN(ep.n)} · ${i + 1}/${props.length}`;
+    $('sTitle').textContent = p.title;
+    $('sBy').textContent = `Proposed by ${BY[p.by].name} · ${p.kind === 'law' ? 'a law' : 'a new ' + p.kind}`;
+    $('sPitch').textContent = p.pitch;
+    $('sVerdict').textContent = ''; $('sVerdict').className = 's-verdict';
+    const faces = $('sFaces'); faces.textContent = '';
+    for (const id of IDS) faces.append(h('span', { style: `background:${BY[id].trim === '#c0313b' || BY[id].trim === '#7a1f5c' ? '#e3b45e' : BY[id].trim}`, title: BY[id].name }, BY[id].short[0]));
+    el.hidden = false;
+    let k = 0, a = 0, n = 0;
+    const step = () => {
+      if (k < IDS.length) {
+        const id = IDS[k], span = faces.children[k], v = p.votes[id];
+        span.classList.add('on'); if (v === 'nay') span.classList.add('nay');
+        v === 'aye' ? a++ : n++;
+        $('sAye').textContent = `AYE ${a}`; $('sNay').textContent = `NAY ${n}`;
+        k++; sessionTimer = setTimeout(step, 260);
+      } else {
+        $('sVerdict').textContent = p.passed ? 'PASSED' : 'REJECTED';
+        $('sVerdict').className = 's-verdict ' + (p.passed ? 'pass' : 'fail');
+        if (p.passed && p.kind !== 'law' && fresh) { const b = state.buildings.find(x => x.name === p.title && x.day === ep.n); if (b) { fresh.ids.delete(b.id); rising.set(b.id, time); } }
+        i++; sessionTimer = setTimeout(show, 2600);
+      }
+    };
+    sessionTimer = setTimeout(step, 1100);
+  };
+  show();
+}
+const rising = new Map();
+
+/* ======================================================================
+   UI: ticker, dock, card, sheets
+   ====================================================================== */
+const Ticker = {
+  items: [], until: 0,
+  queue(list) { this.items.push(...list); },
+  say(label, text) { this.items = [{ label, text }]; this.until = 0; },
+  tick() {
+    if (time < this.until || !this.items.length) { if (time > this.until + 6 && !this.items.length) $('ticker').textContent = ''; return; }
+    const it = this.items.shift(), t = $('ticker'); t.textContent = '';
+    t.append(h('em', null, it.label), it.text);
+    this.until = time + 5.5;
+  },
+};
+function dockSync() {
+  const b = $('convene'), note = $('dockNote');
+  b.textContent = convening ? 'Writing the day…' : `Convene Day ${ROMAN(state.day + 1)}`;
+  if (NET.phase === 'connecting') { b.disabled = true; b.textContent = 'Connecting…'; note.textContent = ''; return; }
+  if (!NET.sample) { b.hidden = true; note.textContent = 'Open this page in the Claude app or on claude.ai to convene new days.'; return; }
+  if (NET.db && !NET.owner) { b.hidden = true; note.textContent = 'New episodes air live when the showrunner convenes the day.'; return; }
+  b.hidden = false; b.disabled = convening || NET.writing; note.textContent = '';
+}
+function setBadge(n) { const b = $('badge'); b.hidden = !n; b.textContent = n || ''; }
+function locName(id) { return LOC[id] ? LOC[id].name : id; }
+function showCard() {
+  const body = $('cardBody'); body.textContent = '';
+  if (!selected) { $('card').hidden = true; return; }
+  if (selected.agent) {
+    const ag = selected.agent, c = ag.c, r = state.residents[c.id];
+    const rels = Object.entries(r.rel).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4);
+    body.append(
+      h('div', { class: 'eyebrow' }, c.role),
+      h('h3', null, c.name),
+      h('div', { class: 'chips' }, h('span', { class: 'chip' }, `Mood: ${r.mood}`), h('span', { class: 'chip' }, ag.path.length ? `Walking to the ${locName(ag.target)}` : `At the ${locName(ag.target)}`)),
+      h('p', null, h('span', { class: 'k' }, 'Goal'), r.goal),
+      h('p', null, h('span', { class: 'k' }, 'Believes'), r.belief),
+      r.memories.length ? h('p', null, h('span', { class: 'k' }, 'Remembers'), r.memories[r.memories.length - 1]) : null,
+      rels.length ? h('div', { class: 'chips' }, rels.map(([k, v]) => h('span', { class: 'chip ' + (v >= 3 ? 'love' : v <= -3 ? 'rival' : '') }, `${v >= 3 ? '♥' : v <= -3 ? '⚔' : v > 0 ? '+' : '−'} ${BY[k].short}`))) : null,
+      h('button', { class: 'ghost', type: 'button', onclick: () => openReels(c.id) }, `Watch ${c.short}’s reels`),
+    );
+  } else {
+    const b = selected.building;
+    body.append(
+      h('div', { class: 'eyebrow' }, b.senate ? `Built by decree · Dies ${ROMAN(b.day)}` : 'Landmark'),
+      h('h3', null, b.name),
+      h('p', null, b.desc || ''),
+      b.senate ? h('p', null, h('span', { class: 'k' }, 'Proposed by'), `${BY[b.by].name} · passed ${b.votes}`) : null,
+    );
+  }
+  $('card').hidden = false;
+}
+$('cardX').addEventListener('click', () => { selected = null; showCard(); });
+
+function openSheet(id) { for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; selected = null; showCard(); }
+function closeSheets() { for (const s of document.querySelectorAll('.sheet')) s.hidden = true; Reels.stopVoice(); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); selected = null; showCard(); } });
+$('tSenate').addEventListener('click', () => { renderSheets(); openSheet('sheetSenate'); });
+$('tCitizens').addEventListener('click', () => { renderSheets(); openSheet('sheetCitizens'); });
+$('tReels').addEventListener('click', () => openReels());
+const sheetOpen = () => [...document.querySelectorAll('.sheet')].some(s => !s.hidden);
+
+function renderSheets() {
+  const sb = $('senateBody'); sb.textContent = '';
+  const ep = episode();
+  if (ep) {
+    const sec = h('div', { class: 'sec' }, h('h4', null, `Latest session · Dies ${ROMAN(ep.n)}`));
+    if (!ep.senate.proposals.length) sec.append(h('p', { class: 'empty' }, 'No proposals reached the floor.'));
+    for (const p of ep.senate.proposals) {
+      sec.append(h('div', { class: 'item' },
+        h('div', { class: 'verdict ' + (p.passed ? 'pass' : 'fail') }, `${p.passed ? 'PASSED' : 'REJECTED'} ${p.ayes}–${p.nays} · ${p.kind === 'law' ? 'LAW' : p.kind.toUpperCase()}`),
+        h('div', { class: 't' }, p.title),
+        h('div', { class: 's' }, `Proposed by ${BY[p.by].name}`),
+        h('div', { class: 'b' }, p.pitch),
+        h('div', { class: 'chips' }, IDS.map(id => h('span', { class: 'chip ' + p.votes[id] }, `${BY[id].short} ${p.votes[id] === 'aye' ? 'aye' : 'nay'}`))),
+        p.reason ? h('div', { class: 'b' }, p.reason) : null,
+      ));
+    }
+    sb.append(sec);
+  }
+  const list = (title, rows, empty) => { const sec = h('div', { class: 'sec' }, h('h4', null, title)); if (!rows.length) sec.append(h('p', { class: 'empty' }, empty)); rows.forEach(r => sec.append(r)); sb.append(sec); };
+  list('Laws of Atlantis', state.laws.slice().reverse().map(l => h('div', { class: 'item' }, h('div', { class: 't' }, l.title), h('div', { class: 's' }, `Dies ${ROMAN(l.day)} · ${BY[l.by].name} · ${l.votes}`))), 'No laws yet.');
+  list('Built by decree', state.buildings.slice().reverse().map(b => h('div', { class: 'item' }, h('div', { class: 't' }, b.name), h('div', { class: 's' }, `Dies ${ROMAN(b.day)} · ${b.kind} · ${BY[b.by].name} · ${b.votes}${b.plot ? '' : ' · waiting for land'}`), b.pitch ? h('div', { class: 'b' }, b.pitch) : null)), 'Nothing built by vote yet.');
+  list('Rejected', state.rejected.slice().reverse().map(r => h('div', { class: 'item' }, h('div', { class: 't' }, r.title), h('div', { class: 's' }, `Dies ${ROMAN(r.day)} · ${BY[r.by].name} · ${r.votes}`), r.reason ? h('div', { class: 'b' }, r.reason) : null)), 'Nothing rejected yet.');
+  list('Chronicle', state.chronicle.slice().reverse().map(c => h('div', { class: 'item' }, h('div', { class: 's' }, `Dies ${ROMAN(c.day)}`), h('div', { class: 't' }, c.headline))), 'The story has not started.');
+
+  const cb = $('citizensBody'); cb.textContent = '';
+  for (const c of CAST) {
+    const r = state.residents[c.id];
+    const rels = Object.entries(r.rel).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4);
+    cb.append(h('div', { class: 'item' },
+      h('div', { class: 'who' }, h('span', { class: 'dot', style: `background:${c.trim === '#c0313b' || c.trim === '#7a1f5c' ? '#e3b45e' : c.trim}` }, c.name[0]), h('div', null, h('div', { class: 't' }, c.name), h('div', { class: 's' }, `${c.role} · @${c.handle}`))),
+      h('div', { class: 'chips' }, h('span', { class: 'chip' }, `Mood: ${r.mood}`)),
+      h('div', { class: 'b' }, h('span', { class: 'k' }, 'Goal'), r.goal),
+      h('div', { class: 'b' }, h('span', { class: 'k' }, 'Believes'), r.belief),
+      r.memories.length ? h('div', { class: 'b' }, h('span', { class: 'k' }, 'Remembers'), r.memories[r.memories.length - 1]) : null,
+      rels.length ? h('div', { class: 'chips' }, rels.map(([k, v]) => h('span', { class: 'chip ' + (v >= 3 ? 'love' : v <= -3 ? 'rival' : '') }, `${v >= 3 ? '♥' : v <= -3 ? '⚔' : v > 0 ? '+' : '−'} ${BY[k].short}`))) : null,
+    ));
+  }
+}
+
+/* ======================================================================
+   REELS: the show's vertical feed
+   ====================================================================== */
+const RC = $('reelCanvas'), rg = RC.getContext('2d');
+const SCENE = {
+  forum: ['#3a1418', '#0c2233', '#e3b45e'], temple: ['#0d3b45', '#04121c', '#63f5ff'], library: ['#0e2546', '#050d1c', '#63f5ff'], baths: ['#0f4a4a', '#06202a', '#7ff5e6'],
+  colosseum: ['#5a3518', '#1a0e08', '#ffc35a'], macellum: ['#3a1446', '#100816', '#e3b45e'], fabrica: ['#3a2a14', '#0a1218', '#63f5ff'], insulae_e: ['#4a2618', '#140c10', '#ffc35a'],
+  insulae_w: ['#3a2030', '#0c0c18', '#ffc35a'], harbor: ['#0c4050', '#03121c', '#63f5ff'], pharos: ['#0a1a3a', '#020610', '#ffc35a'],
+};
+const Reels = {
+  list: [], idx: 0, start: 0, voiceOn: false, ttsBusy: false,
+  build() { this.list = []; for (const d of state.days.slice().reverse()) for (const r of d.reels) this.list.push({ ...r, day: d.n }); },
+  cur() { return this.list[this.idx]; },
+  go(i) { this.stopVoice(); this.idx = (i + this.list.length) % Math.max(1, this.list.length); this.start = performance.now(); this.caption(); },
+  caption() { const r = this.cur(); $('reelText').textContent = r ? `${BY[r.who].name} · Dies ${ROMAN(r.day)} · ${r.lines.join(' ')} ${r.tags.join(' ')}` : ''; },
+  stopVoice() { if (this.ttsBusy && NET.tts) { try { NET.tts.stop(); } catch (e) {} } this.ttsBusy = false; },
+  async voice() {
+    const r = this.cur(); if (!r || !NET.tts) return;
+    this.stopVoice(); this.start = performance.now(); this.ttsBusy = true;
+    const c = BY[r.who];
+    try { await NET.tts.speak(r.lines.map((t, i) => ({ text: t, voice: c.voice, rate: c.rate, id: String(i) }))); } catch (e) { if (e && e.code === 'not_granted') $('rVoice').hidden = true; }
+    this.ttsBusy = false;
+  },
+};
+function openReels(onlyWho) {
+  Reels.build();
+  let i = 0;
+  if (onlyWho) { const k = Reels.list.findIndex(r => r.who === onlyWho); if (k >= 0) i = k; }
+  setBadge(0); openSheet('sheetReels'); sizeReel(); Reels.go(i);
+}
+function sizeReel() { const hgt = Math.min(640, Math.max(320, innerHeight - 210)); RC.style.height = hgt + 'px'; RC.style.width = Math.round(hgt * 9 / 16) + 'px'; }
+$('rNext').addEventListener('click', () => Reels.go(Reels.idx + 1));
+$('rPrev').addEventListener('click', () => Reels.go(Reels.idx - 1));
+RC.addEventListener('click', () => Reels.go(Reels.idx + 1));
+$('rVoice').addEventListener('click', () => Reels.voice());
+function drawBust(ctx, c, cx, cy, s, talk, t) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+  if (c.acc === 'halo') { const gr = ctx.createRadialGradient(0, -40, 10, 0, -40, 110); gr.addColorStop(0, 'rgba(99,245,255,.55)'); gr.addColorStop(1, 'rgba(99,245,255,0)'); ctx.fillStyle = gr; ctx.fillRect(-120, -160, 240, 240); ctx.strokeStyle = 'rgba(160,250,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, -40, 74, 74, 0, 0, TAU); ctx.stroke(); }
+  ctx.fillStyle = c.robe; ctx.beginPath(); ctx.moveTo(-120, 200); ctx.quadraticCurveTo(-118, 60, -50, 44); ctx.lineTo(50, 44); ctx.quadraticCurveTo(118, 60, 120, 200); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c.trim; ctx.beginPath(); ctx.moveTo(-40, 46); ctx.quadraticCurveTo(-10, 120, 30, 200); ctx.lineTo(56, 200); ctx.quadraticCurveTo(20, 110, -16, 46); ctx.closePath(); ctx.fill();
+  if (c.acc === 'helmet') { ctx.fillStyle = '#b07c3c'; ctx.fillRect(-90, 60, 180, 30); ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let i = -3; i <= 3; i++) ctx.fillRect(i * 24 - 2, 60, 4, 140); }
+  ctx.fillStyle = c.skin; ctx.fillRect(-16, 10, 32, 40);
+  ctx.beginPath(); ctx.ellipse(0, -30, 48, 56, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = c.hair; ctx.beginPath(); ctx.ellipse(0, -52, 52, 40, 0, Math.PI, TAU); ctx.fill();
+  const blink = (t % 4.2) < 0.12;
+  ctx.fillStyle = '#1a1210';
+  if (blink) { ctx.fillRect(-22, -30, 14, 2.5); ctx.fillRect(8, -30, 14, 2.5); } else { ctx.beginPath(); ctx.ellipse(-15, -30, 4.5, 5.5, 0, 0, TAU); ctx.ellipse(15, -30, 4.5, 5.5, 0, 0, TAU); ctx.fill(); }
+  const mh = talk ? 3 + Math.abs(Math.sin(t * 16)) * 8 : 2.5;
+  ctx.fillStyle = '#5a2620'; ctx.beginPath(); ctx.ellipse(0, 0, 11, mh, 0, 0, TAU); ctx.fill();
+  if (c.acc === 'laurel') { ctx.fillStyle = '#e3b45e'; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i * 0.1); ctx.beginPath(); ctx.ellipse(Math.cos(a) * 52, -40 + Math.sin(a) * 46, 10, 5, a + 1.2, 0, TAU); ctx.fill(); } }
+  if (c.acc === 'helmet') { ctx.fillStyle = '#b07c3c'; ctx.beginPath(); ctx.ellipse(0, -50, 56, 46, 0, Math.PI, TAU); ctx.fill(); ctx.fillStyle = '#c0313b'; ctx.beginPath(); ctx.ellipse(0, -104, 60, 16, 0, 0, TAU); ctx.fill(); }
+  if (c.acc === 'goggles') { ctx.strokeStyle = '#e3b45e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(-18, -62, 11, 0, TAU); ctx.arc(18, -62, 11, 0, TAU); ctx.stroke(); }
+  if (c.acc === 'visor') { ctx.fillStyle = 'rgba(99,245,255,.75)'; ctx.fillRect(-46, -40, 92, 18); }
+  if (c.acc === 'specs') { ctx.strokeStyle = '#63f5ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-15, -30, 12, 0, TAU); ctx.moveTo(27, -30); ctx.arc(15, -30, 12, 0, TAU); ctx.stroke(); }
+  if (c.acc === 'pearls') { ctx.fillStyle = '#f6f1e6'; for (let i = -5; i <= 5; i++) { ctx.beginPath(); ctx.arc(i * 8, 52 + Math.abs(i) * -1.6 + 8, 4.5, 0, TAU); ctx.fill(); } ctx.fillStyle = '#e3b45e'; ctx.beginPath(); ctx.arc(-50, -18, 5, 0, TAU); ctx.arc(50, -18, 5, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function drawScene(ctx, where, t) {
+  const sc = SCENE[where] || SCENE.forum;
+  const gr = ctx.createLinearGradient(0, 0, 0, 640); gr.addColorStop(0, sc[0]); gr.addColorStop(1, sc[1]); ctx.fillStyle = gr; ctx.fillRect(0, 0, 360, 640);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 14; i++) { const x = (hash(i) * 360 + t * (6 + i)) % 380 - 10, y = 120 + hash(i * 3) * 340 - (t * 8 * hash(i * 5)) % 200; ctx.fillStyle = rgba(sc[2], 0.06 + hash(i * 7) * 0.1); ctx.beginPath(); ctx.arc(x, y, 3 + hash(i * 9) * 10, 0, TAU); ctx.fill(); }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  if (['forum', 'temple', 'library'].includes(where)) for (let i = 0; i < 7; i++) { ctx.fillRect(20 + i * 52, 200, 18, 260); ctx.fillRect(12 + i * 52, 192, 34, 10); }
+  else if (['colosseum', 'fabrica', 'baths'].includes(where)) for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(10 + i * 60, 470 - r * 120); ctx.lineTo(10 + i * 60, 400 - r * 120); ctx.arc(40 + i * 60, 400 - r * 120, 30, Math.PI, 0); ctx.lineTo(70 + i * 60, 470 - r * 120); ctx.closePath(); ctx.fill(); }
+  else if (['harbor', 'pharos'].includes(where)) { ctx.fillRect(0, 430, 360, 210); ctx.fillStyle = rgba(sc[2], 0.25); for (let i = 0; i < 10; i++) ctx.fillRect((i * 40 + t * 20) % 380 - 20, 440 + (i % 3) * 14, 26, 2); if (where === 'pharos') { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(270, 140, 40, 300); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,200,110,.25)'; ctx.beginPath(); ctx.moveTo(290, 150); ctx.lineTo(-40, 60 + Math.sin(t) * 60); ctx.lineTo(-40, 180 + Math.sin(t) * 60); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; } }
+  else for (let i = 0; i < 5; i++) { ctx.fillRect(i * 76, 260 - (i % 2) * 60, 66, 300); ctx.fillStyle = rgba(sc[2], 0.3); for (let k = 0; k < 8; k++) if (hash(i * 10 + k) > 0.5) ctx.fillRect(i * 76 + 10 + (k % 2) * 26, 280 - (i % 2) * 60 + Math.floor(k / 2) * 40, 14, 18); ctx.fillStyle = 'rgba(0,0,0,.28)'; }
+}
+function drawReel() {
+  const r = Reels.cur(), ctx = rg, t = (performance.now() - Reels.start) / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 360, 640);
+  if (!r) { ctx.fillStyle = '#041320'; ctx.fillRect(0, 0, 360, 640); ctx.fillStyle = '#9db3bb'; ctx.font = '600 16px Saira, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('No reels yet.', 180, 320); return; }
+  const c = BY[r.who], per = 3.6, li = Math.min(r.lines.length - 1, Math.floor(t / per)), lt = t - li * per;
+  drawScene(ctx, r.where, t);
+  const talking = lt < r.lines[li].length / 26 + 0.2;
+  drawBust(ctx, c, 180, 330 + Math.sin(t * 1.6) * 3, 1, talking, t);
+  // progress
+  r.lines.forEach((_, i) => { const w = (360 - 24 - (r.lines.length - 1) * 4) / r.lines.length, x = 12 + i * (w + 4); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x, 12, w, 3); ctx.fillStyle = '#fff'; ctx.fillRect(x, 12, w * (i < li ? 1 : i > li ? 0 : clamp(lt / per, 0, 1)), 3); });
+  ctx.fillStyle = c.trim === '#c0313b' || c.trim === '#7a1f5c' ? '#e3b45e' : c.trim; ctx.beginPath(); ctx.arc(30, 40, 13, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#0b1218'; ctx.font = '900 13px Cinzel, serif'; ctx.textAlign = 'center'; ctx.fillText(c.name[0], 30, 45);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '600 13px Saira, sans-serif'; ctx.fillText('@' + c.handle, 50, 38);
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '500 11px JetBrains Mono, monospace'; ctx.fillText(`DIES ${ROMAN(r.day)} · ${LOC[r.where].name.toUpperCase()}`, 50, 54);
+  ctx.fillStyle = '#e3b45e'; ctx.font = '700 22px Cinzel, serif'; ctx.textAlign = 'center';
+  rg.font = '700 22px Cinzel, serif'; const tl = wrapFor(ctx, r.title, 300); tl.slice(0, 2).forEach((l, i) => ctx.fillText(l, 180, 98 + i * 26));
+  // caption
+  const shown = r.lines[li].slice(0, Math.floor(lt * 34));
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 486, 360, 154);
+  ctx.fillStyle = '#fff'; ctx.font = '600 18px Saira, sans-serif'; ctx.textAlign = 'left';
+  wrapFor(ctx, shown, 320).slice(0, 4).forEach((l, i) => ctx.fillText(l, 20, 520 + i * 24));
+  ctx.fillStyle = '#63f5ff'; ctx.font = '500 12px JetBrains Mono, monospace'; ctx.fillText(r.tags.join('  '), 20, 622);
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♥', 334, 420); ctx.fillText('✦', 334, 460);
+  if (t > r.lines.length * per + 1.2 && !Reels.ttsBusy) Reels.go(Reels.idx + 1);
+}
+function wrapFor(ctx, text, maxW) { const words = String(text).split(/\s+/), out = []; let cur = ''; for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; } if (cur) out.push(cur); return out; }
+
+/* ======================================================================
+   INPUT: pan, pinch, wheel, tap to inspect
+   ====================================================================== */
+const ptrs = new Map();
+let drag = null, pinch = null;
+cv.addEventListener('pointerdown', e => {
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, cx: camX, cy: camY, t: performance.now(), moved: false };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }; drag = null; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d); }
+  else if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true; camX = drag.cx - dx / zoom; camY = drag.cy - dy / zoom; clampCam(); }
+});
+const up = e => {
+  if (drag && !drag.moved && ptrs.size === 1 && performance.now() - drag.t < 500) tap(e.clientX, e.clientY);
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0) drag = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function setZoom(z) { zoom = clamp(z, 0.22, 2.6); clampCam(); }
+function clampCam() { camX = clamp(camX, -1000, 1000); camY = clamp(camY, -700, 600); }
+$('zIn').addEventListener('click', () => setZoom(zoom * 1.3));
+$('zOut').addEventListener('click', () => setZoom(zoom / 1.3));
+let speed = 1;
+$('spd').addEventListener('click', () => { speed = speed === 1 ? 4 : speed === 4 ? 12 : 1; $('spd').textContent = speed + '×'; });
+$('convene').addEventListener('click', convene);
+function tap(sx, sy) {
+  const rect = cv.getBoundingClientRect(), x = sx - rect.left, y = sy - rect.top, s = personScale();
+  let best = null, bd = 30;
+  for (const ag of agents) { const p = P(ag.x, ag.y, 0), d = Math.hypot(p[0] - x, p[1] - 10 * s - y); if (d < bd) { bd = d; best = { agent: ag }; } }
+  if (!best) { bd = 1e9; for (const b of [...CORE, ...senateBuildingsCache]) { const p = P(b.x, b.y, 20), d = Math.hypot(p[0] - x, p[1] - y); if (d < b.hit * zoom * 1.1 && d < bd) { bd = d; best = { building: b }; } } }
+  selected = best; showCard();
+}
+
+/* ======================================================================
+   THE LOOP
+   ====================================================================== */
+let senateBuildingsCache = [];
+function rebuildSenateBuildings() { senateBuildingsCache = senateBuildings(); }
+let lastSlot = null, last = performance.now();
+function clockText() {
+  const hh = hour, d = `DIES ${ROMAN(state.day)}`;
+  if (hh >= 6 && hh < 18) return `${d} · HORA ${ROMAN(Math.floor(hh - 6) + 1)}`;
+  const v = hh >= 18 && hh < 21 ? 1 : hh >= 21 ? 2 : hh < 3 ? 3 : 4;
+  return `${d} · VIGILIA ${ROMAN(v)}`;
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  if (!$('sheetReels').hidden) { drawReel(); requestAnimationFrame(frame); return; }
+  const dh = dt * speed / 8;
+  hour = (hour + dh) % 24;
+  const slot = SLOT_OF(hour);
+  if (slot !== lastSlot) { plan(slot, lastSlot === null); lastSlot = slot; }
+  const ep = episode();
+  if (slot === 'midday' && hour >= 12 && ep && sessionShownFor !== ep.n && !sheetOpen()) runSession();
+  if (slot === 'night') sessionShownFor = null;
+  updateAgents(dh);
+  tramA = (tramA + dt * 6 * speed) % 360;
+  for (const bt of boats) bt.a += dt * bt.sp * speed * 0.6;
+  emitBubbles(dt);
+  Ticker.tick();
+  $('clock').textContent = clockText();
+  const l = lightAt(hour);
+  LIGHT = l; NIGHT = 1 - l; GLOW = 0.15 + NIGHT * 0.85; pal = new Map();
+  if (!sheetOpen()) render();
+  requestAnimationFrame(frame);
+}
+function render() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, mixHex('#020b14', '#0f5f80', LIGHT)); bg.addColorStop(1, mixHex('#041824', '#073a4e', LIGHT));
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  drawFish();
+  drawDomeBack();
+  drawGround();
+  const items = staticDrawables.slice();
+  for (const b of senateBuildingsCache) {
+    if (fresh && fresh.ids.has(b.id)) continue;
+    items.push({ x: b.x, y: b.y, key: b.x + b.y, draw: () => {
+      const t0 = rising.get(b.id);
+      if (t0 != null) { const k = clamp((time - t0) / 3, 0, 1); zShift = -(1 - k * k * (3 - 2 * k)) * 110; if (k >= 1) rising.delete(b.id); if (k < 1) glow(b.x, b.y, 4 - zShift, 60, '#63f5ff', 1); }
+      KIND_DRAW[b.kind](b); zShift = 0;
+      if (zoom > 0.75) holoSign(b.x, b.y, 4, b.name.toUpperCase().slice(0, 28), '#e3b45e', 8);
+    }, building: b });
+  }
+  for (const ag of agents) items.push({ key: ag.x + ag.y + 0.5, x: ag.x, y: ag.y, draw: () => drawPerson(ag) });
+  { const [x, y] = pol(360, tramA); items.push({ key: x + y + 1, x, y, draw: drawTram }); }
+  for (const bt of boats) { const [x, y] = pol(bt.r, bt.a); items.push({ key: x + y, x, y, draw: () => drawBoat(bt) }); }
+  items.sort((a, b) => a.key - b.key);
+  for (const it of items) {
+    const p = P(it.x, it.y, 0);
+    if (p[0] < -260 || p[0] > W + 260 || p[1] < -320 || p[1] > H + 260) continue;
+    it.draw();
+  }
+  if (selected && selected.building) { const b = selected.building, p = P(b.x, b.y, 0); g.strokeStyle = rgba('#63f5ff', 0.8); g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.ellipse(p[0], p[1], b.hit * K1 * zoom, b.hit * K2 * zoom, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+  drawBeams();
+  drawBubbles();
+  drawDomeFront();
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,6,12,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  drawTags();
+}
+
+/* ======================================================================
+   BOOT
+   ====================================================================== */
+loadLocal();
+buildCity();
+initSparks();
+rebuildSenateBuildings();
+resize();
+zoom = clamp(Math.min(W / 1300, H / 850), 0.3, 0.85);
+camY = -40;
+addEventListener('resize', () => { resize(); sizeReel(); });
+renderSheets();
+dockSync();
+setBadge(3);
+Ticker.say('DIES ' + ROMAN(state.day), episode() ? episode().headline : '');
+requestAnimationFrame(frame);
+connect();
+window.atlantis = { get state() { return state; }, agents, setHour: h0 => { hour = h0; lastSlot = null; }, CORE, P, adopt, cleanDay, applyResults };
+})();
+</script>
