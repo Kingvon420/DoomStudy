@@ -13,6 +13,9 @@
   };
   let source = 'yt';
   try { if (localStorage.getItem('doomstudy.app') === 'tt') source = 'tt'; } catch (e) { /* stays on YouTube */ }
+  // Auto-scroll: when a video ends the feed moves to the next slide by itself. On unless turned off.
+  let auto = true;
+  try { auto = localStorage.getItem('doomstudy.auto') !== 'off'; } catch (e) { /* stays on */ }
   let decks = [], deck = null, file = '', S = null, cur = 0, gesture = false, lock = false, hue = 0, watchT = 0, toastT = 0, target = null, targetT = 0, lastH = feed.clientHeight, settleT = 0, tl = null;
 
   function el(tag, cls, text) {
@@ -110,6 +113,8 @@
     p.hidden = false;
     s.querySelector('.swipe').hidden = false;
     score(s, ok);
+    // With auto-scroll on, an answered check moves on by itself after time to read the answer.
+    if (auto) setTimeout(() => { if (auto && slides()[cur] === s && !Test.open) go(cur + 1); }, ok ? 3500 : 6000);
   }
 
   function makeQuiz(it) {
@@ -206,10 +211,16 @@
     for (const u of units) { const v = u.vids.find(x => !S.dead.includes(x.id)); u.vid = v ? v.id : null; }
     const lists = Timeline.playlists(units, deck.concepts);
     $('ytAll').hidden = !lists.length;
-    if (lists.length) { $('ytAll').href = lists[0].href; $('ytAll').textContent = 'Full compilation on YouTube · ' + units.filter(u => u.vid).length + ' videos'; }
+    if (lists.length) {
+      const parts = lists.filter(l => l.part).length;
+      $('ytAll').href = lists[0].href;
+      $('ytAll').textContent = 'Watch the compilation · ' + (parts > 1 ? 'part 1 of ' + parts + ', ' : '') + lists[0].n + ' Shorts on YouTube';
+    }
     tl = dated.length ? Timeline.mount($('timeline'), { units: dated, chapters: deck.concepts, onJump: jump, watch: lists }) : null;
     if (!tl) $('timeline').textContent = '';
-    $('testBtn').hidden = !(deck.test && deck.test.length);
+    $('testBtn').hidden = !((deck.test && deck.test.length) || (deck.links && deck.links.length) || Object.keys(deck.notes || {}).length >= 4);
+    // A deck built from a photo has no hand-written checks, so each term gets one made from its note.
+    const made = deck.auto ? new Map(Test.termQs(deck, true).map(q => [q.term, q])) : null;
     units.forEach((u, i) => {
       // Each term is a watch, then a check when there is one. The animated reading cards are
       // optional: they only appear when motion.js is loaded by the page.
@@ -228,6 +239,19 @@
         feed.append(makeVideo(tk.it));
       } else if (v) feed.append(makeVideo(v));
       for (const q of u.checks) feed.append(makeQuiz(q));
+      // The made check for a term comes one video later, so its note is no longer on screen.
+      // The last term's check comes right after it.
+      const ask = t => {
+        const mq = made && made.get(t);
+        if (!mq) return;
+        const opts = mq.options.slice();
+        for (let j = opts.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [opts[j], opts[k]] = [opts[k], opts[j]]; }
+        feed.append(makeQuiz({ t: 'quiz', c: made.get(t).c, term: t, question: mq.q, options: opts, answer: opts.indexOf(mq.options[0]), why: mq.why }));
+      };
+      if (made) {
+        if (i > 0) ask(units[i - 1].term);
+        if (i === units.length - 1) ask(u.term);
+      }
     });
     for (const q of loose) if (q.t === 'quiz' || q.t === 'myth') feed.append(makeQuiz(q));
     feed.append(makeEnd());
@@ -275,29 +299,63 @@
     const box = $('decks');
     box.textContent = '';
     for (const b of $('apps').children) b.setAttribute('aria-pressed', String(b.dataset.app === source));
+    // Three buttons per deck, and nothing else: scroll it, watch it on YouTube, or quiz yourself.
+    const big = (tag, head, sub) => {
+      const b = el(tag, 'deck');
+      if (tag === 'button') b.type = 'button';
+      b.append(el('b', '', head), el('span', '', sub));
+      return b;
+    };
+    // New decks are built by this PC, so adding a study guide only works on the PC's own copy.
+    if (local && typeof Guide !== 'undefined') {
+      const add = big('button', '+ Add your study guide', 'A photo or the text. Every term gets a Short and a quick check');
+      add.classList.add('add');
+      add.onclick = addGuide;
+      box.append(add);
+    }
     for (const d of decks) {
       const st = loadState(d.file);
       const row = el('div', 'deckrow');
-      const b = el('button', 'deck');
-      b.type = 'button';
-      b.append(el('b', '', d.title), el('span', '', d.videos + ' videos' + (st.pos > 1 ? ' · pick up at ' + st.pos : '') + ' · tap to start'));
+      row.append(el('p', 'kind', d.title));
+      const b = big('button', 'Start scrolling', d.videos + ' videos, one after another' + (st.pos > 1 ? ' · pick up at ' + st.pos : ''));
       b.onclick = () => openDeck(d.file);
       row.append(b);
-      const t = el('button', 'ghost', 'Test mode · difficulty 8/10');
-      t.type = 'button';
-      t.onclick = async () => { await openDeck(d.file); startTest(); };
-      row.append(t);
-      if (source === 'yt' && d.ids && d.ids.length) {
-        // One link that hands the whole deck to the YouTube app as a playlist.
-        const a = el('a', 'inapp', 'Full compilation on YouTube · ' + d.ids.length + ' videos');
+      if (d.ids && d.ids.length) {
+        // One link that hands the whole deck to the YouTube app as a playlist (YouTube takes 50 at
+        // most; a bigger deck's second part is in its side panel and on its last slide).
+        const total = Math.max(d.videos || 0, d.ids.length);
+        const a = big('a', 'Watch the compilation', total > d.ids.length
+          ? 'Shorts 1-' + d.ids.length + ' of ' + total + ' in order, on YouTube. Part 2 is inside the deck'
+          : 'All ' + d.ids.length + ' Shorts in order, on YouTube');
         a.href = 'https://www.youtube.com/watch_videos?video_ids=' + d.ids.join(',');
         a.target = '_blank';
         a.rel = 'noopener';
         row.append(a);
       }
+      const t = big('button', 'Build your quiz', 'Set it up the way your teacher tests');
+      t.onclick = async () => { await openDeck(d.file, true); startTest(); };
+      row.append(t);
       box.append(row);
     }
-    if (!decks.length) $('homeHint').textContent = 'No decks yet. Send Claude a photo of your study guide and your first deck shows up here.';
+    // Offer to install it as an app, unless it already runs as one.
+    if (!installed()) {
+      if (installEvt) {
+        const i = big('button', 'Install the app', 'Its own icon on your home screen. Opens full-screen, no browser bar');
+        i.classList.add('add');
+        i.onclick = async () => {
+          const e = installEvt;
+          installEvt = null;
+          e.prompt();
+          try { await e.userChoice; } catch (err) { /* closed */ }
+          renderHome();
+        };
+        box.prepend(i);
+      } else if (iPhone) {
+        box.prepend(el('p', 'hint', 'Make it an app: tap the Share button, then Add to Home Screen.'));
+      }
+    }
+    $('homeHint').hidden = decks.length > 0;
+    if (!decks.length) $('homeHint').textContent ='No decks yet. Send Claude a photo of your study guide and your first deck shows up here.';
   }
 
   // ---- moving through the feed ----
@@ -392,14 +450,25 @@
     $('app').classList.remove('sheet');
     Player.drop(Player.active);
     if (Cards) Cards.stop();
-    Test.start(document.querySelector('.stage'), deck, { exit: () => activate(cur, true), study: jump });
+    Test.start(document.querySelector('.stage'), deck, { exit: () => { if (cur > 0) activate(cur, true); }, study: jump });
   }
   $('testBtn').onclick = startTest;
+
+  // Add your study guide: covers the home screen until the deck is built.
+  function addGuide() {
+    if (Test.open || Guide.open) return;
+    $('app').classList.remove('sheet');
+    Guide.start(document.querySelector('.stage'), {
+      made: async (f, away) => { await boot(); if (away) toast('Your new deck is ready on the home screen.'); },
+      open: async f => { await boot(); go(0, true); openDeck(f); }
+    });
+  }
   document.addEventListener('visibilitychange', () => { if (document.hidden) Player.hide(); });
   document.addEventListener('pointerdown', () => { gesture = true; }, true);
   document.addEventListener('keydown', e => {
     gesture = true;
-    if (e.metaKey || e.ctrlKey || e.altKey || Test.open) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || Test.open || (typeof Guide !== 'undefined' && Guide.open)) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     const s = slides()[cur];
     if (k === 'arrowdown' || k === 'j' || k === 'pagedown') { e.preventDefault(); go(cur + 1); }
@@ -456,14 +525,36 @@
     gesture: () => gesture,
     dead,
     skip: s => { if (slides()[cur] === s) go(cur + 1); },
-    sound: soundChanged
+    sound: soundChanged,
+    ended: s => {
+      if (!auto || slides()[cur] !== s || document.hidden) return false;
+      go(cur + 1);
+      return true;
+    }
   });
+  function setAuto(on) {
+    auto = on;
+    try { localStorage.setItem('doomstudy.auto', on ? 'on' : 'off'); } catch (e) { /* storage is a convenience */ }
+    $('togAuto').textContent = 'Auto-scroll: ' + (on ? 'on' : 'off');
+    toast(on ? 'Auto-scroll on: the next video starts by itself.' : 'Auto-scroll off: each video repeats until you move on.');
+  }
+  $('togAuto').textContent = 'Auto-scroll: ' + (auto ? 'on' : 'off');
+  $('togAuto').onclick = () => setAuto(!auto);
   // The player sits over a box on the slide, so it has to follow when the window changes size.
   addEventListener('resize', () => Player.place());
 
   // On the public site there is one app (YouTube) and nobody to send a photo to yet.
   const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  if (!local) { source = 'yt'; $('pickRow').hidden = true; $('homeHint').textContent = 'New decks are added by request.'; }
+  if (!local) { source = 'yt'; $('homeHint').textContent = 'New decks are added by request.'; }
+
+  // ---- installing it as an app ----
+  // Android and desktop Chrome hand over an install prompt; an iPhone only installs from Safari's
+  // Share menu, so it gets the steps instead.
+  let installEvt = null;
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const iPhone = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (decks.length) renderHome(); });
+  addEventListener('appinstalled', () => { installEvt = null; if (decks.length) renderHome(); });
 
   // ---- decks ----
   // Deck files normally live in the feeds folder. If they were uploaded next to the app instead,
@@ -472,7 +563,8 @@
     const r = await fetch('feeds/' + name, { cache: 'no-store' });
     return r.ok ? r : fetch(name, { cache: 'no-store' });
   }
-  async function openDeck(f) {
+  // `stay` loads the deck without leaving the home screen (the quiz opens on top of it).
+  async function openDeck(f, stay) {
     try {
       if (file !== f || !deck) {
         const r = await feedFile(encodeURIComponent(f));
@@ -481,6 +573,7 @@
         deck = d; file = f; S = loadState(f);
         build();
       }
+      if (stay) return;
       const last = slides().length - 2;
       go(S.pos >= 1 && S.pos <= last ? S.pos : 1, true);
     } catch (e) {

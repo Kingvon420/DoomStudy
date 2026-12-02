@@ -4,7 +4,16 @@
 
 ## ▶ [Open Doomstudy](https://kingvon420.github.io/DoomStudy/)
 
-Works on a phone. Pick a deck and swipe. Test mode drills every person against their event.
+Pick a deck and swipe. Test mode drills every person against their event.
+
+## Put it on your phone as an app
+
+Open the link above on your phone, then:
+
+- **iPhone (Safari):** tap **Share**, then **Add to Home Screen**.
+- **Android (Chrome):** tap **Install the app** on the home screen (or the ⋮ menu, then **Install app**).
+
+It gets its own icon and opens full-screen. The decks and quizzes are saved on the phone, so they still open on bad signal; the videos need internet.
 
 ## Add a new deck
 
@@ -25,5 +34,7 @@ A deck is one `.json` file in the **feeds** folder.
 | `player.js` | Plays the YouTube videos |
 | `test.js` | Test mode and the connect drill |
 | `timeline.js` | The timeline you can jump around on |
+| `guide.js` | Adding a study guide (only works on the PC's copy) |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | What makes it install as a phone app and work on bad signal |
 
 Videos play through YouTube and belong to their creators.

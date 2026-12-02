@@ -7,7 +7,7 @@
 const Player = (() => {
   let hooks = { gesture: () => true, dead() {}, skip() {} };
   let p = null, ready = false, muted = false, blocked = false, active = null;
-  let state = -1, played = false, userPaused = false, kick = 0, stuck = 0, began = 0, watchT = 0;
+  let state = -1, played = false, userPaused = false, kick = 0, stuck = 0, began = 0, watchT = 0, lastError = '';
   const screen = document.getElementById('screen');
   const feed = screen.parentElement;
   const tt = document.getElementById('ttp');
@@ -24,7 +24,11 @@ const Player = (() => {
         // 100, 101 and 150 mean the video is gone or may not be embedded: drop it for good.
         // Anything else can be a passing glitch, so just move on and try it again next time.
         onError: e => {
+          lastError = e.data + ' on ' + showing() + ' while wanting ' + (active && active._it && active._it.id);
           if (!active || isTT(active)) return;
+          // The empty player reports an error of its own as it starts up, before any video is in it.
+          // That one is not about the video we asked for, so it must not skip anything.
+          if (!showing()) return;
           if ([100, 101, 150].includes(e.data)) hooks.dead(active); else hooks.skip(active);
         }
       }
@@ -98,7 +102,9 @@ const Player = (() => {
       // Stopped before it ever played, with nobody touching it: the browser refused sound. Carry on silently.
       quiet(active);
     } else if (st === 0 && !isTT(active)) {
-      // Loop like every short-video app does. (TikTok loops by itself.)
+      // With auto-scroll on, the feed moves to the next slide by itself when a video ends.
+      if (hooks.ended && hooks.ended(active)) return;
+      // Otherwise loop like every short-video app does. (TikTok loops by itself.)
       try { p.seekTo(0, true); p.playVideo(); } catch (e) { /* player gone */ }
     }
   }
@@ -148,6 +154,9 @@ const Player = (() => {
     watchT = setInterval(() => {
       if (active !== s) { clearInterval(watchT); return; }
       if (!seen()) { if (++tries > 75) clearInterval(watchT); return; }
+      // YouTube ignores "play" until the video has finished loading into the player (state 5),
+      // so wait for that too. Give up waiting after about two seconds and ask anyway.
+      if (!isTT(s) && state !== 5 && ++tries < 25) return;
       clearInterval(watchT);
       began = Date.now();
       begin();
@@ -208,5 +217,5 @@ const Player = (() => {
     if (active && state === 1) { userPaused = true; pause(active); }
   }
 
-  return { init(h) { hooks = h; }, focus, place, tap, drop, setMuted, hide, get muted() { return muted; }, get silent() { return muted || blocked; }, get active() { return active; }, get state() { return state; } };
+  return { init(h) { hooks = h; }, focus, place, tap, drop, setMuted, hide, get muted() { return muted; }, get silent() { return muted || blocked; }, get lastError() { return lastError; }, get active() { return active; }, get state() { return state; } };
 })();

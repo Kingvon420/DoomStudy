@@ -123,9 +123,13 @@ const Timeline = (() => {
   // One link that plays a list of videos in order on YouTube (it takes 50 at most).
   const playlist = ids => 'https://www.youtube.com/watch_videos?video_ids=' + ids.slice(0, 50).join(',');
   // The playlists a deck offers: everything, then each chapter. units: [{c, vid}] in feed order.
+  // A deck of more than 50 gets its "Everything" list in parts, so no video is left out.
   function playlists(units, chapters) {
     const have = units.filter(u => u.vid), out = [];
-    if (have.length) out.push({ label: 'Everything (' + Math.min(50, have.length) + ')', href: playlist(have.map(u => u.vid)) });
+    for (let i = 0; i < have.length; i += 50) {
+      const part = have.slice(i, i + 50);
+      out.push({ label: have.length > 50 ? 'Everything ' + (i + 1) + '-' + (i + part.length) : 'Everything (' + part.length + ')', href: playlist(part.map(u => u.vid)), n: part.length, part: true });
+    }
     for (const c of chapters) {
       const mine = have.filter(u => u.c === c.id);
       if (mine.length) out.push({ label: c.name.split(':')[0] + ' (' + mine.length + ')', href: playlist(mine.map(u => u.vid)) });

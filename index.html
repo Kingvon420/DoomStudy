@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Doomstudy</title>
+<!-- Installable app: its own icon on the home screen, opens full-screen without the browser bar. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17141f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doomstudy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one phone-shaped column of full-height videos, one swipe each; deck info sits beside it on wide screens. */
@@ -148,6 +157,8 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .m-brand { display: none; font: 800 1.1rem/1 var(--display); }
 .decks { display: grid; gap: 10px; }
 .deck { display: grid; gap: 3px; text-align: left; border: 2px solid var(--pen); border-radius: 18px; background: var(--paper); color: var(--pen); padding: 14px 16px; box-shadow: 5px 5px 0 var(--pen); }
+a.deck { text-decoration: none; }
+.deck.add { background: var(--hl-yellow); margin-bottom: 10px; }
 .deck b { font: 800 1.25rem/1.15 var(--display); }
 .deck span { font-size: .9rem; font-weight: 600; opacity: .75; }
 .hint { font-size: .92rem; opacity: .8; }
@@ -156,16 +167,17 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .seg button { border: 0; background: none; color: var(--pen); font-weight: 700; padding: 7px 16px; }
 .seg button[aria-pressed="true"] { background: var(--pen); color: var(--paper); }
 .inapp { text-align: center; border: 2px solid var(--pen); border-radius: 16px; padding: 12px 16px; font-weight: 700; color: var(--pen); text-decoration: none; }
-.deckrow { display: grid; gap: 8px; }
+.deckrow { display: grid; gap: 12px; }
 
 .toast { position: absolute; z-index: 8; left: 50%; top: 52px; transform: translateX(-50%); background: var(--ink); color: var(--text); padding: 9px 14px; border-radius: 99px; font-size: .85rem; font-weight: 600; max-width: calc(100% - 32px); text-align: center; }
 
 @media (max-width: 820px) {
-  .app { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
+  /* Full-screen on a phone: keep clear of the notch and the home bar (zero in a normal browser tab). */
+  .app { grid-template-columns: minmax(0, 1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); gap: 0; }
   .stage { aspect-ratio: auto; width: 100%; border-radius: 0; }
   .pill.icon { display: block; }
   .m-brand { display: block; }
-  .side { display: none; position: absolute; inset: 0; z-index: 20; background: var(--ink); padding: 24px 20px; }
+  .side { display: none; position: absolute; inset: 0; z-index: 20; background: var(--ink); padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); }
   .app.sheet .side { display: flex; }
   .close { display: block; align-self: flex-end; }
 }
@@ -191,8 +203,8 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
       <div><dt>Quiz</dt><dd id="stQuiz">0/0</dd></div>
       <div><dt>Best run</dt><dd id="stBest">0</dd></div>
     </dl>
-    <button class="cta" id="testBtn" type="button" hidden>Test mode · difficulty 8/10</button>
-    <a class="cta alt" id="ytAll" target="_blank" rel="noopener" hidden>Full compilation on YouTube</a>
+    <button class="cta" id="testBtn" type="button" hidden>Build your quiz</button>
+    <a class="cta alt" id="ytAll" target="_blank" rel="noopener" hidden>Watch the compilation on YouTube</a>
     <div id="timeline"></div>
     <div>
       <p class="label">What you know</p>
@@ -200,6 +212,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
     </div>
     <div class="toggles">
       <button class="tog" id="togSound" type="button">Sound: on</button>
+      <button class="tog" id="togAuto" type="button">Auto-scroll: on</button>
       <button class="tog" id="allDecks" type="button">All decks</button>
     </div>
     <p class="keys">Tap Next, swipe beside the video, or use the arrow keys: one move, one slide. Space pauses. M mutes.</p>
@@ -219,8 +232,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
         <div class="body">
           <p class="m-brand">Doomstudy</p>
           <h1>Scroll your <mark>study guide.</mark></h1>
-          <p>Real short videos about exactly what's on your study guide. One swipe, one video. Thirty minutes of scrolling and you know it.</p>
-          <div class="pick" id="pickRow">
+          <div class="pick" id="pickRow" hidden>
             <span class="kind">Your app</span>
             <div class="seg" id="apps" role="group" aria-label="Which app your videos come from">
               <button type="button" data-app="yt" aria-pressed="true">YouTube</button>
@@ -228,7 +240,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
             </div>
           </div>
           <div class="decks" id="decks"></div>
-          <p class="hint" id="homeHint">Want your own? Send Claude a photo of your study guide and a new deck shows up here.</p>
+          <p class="hint" id="homeHint" hidden>Want your own? Send Claude a photo of your study guide and a new deck shows up here.</p>
           <p class="legal">Videos play through YouTube. By watching them here you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. This site saves your place and scores only in your own browser.</p>
         </div>
       </section>
@@ -244,6 +256,11 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 <script src="player.js"></script>
 <script src="timeline.js"></script>
 <script src="test.js"></script>
+<script src="guide.js"></script>
 <script src="app.js"></script>
+<script>
+// Saves the app and the decks on the phone (sw.js), so it opens like an app even on bad signal.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 </body>
 </html>
