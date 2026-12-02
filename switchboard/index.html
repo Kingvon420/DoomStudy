@@ -1,8 +1,8 @@
 <title>Switchboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: full-bleed game canvas, thin HUD strip on top, hint on the bottom. Single dark arcade look by choice. */
+/* Layout: full-bleed game canvas, thin HUD strip on top, hint on the bottom, sheets slide over for the Forge. Single dark arcade look by choice. */
 :root {
   --bg: #0b0e1a;
   --panel: #141a30;
@@ -10,8 +10,13 @@
   --ink: #e8ecff;
   --muted: #9aa4c7;
   --hub: #45d4ff;
+  --forge: #c77dff;
+  --gold: #ffd23f;
+  --bad: #ff4d5e;
+  --good: #7cf29a;
   --font-display: "Bungee", Impact, sans-serif;
   --font-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 html, body { height: 100%; }
@@ -32,17 +37,18 @@ body {
 #world { font-weight: 700; font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
 .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .coins { font-weight: 600; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.coins b { font-family: var(--font-display); font-weight: 400; color: #ffd23f; font-size: 16px; }
+.coins b { font-family: var(--font-display); font-weight: 400; color: var(--gold); font-size: 16px; }
 #status {
   font-weight: 700; font-size: 13px; letter-spacing: .06em; font-variant-numeric: tabular-nums;
   background: rgba(11,14,26,.72); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px;
+  max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #status:empty { display: none; }
 #leave {
   pointer-events: auto; font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer;
 }
-#leave:focus-visible, #closePanel:focus-visible { outline: 2px solid var(--hub); outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--hub); outline-offset: 2px; }
 #hint {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; text-align: center;
   font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--muted);
@@ -50,25 +56,59 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 #toast {
-  position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6;
+  position: fixed; left: 50%; top: calc(118px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6;
   max-width: calc(100% - 32px); width: max-content; text-align: center; text-wrap: balance;
   background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--toast, var(--hub));
   border-radius: 6px; padding: 8px 14px; font-weight: 700; font-size: 13px; letter-spacing: .04em;
 }
-#panel {
-  position: fixed; inset: 0; z-index: 10; background: rgba(6,8,16,.86); overflow-y: auto;
-  padding-block: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+
+/* the Forge sheet */
+.sheet {
+  position: fixed; inset: 0; z-index: 10; background: rgba(6,8,16,.88); overflow-y: auto; user-select: text; -webkit-user-select: text;
+  padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.card { max-width: 620px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.card h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--hub); text-wrap: balance; }
-.card p { margin: 0; line-height: 1.55; color: var(--ink); font-size: 15px; }
-.card .dim { color: var(--muted); font-size: 13px; }
-.card pre { margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font: 500 12.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cfe6ff; user-select: text; -webkit-user-select: text; }
-.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.stack div { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
-.stack b { display: block; font-size: 11px; letter-spacing: .12em; color: var(--muted); }
-#closePanel { align-self: flex-start; font: 700 13px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--hub); border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
+.card { max-width: 640px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--forge); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.card h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24px; color: var(--forge); text-wrap: balance; }
+.card p { margin: 0; line-height: 1.55; font-size: 15px; max-width: 62ch; }
+.lbl { font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#idea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 84px; font: 500 16px/1.45 var(--font-body);
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button {
+  font: 600 13px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.chips button:hover { border-color: var(--forge); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.primary { font: 700 14px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--forge); border: 0; border-radius: 8px; padding: 12px 20px; cursor: pointer; }
+.primary:disabled { opacity: .45; cursor: default; }
+.primary.warn { background: var(--gold); }
+.ghost { font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.stages { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stages li { font-weight: 700; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.stages li.on { color: var(--bg); background: var(--forge); border-color: var(--forge); }
+.stages li.done { color: var(--good); border-color: var(--good); }
+#forgeCode {
+  margin: 0; height: 200px; overflow: hidden; background: #070912; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+  font: 500 11.5px/1.5 var(--font-mono); color: #b9a6ff; white-space: pre; position: relative;
+}
+.msg { font-weight: 600; min-height: 1.4em; }
+.msg.bad { color: var(--bad); }
+.msg.good { color: var(--good); }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+details[open] summary { margin-bottom: 10px; }
+details pre { margin: 0 0 10px; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font: 500 12px/1.55 var(--font-mono); color: #cfe6ff; }
+details p { font-size: 14px !important; color: var(--muted); }
+.note { font-size: 13px !important; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .stages li.on { animation: glow 1.2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(199,125,255,.2); } }
+}
 </style>
 
 <canvas id="game" aria-label="Switchboard game world"></canvas>
@@ -83,37 +123,49 @@ body {
 <div id="hint"></div>
 <div id="toast" hidden></div>
 
-<section id="panel" hidden>
+<section id="forge" class="sheet" hidden aria-labelledby="forgeTitle">
   <div class="card">
-    <h2>Plug in any game</h2>
-    <p>Every game in Switchboard is a cartridge that plugs into one kernel. The kernel owns the things that should never change between games: your crew, your wallet, your controls, and the world map. A game only has to describe its own rules.</p>
-    <div class="stack">
-      <div><b>KERNEL</b>party, wallet, input, camera, portals</div>
-      <div><b>CARTRIDGE</b>rules, field, scoring, AI</div>
-      <div><b>CONTRACT</b>enter → update → draw → finish</div>
+    <div class="card-head">
+      <h2 id="forgeTitle">The Forge</h2>
+      <button id="forgeClose" class="ghost" type="button">Back to the plaza</button>
     </div>
-    <p>Register one more cartridge and a new portal appears in the plaza on the next load. That is the whole trick behind "every game in one world":</p>
-<pre>OS.register({
-  id: 'kart', title: 'KART', tagline: 'Racing · 90s',
-  color: '#ffd23f', zoom: 600, world: { w: 2000, h: 1200 },
-  hint: 'A = boost',
-  drawIcon(g, x, y, s) { /* the portal's logo */ },
-
-  enter(ctx) {
-    // ctx.party is the same crew from the plaza
-    this.ctx = ctx;
+    <p>Describe any game. Claude writes it, tests it, and builds it into the city as a new portal your whole crew can walk into.</p>
+    <label class="lbl" for="idea">Your game idea</label>
+    <textarea id="idea" rows="3" maxlength="400" placeholder="Penalty kicks against a goalie who learns your favorite corner"></textarea>
+    <div class="chips" id="ideas">
+      <button type="button" data-idea="Penalty kicks against a goalie who learns which corner I like">Penalty kicks</button>
+      <button type="button" data-idea="Zombie survival on a rooftop. My crew holds the stairs while I grab supplies">Rooftop zombies</button>
+      <button type="button" data-idea="Drift racing around a neon parking garage against my crew">Neon drift</button>
+      <button type="button" data-idea="A boxing match with a stamina bar, dodges and counterpunches">Boxing</button>
+      <button type="button" data-idea="Tennis rally against a rival that speeds up every hit">Tennis rally</button>
+      <button type="button" data-idea="Capture the flag: my crew versus a rival crew on a small map">Capture the flag</button>
+    </div>
+    <div class="actions">
+      <button id="forgeGo" class="primary" type="button">Forge it</button>
+      <button id="forgeRepair" class="primary warn" type="button" hidden>Repair it</button>
+      <button id="forgeStop" class="ghost" type="button" hidden>Stop</button>
+    </div>
+    <ol class="stages" id="stages" aria-label="Forge progress">
+      <li data-s="think">Thinking</li><li data-s="write">Writing code</li><li data-s="test">Testing</li><li data-s="build">Built</li>
+    </ol>
+    <pre id="forgeCode" hidden></pre>
+    <p id="forgeMsg" class="msg" role="status"></p>
+    <p id="forgeNote" class="note">Connecting to Claude…</p>
+    <details>
+      <summary>How plug-in games work</summary>
+      <p>Every game is a cartridge that plugs into one kernel. The kernel owns what never changes between games: your crew, your wallet, your controls and the city. A cartridge only describes its own rules. The Forge asks Claude to write one, tests it in a sealed sandbox, then gives it a building in the Creator District.</p>
+<pre>GAME = {
+  title: 'PENALTY', tagline: 'Beat the keeper · 60s',
+  color: '#7cf29a', controls: 'A = shoot',
+  init(api) { /* api.party = your crew */ },
+  update(dt, input, api) {
+    /* input.x, input.y, input.act */
+    /* api.finish({ score, summary }) */
   },
-  update(dt) {
-    // read input.x, input.y, input.act
-    // when the race ends:
-    // this.ctx.finish({ score, coins, summary });
-  },
-  draw(g)  { /* draw the track */ },
-  focus()  { return this.you; },   // camera target
-  status() { return 'LAP 2/3'; }
-});</pre>
-    <p class="dim">In this file, find <b>OS.register</b> to see how HOOPS, GRIDIRON and WARZONE are built. Each is about 150 lines.</p>
-    <button id="closePanel" type="button">Back to the plaza</button>
+  draw(g, api) { /* 800 x 800 world */ }
+};</pre>
+      <p>Forged games run in a sealed worker. They can draw and read the controls, and nothing else: no network, no page, no access to your account.</p>
+    </details>
   </div>
 </section>
 
@@ -128,9 +180,12 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const lerp = (a, b, t) => a + (b - a) * t;
 const fmt = s => { s = Math.ceil(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const hexA = (hex, a) => { const n = parseInt(String(hex).slice(1), 16) || 0; return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const FONT_D = '"Bungee", Impact, sans-serif';
 const FONT_B = '"Chakra Petch", "Segoe UI", system-ui, sans-serif';
+const $ = id => document.getElementById(id);
 
 /* ---------- profile: one wallet across every game ---------- */
 const SAVE_KEY = 'switchboard.profile.v1';
@@ -221,7 +276,7 @@ const FX = {
 };
 
 /* ---------- input: keyboard + touch joystick, one shape for every game ---------- */
-const canvas = document.getElementById('game');
+const canvas = $('game');
 const g = canvas.getContext('2d');
 const keys = {};
 const input = { x: 0, y: 0, act: false, pressed: false, released: false };
@@ -229,10 +284,11 @@ const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 const btn = { id: null };
 let touchUI = matchMedia('(pointer: coarse)').matches;
 let prevAct = false;
-const panel = document.getElementById('panel');
+const forgeSheet = $('forge');
+const sheetOpen = () => !forgeSheet.hidden;
 
 addEventListener('keydown', e => {
-  if (!panel.hidden) return;
+  if (sheetOpen()) return;
   keys[e.code] = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
@@ -264,19 +320,20 @@ function readInput() {
     const m = Math.hypot(x, y);
     if (m < 0.15) x = y = 0; else if (m > 1) { x /= m; y /= m; }
   } else { const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } }
+  if (sheetOpen()) x = y = 0;
   input.x = x; input.y = y;
-  const act = !!(keys.Space || keys.KeyJ || keys.Enter || btn.id !== null) && panel.hidden;
+  const act = !!(keys.Space || keys.KeyJ || keys.Enter || btn.id !== null) && !sheetOpen();
   input.pressed = act && !prevAct; input.released = !act && prevAct; input.act = act;
   prevAct = act;
 }
 
 /* ---------- UI bits ---------- */
-const $ = id => document.getElementById(id);
 const ui = {
   status: '',
   sync() {
     const s = OS.scene;
-    $('world').textContent = s === Hub ? 'The Plaza' : s.title;
+    const here = NET.here();
+    $('world').textContent = (s === Hub ? 'The Plaza' : s.title) + (here > 1 ? ` · ${here} here` : '');
     $('leave').hidden = s === Hub;
     $('hint').textContent = s.hint || '';
     $('coins').textContent = profile.coins.toLocaleString();
@@ -290,7 +347,7 @@ let toastTimer = 0;
 function toast(msg, color) {
   const t = $('toast');
   t.textContent = msg; t.style.setProperty('--toast', color || '#45d4ff'); t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4600);
 }
 
 /* ======================================================================
@@ -302,19 +359,22 @@ const OS = {
   carts: [],
   scene: null,
   register(cart) { this.carts.push(cart); return cart; },
-  go(scene, arg) { FX.clear(); this.scene = scene; scene.enter(arg); ui.sync(); },
+  go(scene, arg) {
+    if (this.scene && this.scene !== scene && this.scene.exit) this.scene.exit();
+    FX.clear(); this.scene = scene; scene.enter(arg); ui.sync();
+  },
   launch(cart) {
     profile.plays++;
     const ctx = { party: PARTY, profile, finish: res => this.finish(cart, res) };
     this.go(cart, ctx);
-    toast(`${cart.title} · party of ${PARTY.length} loaded in`, cart.color);
+    if (this.scene === cart) toast(`${cart.title} · party of ${PARTY.length} loaded in`, cart.color);
   },
   finish(cart, res) {
     const coins = Math.max(0, Math.round(res.coins || 0));
     profile.coins += coins;
     const newBest = res.score > (profile.best[cart.id] || 0);
     if (newBest) profile.best[cart.id] = res.score;
-    save();
+    save(); Wallet.push();
     this.go(Hub, { from: cart });
     toast(`${cart.title}: ${res.summary} · +${coins} coins${newBest ? ' · new best' : ''}`, cart.color);
   },
@@ -663,13 +723,697 @@ OS.register({
   },
 });
 
-/* ---------- the open slot: shows how to add a game ---------- */
-const PLUGIN = {
-  id: 'plugin', title: '+ ADD GAME', tagline: 'plug in your own', color: '#9aa4c7',
-  drawIcon(g, x, y, s) { g.font = `${s * 1.1}px ${FONT_D}`; g.textAlign = 'center'; g.fillStyle = '#9aa4c7'; g.fillText('</>', x, y + s * .4); },
+/* ======================================================================
+   THE FORGE RUNTIME
+   Games Claude writes run inside a sealed Web Worker. The worker draws
+   into its own offscreen canvas and hands back finished frames. It never
+   sees the page, the network, or your account.
+   ====================================================================== */
+function forgeRuntime() {
+  const V = 800, TAU = Math.PI * 2;
+  const FONT = 'Impact, "Arial Black", sans-serif';
+  let canvas = null, g = null, S = 800, mode = 'play', done = false, statusText = '', parts = [], floats = [];
+  const api = {
+    W: V, H: V, time: 0, party: [],
+    rand: (a, b) => a + Math.random() * (b - a),
+    clamp: (v, a, b) => v < a ? a : v > b ? b : v,
+    lerp: (a, b, t) => a + (b - a) * t,
+    dist: (p, q) => Math.hypot((p.x || 0) - (q.x || 0), (p.y || 0) - (q.y || 0)),
+    status(t) { statusText = String(t).slice(0, 80); },
+    finish(r) {
+      if (done) return;
+      done = true; r = r || {};
+      if (mode === 'play') postMessage({ t: 'finish', score: Number(r.score) || 0, summary: String(r.summary || '').slice(0, 80) });
+    },
+    burst(x, y, color, n) {
+      n = Math.min(60, n || 12);
+      for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = 40 + Math.random() * 180; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.3 + Math.random() * 0.4, color: String(color || '#fff') }); }
+      if (parts.length > 600) parts.splice(0, parts.length - 600);
+    },
+    float(x, y, text, color) { floats.push({ x, y, text: String(text).slice(0, 24), color: String(color || '#fff'), life: 1.1 }); if (floats.length > 40) floats.shift(); },
+    text(g, str, x, y, o) {
+      o = o || {};
+      g.font = (o.size || 18) + 'px ' + FONT; g.textAlign = o.align || 'center'; g.textBaseline = 'alphabetic';
+      g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(String(str), x, y);
+      g.fillStyle = o.color || '#e8ecff'; g.fillText(String(str), x, y);
+    },
+    drawPlayer(g, x, y, color, name, face, r) {
+      r = r || 14; face = face == null ? -Math.PI / 2 : face;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + r * 0.75, r * 0.9, r * 0.4, 0, 0, TAU); g.fill();
+      g.fillStyle = color || '#45d4ff'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
+      g.fillStyle = '#0b0e1a'; g.beginPath(); g.arc(x + Math.cos(face) * r * 0.5, y + Math.sin(face) * r * 0.5, r * 0.34, 0, TAU); g.fill();
+      if (name) { g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillStyle = color || '#fff'; g.fillText(String(name), x, y - r - 8); }
+    },
+  };
+  function game() {
+    const G = self.GAME;
+    if (!G || typeof G !== 'object') throw new Error('The code did not define GAME');
+    for (const k of ['init', 'update', 'draw']) if (typeof G[k] !== 'function') throw new Error('GAME.' + k + ' is missing');
+    return G;
+  }
+  function meta(G) { return { title: String(G.title || 'UNTITLED'), tagline: String(G.tagline || ''), color: String(G.color || ''), controls: String(G.controls || 'A = action') }; }
+  function step(G, dt, inp) {
+    api.time += dt;
+    G.update(dt, inp, api);
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.life -= dt; }
+    parts = parts.filter(p => p.life > 0);
+    for (const f of floats) { f.y -= 34 * dt; f.life -= dt; }
+    floats = floats.filter(f => f.life > 0);
+  }
+  function paint(G) {
+    g.setTransform(S / V, 0, 0, S / V, 0, 0);
+    g.globalAlpha = 1; g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, V, V);
+    g.save(); G.draw(g, api); g.restore();
+    g.setTransform(S / V, 0, 0, S / V, 0, 0); g.globalAlpha = 1;
+    for (const p of parts) { g.globalAlpha = Math.min(1, p.life / 0.4); g.fillStyle = p.color; g.fillRect(p.x - 2, p.y - 2, 4, 4); }
+    for (const f of floats) { g.globalAlpha = Math.min(1, f.life / 0.4); api.text(g, f.text, f.x, f.y, { size: 16, color: f.color }); }
+    g.globalAlpha = 1;
+  }
+  function setup(m) {
+    S = Math.max(100, Math.min(1400, m.S | 0)); mode = m.mode;
+    canvas = new OffscreenCanvas(S, S); g = canvas.getContext('2d');
+    api.party = (m.party || []).map(p => ({ name: String(p.name), color: String(p.color) }));
+    const G = game(); G.init(api); return G;
+  }
+  self.onmessage = e => {
+    const m = e.data || {};
+    try {
+      if (m.t === 'start') { const G = setup(m); postMessage({ t: 'ready', meta: meta(G) }); }
+      else if (m.t === 'tick') {
+        if (done) return;
+        const G = game();
+        step(G, Math.min(0.05, Math.max(0, +m.dt || 0)), m.input || {});
+        paint(G);
+        if (!done && api.time > 180) api.finish({ score: G.score, summary: 'Time' });
+        const bmp = canvas.transferToImageBitmap();
+        postMessage({ t: 'frame', bmp, status: statusText }, [bmp]);
+      } else if (m.t === 'test') {
+        const G = setup(m);
+        for (let i = 0; i < 300 && !done; i++) {
+          const inp = { x: Math.sin(i / 9), y: Math.cos(i / 13), act: i % 24 < 12, pressed: i % 24 === 0, released: i % 24 === 12 };
+          step(G, 1 / 60, inp);
+          if (i % 5 === 0) paint(G);
+        }
+        paint(G);
+        postMessage({ t: 'tested', meta: meta(G), status: statusText });
+      }
+    } catch (err) {
+      done = true;
+      postMessage({ t: 'error', message: String((err && err.message) || err).slice(0, 300), stack: String((err && err.stack) || '').slice(0, 800) });
+    }
+  };
+}
+const RUNTIME_SRC = `(${forgeRuntime.toString()})();\n`;
+const CODE_LINE = RUNTIME_SRC.split('\n').length + 1; // first line of game code inside the worker
+
+function spawnWorker(code) {
+  const src = RUNTIME_SRC + 'self.GAME = (function () {\n' + code + '\n;return (typeof GAME !== "undefined") ? GAME : null;\n})();\n';
+  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  return { worker: new Worker(url), url };
+}
+const crewForWorker = () => PARTY.map(p => ({ name: p.name, color: p.color }));
+function workerErrorText(e) {
+  const line = e && e.lineno ? e.lineno - CODE_LINE + 1 : 0;
+  return (e && e.message ? e.message : 'Script error') + (line > 0 ? ` (line ${line})` : '');
+}
+// Run a cartridge headless for ~5 simulated seconds with random input.
+function testCode(code) {
+  return new Promise(resolve => {
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { resolve({ ok: false, fatal: true, error: 'This browser cannot run forged games (no OffscreenCanvas).' }); return; }
+    let w;
+    try { w = spawnWorker(code); } catch (e) { resolve({ ok: false, error: String(e && e.message || e) }); return; }
+    let settled = false;
+    const fin = r => { if (settled) return; settled = true; clearTimeout(timer); w.worker.terminate(); URL.revokeObjectURL(w.url); resolve(r); };
+    const timer = setTimeout(() => fin({ ok: false, error: 'It froze during testing. Probably an endless loop.' }), 6000);
+    w.worker.onmessage = e => {
+      const m = e.data || {};
+      if (m.t === 'tested') fin({ ok: true, meta: m.meta });
+      else if (m.t === 'error') fin({ ok: false, error: m.message + (m.stack ? '\n' + m.stack : '') });
+    };
+    w.worker.onerror = e => { e.preventDefault(); fin({ ok: false, error: workerErrorText(e) }); };
+    w.worker.postMessage({ t: 'test', S: 160, mode: 'test', party: crewForWorker() });
+  });
+}
+
+/* Plays a forged cartridge: the kernel feeds it input, it hands back frames. */
+const ForgedPlayer = {
+  w: null, url: null, cart: null, ctx: null, bmp: null, ready: false, busy: false, status: '', waitSince: 0, acc: 0, pp: false, pr: false,
+  start(cart, ctx) {
+    this.stop();
+    this.cart = cart; this.ctx = ctx; this.status = 'LOADING'; this.ready = false; this.busy = false; this.acc = 0; this.pp = this.pr = false;
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { setTimeout(() => this.crash('this browser cannot run forged games'), 0); return; }
+    let w;
+    try { w = spawnWorker(cart.data.code); } catch (e) { setTimeout(() => this.crash(String(e && e.message || e)), 0); return; }
+    this.w = w.worker; this.url = w.url;
+    this.w.onmessage = e => this.onMsg(e.data);
+    this.w.onerror = e => { e.preventDefault(); this.crash(workerErrorText(e)); };
+    const S = Math.min(1200, Math.round(Math.min(canvas.clientWidth, canvas.clientHeight) * dpr));
+    this.w.postMessage({ t: 'start', S, mode: 'play', party: crewForWorker() });
+    this.waitSince = performance.now();
+  },
+  onMsg(m) {
+    if (!m || typeof m !== 'object' || !this.w) return;
+    if (m.t === 'ready') { this.ready = true; this.waitSince = performance.now(); }
+    else if (m.t === 'frame') {
+      this.busy = false;
+      if (this.bmp) this.bmp.close();
+      this.bmp = m.bmp;
+      if (typeof m.status === 'string') this.status = m.status.slice(0, 80);
+    } else if (m.t === 'finish') {
+      const ctx = this.ctx, score = Math.round(clamp(Number(m.score) || 0, 0, 1e7));
+      this.stop();
+      ctx.finish({ score, coins: Math.min(60, Math.round(Math.sqrt(score) * 3)), summary: String(m.summary || '').slice(0, 60) || `${score} pts` });
+    } else if (m.t === 'error') this.crash(m.message);
+  },
+  update(dt) {
+    if (!this.w) return;
+    const now = performance.now();
+    this.acc += dt;
+    if (input.pressed) this.pp = true;
+    if (input.released) this.pr = true;
+    if (!this.ready) { if (now - this.waitSince > 8000) this.crash('it never finished loading'); return; }
+    if (this.busy) { if (now - this.waitSince > 4000) this.crash('it froze'); return; }
+    this.busy = true; this.waitSince = now;
+    this.w.postMessage({ t: 'tick', dt: this.acc, input: { x: input.x, y: input.y, act: input.act, pressed: this.pp, released: this.pr } });
+    this.acc = 0; this.pp = this.pr = false;
+  },
+  render(g, W, H) {
+    const size = Math.min(W, H), x = (W - size) / 2, y = (H - size) / 2, c = this.cart ? this.cart.color : '#c77dff';
+    g.fillStyle = '#05070f'; g.fillRect(0, 0, W, H);
+    if (this.bmp) g.drawImage(this.bmp, x, y, size, size);
+    else {
+      g.fillStyle = '#0b0e1a'; g.fillRect(x, y, size, size);
+      g.fillStyle = c; g.font = `18px ${FONT_D}`; g.textAlign = 'center';
+      g.fillText(`LOADING ${this.cart ? this.cart.title : ''}`, W / 2, H / 2);
+    }
+    g.strokeStyle = hexA(c, .4); g.lineWidth = 2; g.strokeRect(x + 1, y + 1, size - 2, size - 2);
+  },
+  crash(msg) {
+    const cart = this.cart;
+    this.stop();
+    if (!cart || OS.scene !== cart) return;
+    Forge.lastCrash = { cart, message: String(msg || 'unknown error').slice(0, 300) };
+    OS.go(Hub, { from: cart });
+    toast(`${cart.title} crashed: ${String(msg).slice(0, 70)}${cart.mine() ? ' · repair it in the Forge' : ''}`, '#ff4d5e');
+  },
+  stop() {
+    if (this.w) { this.w.terminate(); this.w = null; }
+    if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+    if (this.bmp) { this.bmp.close(); this.bmp = null; }
+    this.ready = false; this.busy = false;
+  },
 };
-function openPanel() { panel.hidden = false; $('closePanel').focus(); }
-$('closePanel').addEventListener('click', () => { panel.hidden = true; });
+
+/* ---------- a forged cartridge, shipped as the first building in the district ---------- */
+const EXAMPLE_CODE = `GAME = {
+  title: 'LAVA FLOOR', tagline: 'Dodge the melting floor · 60s', color: '#ff6a3d', controls: 'A = dash',
+  init(api) {
+    this.t = 60; this.score = 0; this.hp = 3; this.dash = 0; this.dashCd = 0; this.hurt = 0; this.over = false;
+    this.tiles = [];
+    for (let i = 0; i < 64; i++) this.tiles.push({ s: 0, k: 0 }); // s: 0 safe, 1 warning, 2 lava
+    this.crew = api.party.map((p, i) => ({ x: 250 + (i % 2) * 300, y: 250 + Math.floor(i / 2) * 300, face: -1.57, color: p.color, name: p.name, tx: 400, ty: 400 }));
+    this.you = this.crew[0];
+    this.coins = []; this.spawn = 0; this.melt = 1.2;
+  },
+  tileAt(x, y) {
+    const c = Math.floor(x / 100), r = Math.floor(y / 100);
+    return c >= 0 && c < 8 && r >= 0 && r < 8 ? this.tiles[r * 8 + c] : null;
+  },
+  update(dt, input, api) {
+    if (this.over) return;
+    this.t -= dt;
+    const y = this.you;
+    this.melt -= dt;
+    if (this.melt <= 0) {
+      this.melt = Math.max(0.35, 1.2 - api.time * 0.015);
+      const safe = this.tiles.filter(t => t.s === 0);
+      if (safe.length > 6) { const t = safe[Math.floor(api.rand(0, safe.length))]; if (t) { t.s = 1; t.k = 1.2; } }
+    }
+    for (const t of this.tiles) {
+      if (t.s === 1) { t.k -= dt; if (t.k <= 0) { t.s = 2; t.k = api.rand(4, 7); } }
+      else if (t.s === 2) { t.k -= dt; if (t.k <= 0) t.s = 0; }
+    }
+    this.dashCd -= dt;
+    if (input.pressed && this.dashCd <= 0) { this.dash = 0.18; this.dashCd = 1; api.burst(y.x, y.y, y.color, 8); }
+    this.dash -= dt;
+    const sp = this.dash > 0 ? 620 : 240;
+    y.x = api.clamp(y.x + input.x * sp * dt, 14, 786);
+    y.y = api.clamp(y.y + input.y * sp * dt, 14, 786);
+    if (input.x || input.y) y.face = Math.atan2(input.y, input.x);
+    for (const c of this.crew) {
+      if (c === y) continue;
+      const here = this.tileAt(c.x, c.y);
+      if (!here || here.s !== 0 || Math.random() < 0.005) {
+        let best = null, bd = 1e9;
+        this.tiles.forEach((t, i) => {
+          if (t.s) return;
+          const tx = (i % 8) * 100 + 50, ty = Math.floor(i / 8) * 100 + 50;
+          const d = Math.hypot(tx - c.x, ty - c.y) + api.rand(0, 60);
+          if (d < bd) { bd = d; best = [tx, ty]; }
+        });
+        if (best) { c.tx = best[0]; c.ty = best[1]; }
+      }
+      const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
+      if (d > 3) { const s = Math.min(200 * dt, d); c.x += dx / d * s; c.y += dy / d * s; c.face = Math.atan2(dy, dx); }
+    }
+    this.hurt -= dt;
+    const under = this.tileAt(y.x, y.y);
+    if (under && under.s === 2 && this.dash <= 0 && this.hurt <= 0) {
+      this.hp--; this.hurt = 1.2;
+      api.burst(y.x, y.y, '#ff6a3d', 20); api.float(y.x, y.y - 30, 'BURNED', '#ff6a3d');
+    }
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = 1.1;
+      const i = Math.floor(api.rand(0, 64));
+      if (this.tiles[i] && !this.tiles[i].s) this.coins.push({ x: (i % 8) * 100 + 50, y: Math.floor(i / 8) * 100 + 50 });
+    }
+    for (const c of this.coins) for (const p of this.crew) {
+      if (!c.got && Math.hypot(c.x - p.x, c.y - p.y) < 26) {
+        c.got = true; const pts = p === y ? 10 : 5; this.score += pts;
+        api.float(c.x, c.y - 20, '+' + pts, p.color);
+      }
+    }
+    this.coins = this.coins.filter(c => !c.got);
+    api.status('LAVA FLOOR · ' + this.score + ' PTS · HP ' + this.hp + ' · ' + Math.max(0, Math.ceil(this.t)) + 's');
+    if (this.hp <= 0 || this.t <= 0) {
+      this.over = true;
+      api.finish({ score: this.score, summary: (this.hp <= 0 ? 'Melted' : 'Survived') + ' · ' + this.score + ' pts' });
+    }
+  },
+  draw(g, api) {
+    this.tiles.forEach((t, i) => {
+      const x = (i % 8) * 100, y = Math.floor(i / 8) * 100;
+      g.fillStyle = t.s === 2 ? '#ff4d1f' : t.s === 1 ? (Math.floor(api.time * 8) % 2 ? '#7a2e14' : '#2a2238') : ((i + Math.floor(i / 8)) % 2 ? '#1c2240' : '#222a4e');
+      g.fillRect(x + 2, y + 2, 96, 96);
+    });
+    for (const c of this.coins) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(c.x, c.y, 9, 0, Math.PI * 2); g.fill(); }
+    for (const c of this.crew) {
+      if (c === this.you && this.hurt > 0 && Math.floor(api.time * 12) % 2) continue;
+      api.drawPlayer(g, c.x, c.y, c.color, c.name, c.face);
+    }
+  }
+};`;
+
+/* ---------- what Claude is told when it forges a game ---------- */
+const FENCE = '```';
+const CONTRACT = `CONTRACT
+GAME = {
+  title: 'SHORT TITLE',       // 1-2 words, uppercase, at most 14 characters
+  tagline: 'What it is · 60s', // at most 40 characters
+  color: '#rrggbb',            // a bright neon accent that reads on a dark background
+  controls: 'A = shoot',       // what the single action button does, at most 16 characters
+  init(api) {},                // set up all state on \`this\`
+  update(dt, input, api) {},   // dt is seconds (at most 0.05)
+  draw(g, api) {},             // g is a CanvasRenderingContext2D
+};
+
+THE WORLD: a fixed 800 x 800 square (x to the right, y down). The runtime clears it to dark navy (#0b0e1a) before every draw. Draw everything with canvas 2D calls; there are no images or external assets.
+
+INPUT (read only): input.x and input.y run from -1 to 1 (joystick or WASD). input.act is true while the A button is held. input.pressed is true for the one frame it goes down, input.released for the one frame it comes up.
+
+API
+- api.party: the player's crew, always 4 people [{name, color}]. party[0] is the player (YOU), moved by input. party[1..3] are AI crewmates: make them teammates (or rivals, if the game is head-to-head) with simple, readable AI.
+- api.status(text): one HUD line, like 'PENALTY · 3 GOALS · 34s'. Call it every update.
+- api.finish({score, summary}): ends the game and returns the crew to the city. Call it exactly once.
+- api.drawPlayer(g, x, y, color, name, facingRadians, radius = 14): draws a crew-style character with a name tag. Use it for people.
+- api.text(g, string, x, y, {size, color, align}): bold arcade text with an outline.
+- api.burst(x, y, color, count) and api.float(x, y, text, color): particle and floating-text effects, drawn for you.
+- api.rand(a, b), api.clamp(v, a, b), api.lerp(a, b, t), api.dist(p, q), api.time (seconds since start), api.W and api.H (both 800).
+
+RULES
+- Keep the score in this.score (a number; higher is better).
+- A round lasts at most 60 seconds, with the time left in api.status. End early on a loss if that fits the game.
+- Make it feel like a real game: a clear goal, rising difficulty, juicy feedback (bursts, floating text, motion) and some art direction in draw (court lines, field markings, arena details).
+- It must work with one thumb on a phone: movement plus one action button. Movement speed around 200-260 units per second.
+- Plain JavaScript only: no import, async, await, setTimeout, DOM, document, window, fetch or eval. It must never throw: guard every array access and division.
+- 120 to 260 lines. Never call api.finish more than once.`;
+
+function forgePrompt(idea) {
+  return `You are writing a mini-game cartridge for Switchboard, a shared game world where a player and their crew walk between games. The player described the game they want:
+
+"""${idea}"""
+
+Write it as one JavaScript object assigned to GAME, following this contract exactly.
+
+${CONTRACT}
+
+EXAMPLE of a complete, valid cartridge (a different game):
+${FENCE}js
+${EXAMPLE_CODE}
+${FENCE}
+
+Reply with only the code for the new game in one ${FENCE}js block and nothing else.`;
+}
+function repairPrompt(idea, code, error) {
+  return `This Switchboard game cartridge crashed when it ran. Fix the bug and keep the game the same.
+
+The player's idea: """${idea}"""
+
+The error: ${error}
+
+${CONTRACT}
+
+The broken code:
+${FENCE}js
+${code}
+${FENCE}
+
+Reply with only the complete fixed code in one ${FENCE}js block and nothing else.`;
+}
+function extractCode(text) {
+  const closed = text.match(/```(?:js|javascript)?[ \t]*\n([\s\S]*?)```/i);
+  if (closed) return closed[1].trim();
+  const open = text.match(/```(?:js|javascript)?[ \t]*\n([\s\S]*)$/i);
+  return (open ? open[1] : text).trim();
+}
+function cleanMeta(m) {
+  m = m || {};
+  const title = String(m.title || 'UNTITLED').toUpperCase().replace(/[^A-Z0-9 &!?'.-]/g, '').trim().slice(0, 14) || 'UNTITLED';
+  const tagline = String(m.tagline || '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 44);
+  const color = isHex(m.color) ? m.color : '#c77dff';
+  const controls = String(m.controls || 'A = action').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 18);
+  return { title, tagline, color, controls };
+}
+function validGame(x) {
+  if (!x || typeof x !== 'object') return null;
+  if (typeof x.id !== 'string' || !/^[a-z0-9]{4,24}$/.test(x.id)) return null;
+  if (typeof x.code !== 'string' || x.code.length < 20 || x.code.length > 40000) return null;
+  return { id: x.id, ...cleanMeta(x), code: x.code, prompt: String(x.prompt || '').slice(0, 300), at: Number(x.at) || 0 };
+}
+
+/* ======================================================================
+   THE CITY: every forged game, shared live with everyone on this page
+   ====================================================================== */
+const GAMES_KEY = 'switchboard.games.v1';
+const EXAMPLE = { ...validGame({ id: 'lavafloor', title: 'LAVA FLOOR', tagline: 'Dodge the melting floor · 60s', color: '#ff6a3d', controls: 'A = dash', code: EXAMPLE_CODE }), example: true };
+const cartCache = new Map();
+const City = {
+  remote: [], mine: [], local: [],
+  init() {
+    try {
+      const s = JSON.parse(localStorage.getItem(GAMES_KEY) || '[]');
+      if (Array.isArray(s)) this.local = s.map(validGame).filter(Boolean).slice(0, 8);
+    } catch (e) {}
+  },
+  saveLocal() { try { localStorage.setItem(GAMES_KEY, JSON.stringify(this.local)); } catch (e) {} },
+  subscribe() {
+    NET.db.collection('games').onSnapshot(snap => {
+      const list = []; let mine = [];
+      for (const d of snap.docs) {
+        const body = d.data() || {};
+        const arr = (Array.isArray(body.games) ? body.games : []).slice(0, 12).map(validGame).filter(Boolean);
+        if (d.id === NET.uid) mine = arr;
+        for (const gm of arr) list.push({ ...gm, author: d.id });
+      }
+      this.remote = list; this.mine = mine;
+      cityChanged();
+    }, () => {});
+  },
+  all() {
+    const seen = new Set(), out = [];
+    for (const gm of [EXAMPLE, ...this.remote, ...this.local.map(x => ({ ...x, author: 'local' }))]) {
+      if (seen.has(gm.id)) continue;
+      seen.add(gm.id); out.push(gm);
+    }
+    return out;
+  },
+  carts() { return this.all().map(cartFor); },
+  async place(data) {
+    if (NET.db && NET.uid) {
+      let mine = [data, ...this.mine.filter(x => x.id !== data.id)].slice(0, 10).map(({ author, example, ...rest }) => rest);
+      while (mine.length > 1 && JSON.stringify({ games: mine }).length > 230000) mine.pop();
+      try {
+        await NET.db.doc('games/' + NET.uid).set({ games: mine });
+        this.mine = mine;
+        this.remote = [...this.remote.filter(x => !(x.author === NET.uid)), ...mine.map(x => ({ ...x, author: NET.uid }))];
+        cityChanged();
+        return 'city';
+      } catch (e) { /* fall back to this device */ }
+    }
+    this.local = [data, ...this.local.filter(x => x.id !== data.id)].slice(0, 8);
+    this.saveLocal(); cityChanged();
+    return 'local';
+  },
+};
+function cityChanged() { if (OS.scene === Hub) Hub.relayout(); resolveNames(); }
+
+function cartFor(data) {
+  const sig = `${data.title}|${data.color}|${data.code.length}|${data.author || ''}`;
+  const hit = cartCache.get(data.id);
+  if (hit && hit.sig === sig) return hit.cart;
+  const verb = (String(data.controls).split('=')[1] || 'ACTION').trim().toUpperCase().slice(0, 8);
+  const cart = {
+    id: 'f_' + data.id, forged: true, data, title: data.title, tagline: data.tagline || 'Forged game', color: data.color,
+    zoom: 800, world: { w: 800, h: 800 }, actionLabel: verb,
+    hint: `${data.controls}. Built in the Forge.`,
+    byline() {
+      if (data.example) return 'BY SWITCHBOARD';
+      if (data.author === 'local' || (data.author && data.author === NET.uid)) return 'BY YOU';
+      return `BY ${NET.names[data.author] || 'A PLAYER'}`;
+    },
+    mine() { return data.author === 'local' || (!!data.author && data.author === NET.uid); },
+    drawIcon(g, x, y, s) {
+      g.strokeStyle = data.color; g.lineWidth = 3; g.beginPath();
+      for (let k = 0; k < 6; k++) { const a = k * TAU / 6 - Math.PI / 2; const px = x + Math.cos(a) * s, py = y + Math.sin(a) * s; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.closePath(); g.stroke();
+      g.fillStyle = data.color; g.font = `${Math.round(s * 1.05)}px ${FONT_D}`; g.textAlign = 'center';
+      g.fillText(data.title.charAt(0), x, y + s * .38);
+    },
+    enter(ctx) { this.done = false; ForgedPlayer.start(this, ctx); },
+    exit() { ForgedPlayer.stop(); },
+    update(dt) { ForgedPlayer.update(dt); },
+    status() { return ForgedPlayer.status; },
+    focus() { return { x: 400, y: 400 }; },
+    draw() {},
+    renderScreen(g, W, H) { ForgedPlayer.render(g, W, H); },
+  };
+  cartCache.set(data.id, { sig, cart });
+  return cart;
+}
+
+/* ======================================================================
+   NETWORK: live players (room), names (user), shared city + wallet (db),
+   and Claude (sample). Every piece is optional: the page plays without it.
+   ====================================================================== */
+const EMOTES = ['👋', 'GG', 'RUN IT', '1v1?', '🔥', 'LET\'S GO'];
+const NET = {
+  state: 'connecting', sample: null, room: null, user: null, db: null, uid: null,
+  myColor: '#45d4ff', peers: [], names: {}, pos: new Map(), lastKey: '', lastAt: 0, emoteIdx: 0, myEmote: null,
+  here() {
+    if (!this.room) return 0;
+    const seen = new Set();
+    for (const p of this.peers) if (p.kind === 'viewer') seen.add(p.peer);
+    return seen.size;
+  },
+  tick() {
+    if (!this.room) return;
+    const s = OS.scene, now = performance.now();
+    const pr = { s: s === Hub ? 'hub' : String(s.id || 'game'), x: 0, y: 0, f: 0, c: this.myColor };
+    if (s === Hub) { pr.x = Math.round(Hub.you.x - Hub.cx); pr.y = Math.round(Hub.you.y - Hub.cy); pr.f = Math.round(Hub.you.face * 10) / 10; }
+    const key = `${pr.s}|${pr.x}|${pr.y}|${pr.f}`;
+    if (key !== this.lastKey && now - this.lastAt > 50) {
+      this.lastKey = key; this.lastAt = now;
+      this.room.presence(pr).catch(() => {});
+    }
+  },
+  emote() {
+    const i = this.emoteIdx++ % EMOTES.length;
+    this.myEmote = { i, until: performance.now() + 2500 };
+    if (this.room) this.room.presence({ e: i, et: Date.now() }).catch(() => {});
+  },
+};
+let namesBusy = false;
+async function resolveNames() {
+  if (!NET.user || namesBusy) return;
+  const ids = new Set();
+  for (const p of NET.peers) if (p.by) ids.add(p.by);
+  for (const gm of City.remote) if (gm.author) ids.add(gm.author);
+  if (!ids.size) return;
+  namesBusy = true;
+  try {
+    const ps = await NET.user.profiles([...ids]);
+    for (const id in ps) {
+      const n = (ps[id] && ps[id].name) || '';
+      NET.names[id] = n ? n.split(/\s+/)[0].toUpperCase().slice(0, 12) : '';
+    }
+  } catch (e) {}
+  namesBusy = false;
+}
+setInterval(resolveNames, 15000);
+
+const Wallet = {
+  writing: false, again: false,
+  async pull() {
+    try {
+      const snap = await NET.db.doc('data/users/' + NET.uid + '/profile').get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        if (typeof d.coins === 'number' && isFinite(d.coins)) profile.coins = Math.max(profile.coins, Math.floor(d.coins));
+        if (d.best && typeof d.best === 'object') for (const k in d.best) { const v = Number(d.best[k]); if (isFinite(v)) profile.best[k] = Math.max(profile.best[k] || 0, v); }
+        save(); ui.sync();
+      }
+      this.push();
+    } catch (e) {}
+  },
+  async push() {
+    if (!NET.db || !NET.uid) return;
+    if (this.writing) { this.again = true; return; }
+    this.writing = true;
+    try { await NET.db.doc('data/users/' + NET.uid + '/profile').set({ coins: profile.coins, best: profile.best, plays: profile.plays }); } catch (e) {}
+    this.writing = false;
+    if (this.again) { this.again = false; this.push(); }
+  },
+};
+
+async function connect() {
+  if (!window.claude || typeof window.claude.use !== 'function') { NET.state = 'none'; Forge.refresh(); return; }
+  const use = name => window.claude.use(name).catch(() => null);
+  const [sample, room, user, db] = await Promise.all([use('sample'), use('room'), use('user'), use('db')]);
+  NET.sample = sample; NET.user = user;
+  NET.state = sample ? 'ready' : 'none';
+  Forge.refresh();
+  if (user) {
+    try {
+      NET.uid = await user.id();
+      const me = await user.me();
+      if (me && isHex(me.color)) NET.myColor = me.color;
+    } catch (e) {}
+  }
+  if (db && NET.uid) { NET.db = db; City.subscribe(); Wallet.pull(); }
+  if (room) {
+    NET.room = room;
+    room.onPeers(ch => {
+      NET.peers = ch.peers;
+      for (const p of ch.left) NET.pos.delete(p.peer);
+      if (ch.joined.length) resolveNames();
+      ui.sync();
+    }, () => { NET.room = null; NET.peers = []; ui.sync(); });
+  }
+  Forge.refresh();
+}
+
+/* ======================================================================
+   THE FORGE: describe a game, Claude writes it, the city tests and builds it
+   ====================================================================== */
+const Forge = {
+  busy: false, ctl: null, last: null, lastCrash: null,
+  open() {
+    forgeSheet.hidden = false; joy.id = btn.id = null;
+    this.refresh();
+    if (!this.busy) setTimeout(() => $('idea').focus(), 50);
+  },
+  close() { forgeSheet.hidden = true; canvas.focus && canvas.focus(); },
+  refresh() {
+    const note = $('forgeNote');
+    if (NET.state === 'connecting') note.textContent = 'Connecting to Claude…';
+    else if (!NET.sample) note.textContent = 'The Forge runs on Claude. Open this page in the Claude app or on claude.ai while signed in to build games.';
+    else if (NET.db && NET.uid) note.textContent = 'New games go into the shared city: everyone this page is shared with sees them and can play them.';
+    else note.textContent = 'New games are saved on this device.';
+    $('forgeGo').disabled = this.busy || !NET.sample;
+    $('forgeStop').hidden = !this.busy;
+    const crash = this.lastCrash;
+    const canRepairCrash = !this.busy && crash && crash.cart.mine() && !this.last;
+    $('forgeRepair').hidden = this.busy || !NET.sample || !(this.last || canRepairCrash);
+    if (canRepairCrash && !$('forgeMsg').textContent) this.msg(`${crash.cart.title} crashed: ${crash.message.split('\n')[0]}`, 'bad');
+  },
+  stage(s) {
+    const order = ['think', 'write', 'test', 'build'], at = order.indexOf(s);
+    for (const li of $('stages').children) {
+      const i = order.indexOf(li.dataset.s);
+      li.className = at < 0 ? '' : i < at ? 'done' : i === at ? 'on' : '';
+    }
+  },
+  msg(text, kind) { const m = $('forgeMsg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); },
+  showCode(text) {
+    const pre = $('forgeCode');
+    pre.hidden = false;
+    const lines = extractCode(text).split('\n');
+    pre.textContent = lines.slice(-12).join('\n');
+    this.stageLabel(`Writing code · ${lines.length} lines`);
+  },
+  stageLabel(t) { const li = $('stages').querySelector('[data-s="write"]'); if (li) li.textContent = t; },
+  errorCopy(e) {
+    switch (e && e.code) {
+      case 'not_granted': return 'Claude is not allowed on this page yet. Allow it from the page’s permissions to use the Forge.';
+      case 'sampling_disabled': return 'Claude is not available on this account.';
+      case 'rate_limited': return 'Claude is busy or you reached a usage limit. Try again in a little while.';
+      case 'refused': return 'Claude would not build that one. Try a different idea.';
+      case 'session_expired': return 'Your session expired. Sign in again, then try again.';
+      default: return 'Something went wrong reaching Claude. Try again.';
+    }
+  },
+  async run({ idea, code, error, replaceId }) {
+    if (this.busy || !NET.sample) return;
+    this.busy = true; this.ctl = new AbortController();
+    this.lastCrash = error ? null : this.lastCrash;
+    this.last = null;
+    this.stageLabel('Writing code');
+    this.stage('think'); this.refresh();
+    $('forgeCode').hidden = true; $('forgeCode').textContent = '';
+    this.msg(error ? 'Claude is reading the crash and fixing the code…' : 'Claude is designing your game…');
+    let text = '';
+    try {
+      const res = await NET.sample(error ? repairPrompt(idea, code, error) : forgePrompt(idea), {
+        signal: this.ctl.signal, cache: false,
+        onText: ({ text: t }) => { if (!this.busy) return; text = t; this.stage('write'); this.showCode(t); },
+      });
+      text = res.text;
+    } catch (e) {
+      this.busy = false; this.stage(''); this.stageLabel('Writing code');
+      this.msg(e && e.code === 'cancelled' ? 'Stopped.' : this.errorCopy(e), e && e.code === 'cancelled' ? '' : 'bad');
+      this.refresh(); return;
+    }
+    const newCode = extractCode(text);
+    this.stage('test'); this.msg('Running it in the test chamber…');
+    const t = await testCode(newCode);
+    if (!t.ok) {
+      this.busy = false;
+      this.last = t.fatal ? null : { idea, code: newCode, error: t.error, replaceId };
+      this.msg(`It crashed in testing: ${t.error.split('\n')[0]}`, 'bad');
+      this.stage(''); this.refresh(); return;
+    }
+    const data = { id: replaceId || rid(), ...cleanMeta(t.meta), code: newCode, prompt: idea.slice(0, 300), at: Date.now() };
+    this.stage('build');
+    const where = await City.place(data);
+    this.busy = false; this.refresh();
+    this.msg(where === 'city' ? `${data.title} is built. Your crew is at the door.` : `${data.title} is built on this device. Your crew is at the door.`, 'good');
+    setTimeout(() => {
+      this.close();
+      Hub.arriveAt('f_' + data.id);
+      toast(`${data.title} opened in the Creator District`, data.color);
+    }, 1100);
+  },
+};
+$('ideas').addEventListener('click', e => {
+  const b = e.target.closest('button[data-idea]');
+  if (b) { $('idea').value = b.dataset.idea; $('idea').focus(); }
+});
+$('forgeGo').addEventListener('click', () => {
+  const idea = $('idea').value.replace(/\s+/g, ' ').trim();
+  if (idea.length < 4) { Forge.msg('Describe your game in a few words first.', 'bad'); $('idea').focus(); return; }
+  Forge.run({ idea });
+});
+$('forgeRepair').addEventListener('click', () => {
+  if (Forge.last) { Forge.run({ idea: Forge.last.idea, code: Forge.last.code, error: Forge.last.error, replaceId: Forge.last.replaceId }); return; }
+  const c = Forge.lastCrash;
+  if (c && c.cart.mine()) Forge.run({ idea: c.cart.data.prompt || c.cart.title, code: c.cart.data.code, error: c.message, replaceId: c.cart.data.id });
+});
+$('forgeStop').addEventListener('click', () => { if (Forge.ctl) Forge.ctl.abort(); });
+$('forgeClose').addEventListener('click', () => Forge.close());
+forgeSheet.addEventListener('keydown', e => { if (e.key === 'Escape') Forge.close(); });
+
+const FORGE = {
+  id: 'forge', title: 'THE FORGE', tagline: 'describe any game · AI builds it', color: '#c77dff',
+  drawIcon(g, x, y, s) {
+    g.fillStyle = '#c77dff'; g.beginPath();
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8 - Math.PI / 2, r = k % 2 ? s * .38 : s; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.fill();
+    g.fillStyle = '#0b0e1a'; g.beginPath(); g.arc(x, y, s * .22, 0, TAU); g.fill();
+  },
+};
+
 $('leave').addEventListener('click', () => {
   const s = OS.scene;
   if (s === Hub) return;
@@ -679,33 +1423,82 @@ $('leave').addEventListener('click', () => {
 });
 
 /* ======================================================================
-   THE PLAZA: the shared world. Portals are built from whatever is registered.
+   THE PLAZA: the shared world. Portals are built from whatever is
+   registered, and the Creator District grows with every forged game.
    ====================================================================== */
 const Hub = {
-  id: 'hub', title: 'THE PLAZA', zoom: 900, world: { w: 1400, h: 1100 }, actionLabel: '',
-  hint: 'Walk your crew into a portal and stand still to load in.',
-  enter(arg = {}) {
-    const slots = [...OS.carts, PLUGIN], n = slots.length, cx = 700, cy = 560, R = 360;
-    this.portals = slots.map((cart, i) => { const a = -Math.PI / 2 + i * TAU / n; return { cart, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R * 0.82, r: 60, charge: 0 }; });
-    let sx = cx, sy = cy + 40;
-    const from = arg.from && this.portals.find(p => p.cart === arg.from);
-    if (from) { const d = Math.hypot(from.x - cx, from.y - cy); sx = from.x - (from.x - cx) / d * 130; sy = from.y - (from.y - cy) / d * 130; }
+  id: 'hub', title: 'THE PLAZA', zoom: 760, world: { w: 1760, h: 1760 }, color: '#45d4ff', actionLabel: 'EMOTE',
+  hint: 'Walk your crew into a portal and stand still to load in. A = emote.',
+  cx: 880, cy: 880, rings: [], lots: [], portals: [], crew: [], trail: [], time: 0,
+  layout() {
+    const core = [...OS.carts, FORGE], district = City.carts();
+    const rings = [], lots = [];
+    let R = 650, i = 0;
+    do {
+      const cap = Math.max(8, Math.floor(TAU * R / 210));
+      const usable = cap - 3; // the top three slots are the district gate
+      rings.push({ R, cap, items: district.slice(i, i + usable) });
+      i += usable; R += 240;
+    } while (i < district.length);
+    const maxR = rings[rings.length - 1].R;
+    const size = Math.round(2 * (maxR + 240));
+    this.world = { w: size, h: size }; this.cx = this.cy = size / 2; this.rings = rings.map(r => r.R);
+    const c = this.cx, portals = [];
+    core.forEach((cart, k) => { const a = -Math.PI / 2 + k * TAU / core.length; portals.push({ cart, x: c + Math.cos(a) * 360, y: c + Math.sin(a) * 360, r: 60, charge: 0 }); });
+    for (const ring of rings) {
+      const step = TAU / ring.cap;
+      for (let k = 0; k < ring.cap - 3; k++) {
+        const a = -Math.PI / 2 + (k + 2) * step, x = c + Math.cos(a) * ring.R, y = c + Math.sin(a) * ring.R;
+        const cart = ring.items[k];
+        if (cart) portals.push({ cart, x, y, r: 52, charge: 0 }); else lots.push({ x, y });
+      }
+    }
+    this.portals = portals; this.lots = lots;
+  },
+  relayout() {
+    const ox = this.cx, oy = this.cy, charges = new Map(this.portals.map(p => [p.cart.id, p.charge]));
+    this.layout();
+    const dx = this.cx - ox, dy = this.cy - oy;
+    for (const c of this.crew) { c.x += dx; c.y += dy; }
+    for (const t of this.trail) { t.x += dx; t.y += dy; }
+    for (const p of this.portals) p.charge = charges.get(p.cart.id) || 0;
+  },
+  placeCrew(sx, sy) {
     this.crew = PARTY.map((p, i) => mk(sx + (i ? (i - 2) * 34 : 0), sy + (i ? 44 : 0), p));
-    this.you = this.crew[0];
-    this.trail = []; this.time = 0;
+    this.you = this.crew[0]; this.trail = [];
+  },
+  spotNear(p) {
+    const dx = this.cx - p.x, dy = this.cy - p.y, d = Math.hypot(dx, dy) || 1;
+    return [p.x + dx / d * 175, p.y + dy / d * 175];
+  },
+  enter(arg = {}) {
+    this.layout();
+    const fromId = arg.from && arg.from.id;
+    const from = fromId && this.portals.find(p => p.cart.id === fromId);
+    const [sx, sy] = from ? this.spotNear(from) : [this.cx, this.cy + 40];
+    this.placeCrew(sx, sy);
+    this.time = 0;
+  },
+  arriveAt(id) {
+    if (OS.scene !== this) return;
+    const p = this.portals.find(q => q.cart.id === id);
+    if (!p) return;
+    const [sx, sy] = this.spotNear(p);
+    this.placeCrew(sx, sy);
   },
   focus() { return this.you; },
   status() { return ''; },
   update(dt) {
     this.time += dt;
     const y = this.you;
-    steer(y, input.x, input.y, 240, dt);
-    y.x = clamp(y.x, 30, 1370); y.y = clamp(y.y, 30, 1070);
+    if (input.pressed) NET.emote();
+    steer(y, input.x, input.y, 260, dt);
+    y.x = clamp(y.x, 30, this.world.w - 30); y.y = clamp(y.y, 30, this.world.h - 30);
     const last = this.trail[0];
     if (!last || Math.hypot(last.x - y.x, last.y - y.y) > 4) { this.trail.unshift({ x: y.x, y: y.y }); if (this.trail.length > 120) this.trail.pop(); }
     for (let i = 1; i < this.crew.length; i++) {
       const t = this.trail[i * 11];
-      if (t) seek(this.crew[i], t.x, t.y, 270, dt, 6); else this.crew[i].moving = false;
+      if (t) seek(this.crew[i], t.x, t.y, 290, dt, 6); else this.crew[i].moving = false;
     }
     const still = Math.hypot(input.x, input.y) < 0.2;
     for (const p of this.portals) {
@@ -713,50 +1506,121 @@ const Hub = {
         p.charge += dt * (still ? 1.4 : 0.55);
         if (p.charge >= 1) {
           p.charge = 0;
-          if (p.cart === PLUGIN) { const a = Math.atan2(560 - p.y, 700 - p.x); y.x += Math.cos(a) * 110; y.y += Math.sin(a) * 110; openPanel(); }
-          else OS.launch(p.cart);
+          if (p.cart === FORGE) {
+            const a = Math.atan2(this.cy - p.y, this.cx - p.x);
+            y.x += Math.cos(a) * 110; y.y += Math.sin(a) * 110;
+            Forge.open();
+          } else OS.launch(p.cart);
           return;
         }
       } else p.charge = Math.max(0, p.charge - dt * 2);
     }
   },
-  draw(g) {
-    g.fillStyle = '#0f1426'; g.fillRect(0, 0, 1400, 1100);
-    g.strokeStyle = '#161e3a'; g.lineWidth = 1; g.beginPath();
-    for (let x = 0; x <= 1400; x += 50) { g.moveTo(x, 0); g.lineTo(x, 1100); }
-    for (let y = 0; y <= 1100; y += 50) { g.moveTo(0, y); g.lineTo(1400, y); }
-    g.stroke();
-    g.lineCap = 'round';
-    for (const p of this.portals) { g.strokeStyle = hexA(p.cart.color, .1); g.lineWidth = 46; g.beginPath(); g.moveTo(700, 560); g.lineTo(p.x, p.y); g.stroke(); }
-    g.lineCap = 'butt';
-    g.fillStyle = '#131a33'; g.beginPath(); g.arc(700, 560, 210, 0, TAU); g.fill();
-    g.strokeStyle = '#2a3566'; g.lineWidth = 3; g.setLineDash([14, 10]); g.lineDashOffset = this.time * 12;
-    g.beginPath(); g.arc(700, 560, 210, 0, TAU); g.stroke();
-    g.lineDashOffset = -this.time * 8; g.beginPath(); g.arc(700, 560, 160, 0, TAU); g.stroke();
-    g.setLineDash([]);
-    g.textAlign = 'center';
-    g.font = `34px ${FONT_D}`; g.fillStyle = '#212c58'; g.fillText('SWITCHBOARD', 700, 556);
-    g.font = `700 13px ${FONT_B}`; g.fillStyle = '#2f3c72'; g.fillText(`ONE SERVER · ${OS.carts.length} GAMES LOADED · ∞ SLOTS`, 700, 584);
-    for (const p of this.portals) {
-      const c = p.cart.color;
-      g.fillStyle = hexA(c, .08 + Math.sin(this.time * 3 + p.x) * .03); g.beginPath(); g.arc(p.x, p.y, p.r + 20, 0, TAU); g.fill();
-      g.fillStyle = hexA(c, .16); g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill();
-      g.setLineDash([10, 8]); g.lineDashOffset = -this.time * 24; g.strokeStyle = c; g.lineWidth = 4;
-      g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke(); g.setLineDash([]);
-      if (p.charge > 0) { g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.arc(p.x, p.y, p.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * p.charge); g.stroke(); }
-      p.cart.drawIcon(g, p.x, p.y, 24);
-      g.textAlign = 'center';
-      g.font = `20px ${FONT_D}`; g.fillStyle = c; g.fillText(p.cart.title, p.x, p.y + p.r + 34);
-      g.font = `600 13px ${FONT_B}`; g.fillStyle = '#9aa4c7'; g.fillText(p.cart.tagline, p.x, p.y + p.r + 52);
-      const best = profile.best[p.cart.id];
-      if (best) { g.fillStyle = '#ffd23f'; g.fillText(`YOUR BEST ${best}`, p.x, p.y + p.r + 69); }
+  drawPeers(g) {
+    const now = performance.now();
+    const inGame = new Map();
+    for (const p of NET.peers) {
+      if (p.sameTab || p.kind !== 'viewer') continue;
+      const pr = p.presence || {};
+      const name = NET.names[p.by] || (p.isMe ? 'YOU (TAB)' : 'PLAYER');
+      const color = isHex(pr.c) ? pr.c : '#e8ecff';
+      if (pr.s && pr.s !== 'hub') { if (!inGame.has(pr.s)) inGame.set(pr.s, []); inGame.get(pr.s).push({ name, color }); continue; }
+      const tx = this.cx + Number(pr.x), ty = this.cy + Number(pr.y);
+      if (!isFinite(tx) || !isFinite(ty) || pr.s !== 'hub') continue;
+      let s = NET.pos.get(p.peer);
+      if (!s) { s = { x: tx, y: ty, r: 14, face: 0, color, name, moving: false, t: 0, et: pr.et, bubble: 0, e: 0 }; NET.pos.set(p.peer, s); }
+      s.moving = Math.hypot(tx - s.x, ty - s.y) > 2;
+      s.x = lerp(s.x, tx, 0.25); s.y = lerp(s.y, ty, 0.25);
+      s.face = Number(pr.f) || 0; s.color = color; s.name = name;
+      if (pr.et && pr.et !== s.et) { s.et = pr.et; s.bubble = now + 2500; s.e = Number(pr.e) || 0; }
+      drawChar(g, s);
+      g.strokeStyle = hexA(color, .7); g.lineWidth = 2; g.beginPath(); g.arc(s.x, s.y, s.r + 5, 0, TAU); g.stroke();
+      if (s.bubble > now) this.bubble(g, s.x, s.y - 40, EMOTES[s.e % EMOTES.length] || '', color);
     }
-    for (const c of [...this.crew].sort((a, b) => a.y - b.y)) drawChar(g, c);
+    // friends inside a game orbit that game's portal
+    for (const p of this.portals) {
+      const list = inGame.get(p.cart.id);
+      if (!list) continue;
+      list.forEach((f, k) => {
+        const a = this.time * 1.2 + k * TAU / list.length, x = p.x + Math.cos(a) * (p.r + 18), y = p.y + Math.sin(a) * (p.r + 18);
+        g.fillStyle = f.color; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill();
+        g.font = `700 10px ${FONT_B}`; g.textAlign = 'center'; g.fillStyle = f.color; g.fillText(f.name, x, y - 11);
+      });
+      g.font = `700 11px ${FONT_B}`; g.fillStyle = '#e8ecff'; g.textAlign = 'center';
+      g.fillText(`${list.length} PLAYING NOW`, p.x, p.y - p.r - 30);
+    }
+  },
+  bubble(g, x, y, text, color) {
+    g.font = `16px ${FONT_D}`; g.textAlign = 'center';
+    const w = Math.max(36, g.measureText(text).width + 18);
+    g.fillStyle = 'rgba(11,14,26,.9)'; g.strokeStyle = color; g.lineWidth = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - 20, w, 28, 8) : g.rect(x - w / 2, y - 20, w, 28); g.fill(); g.stroke();
+    g.fillStyle = '#e8ecff'; g.fillText(text, x, y);
+  },
+  draw(g) {
+    const W = this.world.w, H = this.world.h, c = this.cx;
+    g.fillStyle = '#0f1426'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#161e3a'; g.lineWidth = 1; g.beginPath();
+    for (let x = 0; x <= W; x += 50) { g.moveTo(x, 0); g.lineTo(x, H); }
+    for (let y = 0; y <= H; y += 50) { g.moveTo(0, y); g.lineTo(W, y); }
+    g.stroke();
+    // ring roads of the Creator District
+    for (const R of this.rings) {
+      g.strokeStyle = 'rgba(199,125,255,.07)'; g.lineWidth = 70; g.beginPath(); g.arc(c, c, R, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(199,125,255,.22)'; g.lineWidth = 2; g.setLineDash([18, 14]); g.beginPath(); g.arc(c, c, R, 0, TAU); g.stroke(); g.setLineDash([]);
+    }
+    g.textAlign = 'center';
+    const R0 = this.rings[0];
+    g.font = `${ts(26, 15)}px ${FONT_D}`; g.fillStyle = 'rgba(199,125,255,.55)'; g.fillText('CREATOR DISTRICT', c, c - R0 + 8);
+    g.font = `700 ${ts(12, 9)}px ${FONT_B}`; g.fillStyle = 'rgba(199,125,255,.6)'; g.fillText('EVERY BUILDING OUT HERE WAS FORGED BY A PLAYER', c, c - R0 + 8 + ts(22, 14));
+    // spokes to the core portals
+    g.lineCap = 'round';
+    for (const p of this.portals.slice(0, OS.carts.length + 1)) { g.strokeStyle = hexA(p.cart.color, .1); g.lineWidth = 46; g.beginPath(); g.moveTo(c, c); g.lineTo(p.x, p.y); g.stroke(); }
+    g.lineCap = 'butt';
+    g.fillStyle = '#131a33'; g.beginPath(); g.arc(c, c, 210, 0, TAU); g.fill();
+    g.strokeStyle = '#2a3566'; g.lineWidth = 3; g.setLineDash([14, 10]); g.lineDashOffset = this.time * 12;
+    g.beginPath(); g.arc(c, c, 210, 0, TAU); g.stroke();
+    g.lineDashOffset = -this.time * 8; g.beginPath(); g.arc(c, c, 160, 0, TAU); g.stroke();
+    g.setLineDash([]); g.lineDashOffset = 0;
+    g.font = `34px ${FONT_D}`; g.fillStyle = '#212c58'; g.fillText('SWITCHBOARD', c, c - 4);
+    const total = OS.carts.length + City.all().length;
+    g.font = `700 13px ${FONT_B}`; g.fillStyle = '#2f3c72'; g.fillText(`ONE SERVER · ${total} GAMES · ∞ SLOTS`, c, c + 24);
+    // empty lots waiting for the next forged game
+    for (const l of this.lots) {
+      g.strokeStyle = 'rgba(199,125,255,.16)'; g.lineWidth = 2; g.setLineDash([6, 8]);
+      g.beginPath(); g.arc(l.x, l.y, 40, 0, TAU); g.stroke(); g.setLineDash([]);
+      g.font = `700 ${ts(10, 8)}px ${FONT_B}`; g.fillStyle = 'rgba(199,125,255,.3)'; g.fillText('EMPTY LOT', l.x, l.y + 4);
+    }
+    for (const p of this.portals) {
+      const col = p.cart.color;
+      g.fillStyle = hexA(col, .08 + Math.sin(this.time * 3 + p.x) * .03); g.beginPath(); g.arc(p.x, p.y, p.r + 20, 0, TAU); g.fill();
+      g.fillStyle = hexA(col, .16); g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill();
+      g.setLineDash([10, 8]); g.lineDashOffset = -this.time * 24; g.strokeStyle = col; g.lineWidth = 4;
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+      if (p.charge > 0) { g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.arc(p.x, p.y, p.r + 11, -Math.PI / 2, -Math.PI / 2 + TAU * p.charge); g.stroke(); }
+      p.cart.drawIcon(g, p.x, p.y, p.r * 0.4);
+      g.textAlign = 'center';
+      const tsz = ts(p.r > 55 ? 20 : 17, 12), dsz = ts(13, 9.5);
+      let line = p.r + 14 + tsz;
+      g.font = `${tsz}px ${FONT_D}`; g.fillStyle = col; g.fillText(p.cart.title, p.x, p.y + line);
+      if (p.r > 55 || dist(p, this.you) < 320) {
+        line += dsz + 5;
+        g.font = `600 ${dsz}px ${FONT_B}`; g.fillStyle = '#9aa4c7'; g.fillText(p.cart.tagline, p.x, p.y + line);
+        if (p.cart.byline) { line += dsz + 4; g.font = `700 ${dsz * .9}px ${FONT_B}`; g.fillStyle = hexA(col, .85); g.fillText(p.cart.byline(), p.x, p.y + line); }
+        const best = profile.best[p.cart.id];
+        if (best) { line += dsz + 4; g.font = `600 ${dsz}px ${FONT_B}`; g.fillStyle = '#ffd23f'; g.fillText(`YOUR BEST ${best}`, p.x, p.y + line); }
+      }
+    }
+    this.drawPeers(g);
+    for (const c2 of [...this.crew].sort((a, b) => a.y - b.y)) drawChar(g, c2);
+    if (NET.myEmote && NET.myEmote.until > performance.now()) this.bubble(g, this.you.x, this.you.y - 40, EMOTES[NET.myEmote.i], '#45d4ff');
   },
 };
 
 /* ---------- render loop ---------- */
-let dpr = 1;
+let dpr = 1, viewScale = 1;
+// a font size in world units that never renders smaller than minPx on screen
+const ts = (world, minPx) => Math.round(Math.max(world, minPx / viewScale) * 10) / 10;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(canvas.clientWidth * dpr);
@@ -771,11 +1635,12 @@ function drawControls(g, W, H) {
   g.beginPath(); g.arc(jx, jy, 52, 0, TAU); g.fill(); g.stroke();
   const kx = joy.id !== null ? jx + input.x * 40 : jx, ky = joy.id !== null ? jy + input.y * 40 : jy;
   g.fillStyle = 'rgba(232,236,255,.3)'; g.beginPath(); g.arc(kx, ky, 22, 0, TAU); g.fill();
-  const label = OS.scene.actionLabel;
+  const s = OS.scene, label = s.actionLabel;
   if (!label) return;
+  const col = isHex(s.color) ? s.color : '#45d4ff';
   const bx = W - 86, by = H - 120;
-  g.fillStyle = btn.id !== null ? hexA(OS.scene.color, .55) : hexA(OS.scene.color, .25);
-  g.strokeStyle = OS.scene.color; g.lineWidth = 3;
+  g.fillStyle = btn.id !== null ? hexA(col, .55) : hexA(col, .25);
+  g.strokeStyle = col; g.lineWidth = 3;
   g.beginPath(); g.arc(bx, by, 44, 0, TAU); g.fill(); g.stroke();
   g.fillStyle = '#e8ecff'; g.textAlign = 'center';
   g.font = `20px ${FONT_D}`; g.fillText('A', bx, by + 2);
@@ -784,12 +1649,14 @@ function drawControls(g, W, H) {
 
 function render() {
   const s = OS.scene, W = canvas.clientWidth, H = canvas.clientHeight;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, W, H);
+  if (s.renderScreen) { s.renderScreen(g, W, H); drawControls(g, W, H); return; }
   const scale = Math.min(W, H) / (s.zoom || 600);
+  viewScale = scale;
   const vw = W / scale, vh = H / scale, f = s.focus();
   const cx = s.world.w <= vw ? s.world.w / 2 : clamp(f.x, vw / 2, s.world.w - vw / 2);
   const cy = s.world.h <= vh ? s.world.h / 2 : clamp(f.y, vh / 2, s.world.h - vh / 2);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, W, H);
   g.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (W / 2 - cx * scale), dpr * (H / 2 - cy * scale));
   s.draw(g);
   FX.draw(g);
@@ -802,18 +1669,22 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   readInput();
-  if (panel.hidden) OS.scene.update(dt);
+  if (!sheetOpen()) OS.scene.update(dt);
   FX.update(dt);
+  NET.tick();
   ui.frame();
   render();
   requestAnimationFrame(frame);
 }
 
+City.init();
 resize();
 OS.go(Hub, {});
 requestAnimationFrame(frame);
+connect();
 
 // expose the kernel so you can poke at it from the browser console
 window.OS = OS;
+window.switchboard = { OS, Hub, City, Forge, ForgedPlayer };
 })();
 </script>

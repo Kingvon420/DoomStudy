@@ -40,10 +40,26 @@ Call `OS.register(...)` with a new cartridge and a new portal appears in the pla
 - **HOOPS**: a shot-meter shootout. Release in the green; behind the arc is worth 3; a defender contests you.
 - **GRIDIRON**: you're the ball carrier, your crew blocks, and you get 4 downs to score. A = spin move.
 - **WARZONE**: squad survival with auto-aim, cover and waves. Your crew fights beside you.
-- **+ ADD GAME**: the open slot. It shows the code for plugging in a new game.
-- **Shared wallet**: coins from every game go to one balance, saved in the browser.
+- **THE FORGE**: describe any game in a sentence. Claude writes it as a cartridge, the city runs it through a test chamber, offers a one-tap repair if it crashes, then builds it as a new portal.
+- **Creator District**: a ring road around the plaza where every forged game gets a building, with empty lots waiting for the next one. Ships with LAVA FLOOR as the first forged example.
+- **Live world**: everyone who has the page open shows up in the plaza with their real name. Friends inside a game orbit that game's portal ("2 PLAYING NOW"), and A sends an emote bubble.
+- **Shared wallet**: coins from every game go to one balance that follows your account.
 
 Controls: WASD/arrows + Space on keyboard. On a phone, the left thumb steers and the right thumb is the A button.
+
+### How forged games stay safe
+
+A forged game runs inside a sealed Web Worker. The kernel sends it controls and gets back finished frames, nothing more. The worker can't see the page, reach the network, or touch anyone's account, so a broken or hostile cartridge can only break itself. That's the "Linux protects the kernel from programs" idea, already working.
+
+## Next chapter: the residents (a reality show)
+
+DRE, MIA and KAI stop being bots and become Claude agents who live in the city full time, like the Sims or the "Generative Agents" research town, with a camera crew following them.
+
+- **Each resident has a life**: a memory, goals ("go pro at HOOPS"), beliefs, rivalries, friendships and crushes, all stored and evolving.
+- **They play the city**: they enter real portals, post real scores, forge their own games and react to yours.
+- **Every day becomes an episode**: Claude turns the day's events into short vertical "reels" (a confessional, a rivalry moment, a cliffhanger) in an in-world feed you scroll like Instagram.
+- **You're part of the cast**: when you beat MIA at HOOPS, it changes her storyline.
+- **Later**: export reels as real video files, then a real Instagram account (that step needs Meta's API and an account set up by you).
 
 ## Roadmap: from prototype to a real metaverse
 
