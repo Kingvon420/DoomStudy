@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Doomstudy",
-  "short_name": "Doomstudy",
-  "description": "Scroll your study guide: one short video and a quick check per term.",
+  "name": "Study Time!",
+  "short_name": "Study Time!",
+  "description": "Scroll your study guide: one short video and a quick check per term, thirty minutes a day.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

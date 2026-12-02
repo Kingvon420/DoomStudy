@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Doomstudy</title>
+<title>Study Time!</title>
 <!-- Installable app: its own icon on the home screen, opens full-screen without the browser bar. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17141f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Doomstudy">
+<meta name="apple-mobile-web-app-title" content="Study Time!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -168,6 +168,23 @@ a.deck { text-decoration: none; }
 .seg button[aria-pressed="true"] { background: var(--pen); color: var(--paper); }
 .inapp { text-align: center; border: 2px solid var(--pen); border-radius: 16px; padding: 12px 16px; font-weight: 700; color: var(--pen); text-decoration: none; }
 .deckrow { display: grid; gap: 12px; }
+/* A deck's head: its name and a Share button. */
+.dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.share { flex: none; border: 2px solid var(--pen); background: none; color: var(--pen); border-radius: 99px; padding: 5px 13px; font-weight: 700; font-size: .85rem; }
+/* What you know: one square per term, in feed order. */
+.mem { display: flex; flex-wrap: wrap; gap: 3px; }
+.mem i, .memline i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--pen); flex: none; }
+.mem .seen { background: rgba(23, 20, 31, .2); }
+.mem .missed, .memline .missed { background: var(--bad); border-color: var(--bad); }
+.mem .got, .memline .got { background: var(--hl-mint); }
+.mem .locked, .memline .locked { background: var(--pen); }
+.memline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; font-weight: 700; }
+.memline span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.exam { display: grid; gap: 4px; }
+.examset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 700; font-size: .9rem; }
+.examset input { font: 600 16px/1.2 var(--body); color: var(--pen); background: var(--wash); border: 2px solid var(--pen); border-radius: 10px; padding: 4px 8px; min-height: 36px; color-scheme: light; }
+.examtxt { font-size: .88rem; font-weight: 600; opacity: .8; }
+.done .head { max-width: 14ch; }
 
 .toast { position: absolute; z-index: 8; left: 50%; top: 52px; transform: translateX(-50%); background: var(--ink); color: var(--text); padding: 9px 14px; border-radius: 99px; font-size: .85rem; font-weight: 600; max-width: calc(100% - 32px); text-align: center; }
 
@@ -191,8 +208,8 @@ a.deck { text-decoration: none; }
   <aside class="side" aria-label="Your deck">
     <button class="tog close" id="closeSide" type="button">Back to feed</button>
     <div>
-      <p class="brand">Doom<span>study</span></p>
-      <p class="tag">Your study guide, as a feed you can't put down.</p>
+      <p class="brand">Study <span>Time!</span></p>
+      <p class="tag">Your study guide as a feed. Thirty minutes a day.</p>
     </div>
     <div>
       <p class="label">Now scrolling</p>
@@ -230,7 +247,7 @@ a.deck { text-decoration: none; }
       <div class="screen" id="screen"><div id="ytp"></div><iframe id="ttp" title="TikTok video" allow="autoplay; encrypted-media" hidden></iframe></div>
       <section class="slide card home" id="home">
         <div class="body">
-          <p class="m-brand">Doomstudy</p>
+          <p class="m-brand">Study Time!</p>
           <h1>Scroll your <mark>study guide.</mark></h1>
           <div class="pick" id="pickRow" hidden>
             <span class="kind">Your app</span>
@@ -255,6 +272,7 @@ a.deck { text-decoration: none; }
 </div>
 <script src="player.js"></script>
 <script src="timeline.js"></script>
+<script src="memory.js"></script>
 <script src="test.js"></script>
 <script src="guide.js"></script>
 <script src="app.js"></script>

@@ -93,10 +93,17 @@ const Test = (() => {
     return hard ? same.concat(far) : far.concat(same);
   };
 
+  // A history deck connects people to events. A deck for another subject names its own pair in
+  // `words` (a term and what it means, a cause and its effect), and the questions follow.
+  const words = d => Object.assign({
+    whoLabel: 'Who did it', whatLabel: 'What they did', whoQ: 'Who goes with this? ', whatQ: '. Which one is theirs?',
+    tied: 'Every person is tied to their event.'
+  }, d.words || {});
+
   // Connect each person to their event, in both directions, and as a true-or-false claim.
   // Dates are never asked.
   function linkQs(d, hard) {
-    const L = d.links || [];
+    const L = d.links || [], W = words(d);
     const others = (l, key) => {
       const pool = L.filter(x => x !== l && x[key] !== l[key] && !(l.also || []).includes(x.p) && !(x.also || []).includes(l.p));
       return [...new Set(near(pool, l.c, hard).map(x => x[key]))].slice(0, 3);
@@ -106,8 +113,8 @@ const Test = (() => {
       const lie = Math.random() < 0.5 ? others(l, 'p')[0] : null;
       return {
         c: l.c,
-        who: { c: l.c, term: l.term, q: 'Who goes with this? ' + l.e, options: [l.p].concat(others(l, 'p')), answer: 0, why },
-        what: { c: l.c, term: l.term, q: l.p + '. Which one is theirs?', options: [l.e].concat(others(l, 'e')), answer: 0, why },
+        who: { c: l.c, term: l.term, q: W.whoQ + l.e, options: [l.p].concat(others(l, 'p')), answer: 0, why },
+        what: { c: l.c, term: l.term, q: l.p + W.whatQ, options: [l.e].concat(others(l, 'e')), answer: 0, why },
         tf: { c: l.c, term: l.term, q: 'True or false? ' + (lie || l.p) + ': ' + l.e + '.', options: ['True', 'False'], answer: lie ? 1 : 0, why, fixed: true }
       };
     });
@@ -227,7 +234,9 @@ const Test = (() => {
     box._time.hidden = true;
     // Only offer the ways of asking this deck has questions for (a deck built from a photo has no
     // person-to-event links, for example).
-    const offer = TYPES.filter(([t]) => compose(deck, Object.assign({}, cfg, { types: [t], ch: (deck.concepts || []).map(c => c.id) }), 1).length);
+    const W = words(deck);
+    const offer = TYPES.map(([t, l]) => [t, t === 'who' ? W.whoLabel : t === 'what' ? W.whatLabel : l])
+      .filter(([t]) => compose(deck, Object.assign({}, cfg, { types: [t], ch: (deck.concepts || []).map(c => c.id) }), 1).length);
     cfg.types = cfg.types.filter(t => offer.some(x => x[0] === t));
     if (!cfg.types.length) cfg.types = offer.map(x => x[0]);
     const can = compose(deck, cfg, 999).length, n = Math.min(cfg.n, can);
@@ -283,7 +292,7 @@ const Test = (() => {
       again.onclick = drill;
       const row = el('div', 'tm-row');
       row.append(test, again);
-      body.append(el('p', 'tm-k', 'Warm up'), el('h2', 'tm-big', 'All ' + linkTotal + ' connected.'), el('p', 'tm-p', 'Every person is tied to their event.'), row);
+      body.append(el('p', 'tm-k', 'Warm up'), el('h2', 'tm-big', 'All ' + linkTotal + ' connected.'), el('p', 'tm-p', words(deck).tied), row);
       return;
     }
     const item = pile[0], q = ready(item.flip ? item.l.who : item.l.what);
@@ -299,6 +308,7 @@ const Test = (() => {
       b.onclick = () => {
         [...opts.children].forEach((x, j) => { x.disabled = true; if (j === q.ans) x.classList.add('ok'); });
         pile.shift();
+        if (hooks.answer) hooks.answer(q.term, i === q.ans);
         if (i === q.ans) linked++; else { b.classList.add('bad'); item.flip = !item.flip; pile.splice(Math.min(pile.length, 4), 0, item); }
         why.textContent = (i === q.ans ? 'Yes. ' : 'Not quite. ') + q.why;
         why.hidden = false; next.hidden = false;
@@ -357,6 +367,8 @@ const Test = (() => {
   function results() {
     clearInterval(tick);
     const right = Q.filter((q, i) => given[i] === q.ans).length, pct = Math.round(right / Q.length * 100);
+    // Each answer counts toward what you know about that term (an unanswered one counts as missed).
+    if (hooks.answer) Q.forEach((q, i) => hooks.answer(q.term, given[i] === q.ans));
     try {
       const k = 'doomstudy.test.' + deck.title, best = JSON.parse(localStorage.getItem(k));
       if (!best || right / Q.length > best.right / best.of) localStorage.setItem(k, JSON.stringify({ right, of: Q.length }));

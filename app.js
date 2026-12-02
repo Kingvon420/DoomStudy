@@ -17,6 +17,13 @@
   let auto = true;
   try { auto = localStorage.getItem('doomstudy.auto') !== 'off'; } catch (e) { /* stays on */ }
   let decks = [], deck = null, file = '', S = null, cur = 0, gesture = false, lock = false, hue = 0, watchT = 0, toastT = 0, target = null, targetT = 0, lastH = feed.clientHeight, settleT = 0, tl = null;
+  // The open deck's terms in feed order, each with its videos and checks.
+  let units = [], unitBy = new Map(), madeQs = null;
+  const termList = () => units.map(u => u.term).filter(Boolean);
+  function shuffle(a) {
+    for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; }
+    return a;
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -38,7 +45,7 @@
       const j = JSON.parse(localStorage.getItem(key(f)));
       if (j && j.stats && Array.isArray(j.dead)) return j;
     } catch (e) { /* start fresh */ }
-    return { pos: 1, stats: { seen: 0, right: 0, wrong: 0, streak: 0, best: 0 }, cm: {}, elapsed: 0, dead: [], doneShown: false };
+    return { pos: 1, at: '', day: 0, stats: { seen: 0, right: 0, wrong: 0, streak: 0, best: 0 }, cm: {}, elapsed: 0, dead: [], doneShown: false };
   }
   function save() {
     if (!deck) return;
@@ -123,7 +130,7 @@
     s.dataset.c = HL[hue++ % HL.length];
     const body = el('div', 'body');
     const c = concept(it.c);
-    body.append(el('p', 'kind', 'Quick check' + (c ? ' · ' + (it.term || c.name) : '') + (it.redo ? ' · round two' : '')));
+    body.append(el('p', 'kind', (it.review ? 'Review' : 'Quick check') + (c ? ' · ' + (it.term || c.name) : '') + (it.redo ? ' · round two' : '')));
     const why = el('p', 'why');
     why.hidden = true;
     const swipe = el('p', 'swipe', 'Keep scrolling.');
@@ -161,12 +168,34 @@
     return s;
   }
 
-  function makeNote(head, lines) {
+  function makeNote(head, lines, kind) {
     const s = el('section', 'slide card note');
     s.dataset.c = HL[hue++ % HL.length];
     const body = el('div', 'body');
-    body.append(el('p', 'kind', 'Session'), el('h2', 'head', head));
+    body.append(el('p', 'kind', kind || 'Session'), el('h2', 'head', head));
     for (const t of lines) body.append(el('p', '', t));
+    s.append(body);
+    return s;
+  }
+
+  // The stop sign at 30 minutes. Stopping is part of the plan: what you missed comes back
+  // tomorrow, and coming back is what makes it stick.
+  function makeDone() {
+    const s = el('section', 'slide card end done');
+    s.dataset.c = 'yellow';
+    const body = el('div', 'body');
+    const c = Memory.counts(file, termList()), left = Memory.daysLeft(file);
+    const stop = el('button', 'go', 'Done for today');
+    stop.type = 'button';
+    stop.onclick = () => go(0);
+    const more = el('button', 'ghost', 'Keep going');
+    more.type = 'button';
+    more.onclick = () => go(cur + 1);
+    body.append(el('p', 'kind', "Time's up"), el('h2', 'head', 'Thirty minutes. That was a real study session.'));
+    body.append(el('p', '', (c.rightToday ? 'You got ' + c.rightToday + (c.rightToday === 1 ? ' term' : ' terms') + ' right today.' : 'You put the time in today.') +
+      (c.missToday ? ' The ' + c.missToday + ' you missed come back tomorrow.' : '')));
+    if (left > 0) body.append(el('p', '', 'Exam in ' + left + (left === 1 ? ' day.' : ' days.')));
+    body.append(el('p', '', 'Stop here and come back tomorrow. The review is what locks it in.'), stop, more);
     s.append(body);
     return s;
   }
@@ -191,7 +220,9 @@
     const mo = deck.motion || {}, notes = deck.notes || {}, tiks = (source === 'tt' && deck.tiktok) || {};
     // Group the deck by term: its videos (the first is the pick, the rest are backups in case it
     // stops working) and the checks about it.
-    const units = [], byTerm = new Map(), loose = [];
+    units = [];
+    madeQs = null;
+    const byTerm = unitBy = new Map(), loose = [];
     for (const it of deck.items) {
       const k = it.term || (it.t === 'yt' ? it.id : '');
       if (!k) { loose.push(it); continue; }
@@ -259,10 +290,12 @@
   }
 
   // ---- side panel and hud ----
+  // How much of a chapter you know: each of its terms counts by what you last did with it.
+  const WORTH = { new: 0, seen: 0.15, missed: 0.1, got: 0.7, locked: 1 };
   function mastery(id) {
-    const m = S.cm[id];
-    if (!m) return 0;
-    return Math.max(0, Math.min(1, Math.min(m.seen, 4) * 0.12 + m.right * 0.35 - m.wrong * 0.2));
+    const mine = units.filter(u => u.c === id && u.term);
+    if (!mine.length) return 0;
+    return mine.reduce((a, u) => a + WORTH[Memory.state(file, u.term)], 0) / mine.length;
   }
 
   function renderSide() {
@@ -313,11 +346,24 @@
       add.onclick = addGuide;
       box.append(add);
     }
-    for (const d of decks) {
-      const st = loadState(d.file);
+    const shown = decks.filter(d => !d.hidden);
+    for (const d of shown) {
+      const st = loadState(d.file), terms = d.terms || [];
       const row = el('div', 'deckrow');
-      row.append(el('p', 'kind', d.title));
-      const b = big('button', 'Start scrolling', d.videos + ' videos, one after another' + (st.pos > 1 ? ' · pick up at ' + st.pos : ''));
+      const head = el('div', 'dhead');
+      const share = el('button', 'share', 'Share');
+      share.type = 'button';
+      share.setAttribute('aria-label', 'Share ' + d.title);
+      share.onclick = () => shareDeck(d);
+      head.append(el('p', 'kind', d.title), share);
+      row.append(head);
+      if (terms.length) row.append(...memoryStrip(d.file, terms));
+      row.append(examRow(d.file, terms));
+      // Terms due from earlier days go first; then it picks up at the term you were on.
+      const due = Math.min(12, Memory.due(d.file, terms).length);
+      const sub = due ? due + ' from last time first, then ' + (st.at ? 'pick up at ' + st.at : 'keep going')
+        : st.at ? 'Pick up at ' + st.at : d.videos + ' videos, one after another';
+      const b = big('button', 'Start scrolling', sub);
       b.onclick = () => openDeck(d.file);
       row.append(b);
       if (d.ids && d.ids.length) {
@@ -354,8 +400,59 @@
         box.prepend(el('p', 'hint', 'Make it an app: tap the Share button, then Add to Home Screen.'));
       }
     }
-    $('homeHint').hidden = decks.length > 0;
-    if (!decks.length) $('homeHint').textContent ='No decks yet. Send Claude a photo of your study guide and your first deck shows up here.';
+    $('homeHint').hidden = shown.length > 0;
+    if (!shown.length) $('homeHint').textContent = 'No decks yet. Send Claude a photo of your study guide and your first deck shows up here.';
+  }
+
+  // What you know in this deck: one square per term in feed order, then the count of each kind.
+  function memoryStrip(f, terms) {
+    const c = Memory.counts(f, terms);
+    const strip = el('div', 'mem');
+    strip.setAttribute('role', 'img');
+    strip.setAttribute('aria-label', terms.length + ' terms: ' + c.locked + ' locked in, ' + c.got + ' got it, ' + c.missed + ' missed, ' + (c.new + c.seen) + ' to go');
+    for (const t of terms) {
+      const sq = el('i', Memory.state(f, t));
+      sq.title = t;
+      strip.append(sq);
+    }
+    const line = el('p', 'memline');
+    const part = (cls, n, text) => {
+      if (!n) return;
+      const s = el('span');
+      s.append(el('i', cls), n + ' ' + text);
+      line.append(s);
+    };
+    part('locked', c.locked, 'locked in');
+    part('got', c.got, 'got it');
+    part('missed', c.missed, 'missed');
+    part('new', c.new + c.seen, 'to go');
+    return [strip, line];
+  }
+
+  // The exam date, and a daily goal that spreads the unwatched terms over the days left.
+  function examRow(f, terms) {
+    const wrap = el('div', 'exam');
+    const lab = el('label', 'examset');
+    const inp = el('input');
+    inp.type = 'date';
+    inp.value = Memory.exam(f);
+    inp.onchange = () => { Memory.setExam(f, inp.value); renderHome(); };
+    lab.append(el('span', '', 'Exam day'), inp);
+    wrap.append(lab, el('p', 'examtxt', examText(f, terms)));
+    return wrap;
+  }
+  function examText(f, terms) {
+    const left = Memory.daysLeft(f);
+    if (left === null) return 'Set it and you get a goal for each day.';
+    if (left < 0) return "That exam's done. Set the next one.";
+    if (left === 0) return 'Exam today. Run your quiz one more time.';
+    const days = 'Exam in ' + left + (left === 1 ? ' day.' : ' days.');
+    if (!terms.length) return days;
+    const c = Memory.counts(f, terms);
+    if (!c.new) return days + ' Every term is started. Review and take the quiz.';
+    // Counting today's new terms back in keeps the goal steady through the day.
+    const per = Math.ceil((c.new + c.today) / left);
+    return days + (c.today >= per ? " Today's goal is done (" + c.today + ' new). Review or take the quiz.' : ' About ' + per + ' new terms a day. Today: ' + c.today + ' of ' + per + '.');
   }
 
   // ---- moving through the feed ----
@@ -370,19 +467,27 @@
     if (tl && it && it.term) tl.setCurrent(it.term);
     $('nav').classList.toggle('low', reading);
     clearTimeout(watchT);
-    if (deck && i > 0) { S.pos = Math.min(i, list.length - 2); save(); }
+    if (deck && i > 0) {
+      S.pos = Math.min(i, list.length - 2);
+      // The place to pick up next time is a term, so it survives review cards coming and going.
+      if (it && it.term && !it.review && !it.redo) S.at = it.term;
+      save();
+    }
+    if (i === 0) renderHome();
     if (it && (it.t === 'yt' || it.t === 'tt') && !it.seen) {
       watchT = setTimeout(() => {
         if (slides()[cur] !== s || it.seen) return;
         it.seen = true;
         S.stats.seen++;
         if (concept(it.c)) cmOf(it.c).seen++;
+        Memory.seen(file, it.term);
         renderSide(); save();
       }, 4000);
     }
-    if (s.classList.contains('end')) {
-      const st = S.stats, total = st.right + st.wrong;
-      s.querySelector('.endStats').textContent = (deck.closing ? deck.closing + ' ' : '') + st.seen + ' videos watched' + (total ? ', ' + st.right + ' of ' + total + ' checks right' : '') + '. Run it back to lock it in.';
+    if (s.classList.contains('end') && !s.classList.contains('done')) {
+      const c = Memory.counts(file, termList()), all = termList().length;
+      s.querySelector('.endStats').textContent = (deck.closing ? deck.closing + ' ' : '') + (c.got + c.locked) + ' of ' + all + ' terms right so far' +
+        (c.missed ? '. The ' + c.missed + ' you missed come back next time' : '') + '. Run it back to lock it in.';
     }
     renderHud();
   }
@@ -450,7 +555,12 @@
     $('app').classList.remove('sheet');
     Player.drop(Player.active);
     if (Cards) Cards.stop();
-    Test.start(document.querySelector('.stage'), deck, { exit: () => { if (cur > 0) activate(cur, true); }, study: jump });
+    Test.start(document.querySelector('.stage'), deck, {
+      exit: () => { if (cur > 0) activate(cur, true); else renderHome(); },
+      study: jump,
+      // Every quiz answer counts toward what you know, same as the checks in the feed.
+      answer: (term, ok) => Memory.answer(file, term, ok)
+    });
   }
   $('testBtn').onclick = startTest;
 
@@ -498,11 +608,18 @@
     const it = s._it, st = S.stats;
     if (ok) { st.right++; st.streak++; st.best = Math.max(st.best, st.streak); } else { st.wrong++; st.streak = 0; }
     if (concept(it.c)) cmOf(it.c)[ok ? 'right' : 'wrong']++;
+    Memory.answer(file, it.term, ok);
     if (!ok && !it.redo) {
-      // A missed check comes back a few videos later.
-      const copy = Object.assign({}, it, { redo: true });
-      const list = slides(), at = Math.min(list.indexOf(s) + 5, list.length - 1);
-      feed.insertBefore(makeQuiz(copy), list[at]);
+      const copy = Object.assign({}, it, { redo: true, review: false });
+      const list = slides(), i = list.indexOf(s), v = it.review && vidFor(it.term);
+      if (v) {
+        // A missed review: its video plays again right away, then one more try.
+        feed.insertBefore(makeVideo(Object.assign({}, v, { seen: false })), list[i + 1]);
+        feed.insertBefore(makeQuiz(copy), list[i + 1]);
+      } else {
+        // A missed check comes back a few videos later.
+        feed.insertBefore(makeQuiz(copy), list[Math.min(i + 5, list.length - 1)]);
+      }
     }
     if (ok && st.streak >= 3) toast(st.streak + ' in a row.');
     renderSide(); renderHud(); save();
@@ -571,14 +688,66 @@
         if (!r.ok) throw 0;
         const d = await r.json();
         deck = d; file = f; S = loadState(f);
+        // The 30-minute clock is per day: each day is a fresh study session.
+        const day = Memory.today();
+        if (S.day !== day) { S.day = day; S.elapsed = 0; S.doneShown = false; }
         build();
+        keepDeck(f);
       }
       if (stay) return;
-      const last = slides().length - 2;
-      go(S.pos >= 1 && S.pos <= last ? S.pos : 1, true);
+      const list = slides(), last = list.length - 2;
+      let i = S.at ? list.findIndex(s => s._it && s._it.term === S.at && !s._it.review && !s._it.redo) : -1;
+      if (i < 1) i = S.pos >= 1 && S.pos <= last ? S.pos : 1;
+      go(review(i), true);
     } catch (e) {
       toast("Couldn't open that deck.");
     }
+  }
+
+  // ---- terms coming back ----
+  // A term's video, for watching it again after a missed review.
+  function vidFor(term) {
+    const u = unitBy.get(term);
+    return u ? u.vids.find(x => !S.dead.includes(x.id)) : null;
+  }
+  // A check for a term: one of its own, or else "which term is this?" made from its note.
+  function checkFor(term) {
+    const u = unitBy.get(term);
+    if (u && u.checks.length) return Object.assign({}, u.checks[Math.floor(Math.random() * u.checks.length)], { review: true });
+    if (!madeQs) madeQs = new Map(Test.termQs(deck, true).map(q => [q.term, q]));
+    const mq = madeQs.get(term);
+    if (!mq) return null;
+    const opts = shuffle(mq.options.slice());
+    return { t: 'quiz', c: mq.c, term, question: mq.q, options: opts, answer: opts.indexOf(mq.options[0]), why: mq.why, review: true };
+  }
+  // Terms from earlier days that are due come first, as quick checks, right where you pick up.
+  // Twelve at most, so the review never swallows the session.
+  function review(i) {
+    if (feed.querySelector('.slide.review')) return i;
+    const due = Memory.due(file, termList()).map(checkFor).filter(Boolean).slice(0, 12);
+    if (!due.length) return i;
+    const at = slides()[i];
+    const head = makeNote(due.length + (due.length === 1 ? ' term' : ' terms') + ' from last time, then you pick up where you left off.',
+      ['Missed ones come back the next day. Right ones come back a few days later, and that spacing is what makes them stick.', 'Miss one and its video plays again.'], 'Review first');
+    head.classList.add('review');
+    feed.insertBefore(head, at);
+    for (const q of due) feed.insertBefore(makeQuiz(q), at);
+    return i;
+  }
+
+  // ---- decks on this phone ----
+  // A deck opened from a shared link stays on this phone's home screen, even if it isn't listed.
+  const MINE = 'doomstudy.mine';
+  function keepDeck(f) {
+    if (decks.some(d => d.file === f && !d.hidden)) return;
+    const withVid = units.filter(u => u.vid);
+    const entry = { file: f, title: deck.title, videos: withVid.length, ids: withVid.slice(0, 50).map(u => u.vid), terms: withVid.map(u => u.term).filter(Boolean) };
+    decks = decks.filter(d => d.file !== f).concat(entry);
+    try {
+      const mine = JSON.parse(localStorage.getItem(MINE) || '[]').filter(d => d.file !== f);
+      mine.push(entry);
+      localStorage.setItem(MINE, JSON.stringify(mine));
+    } catch (e) { /* storage is a convenience */ }
   }
 
   async function boot() {
@@ -587,7 +756,31 @@
       decks = r.ok ? await r.json() : [];
     } catch (e) { decks = []; }
     if (!Array.isArray(decks)) decks = [];
+    let mine = [];
+    try { mine = JSON.parse(localStorage.getItem(MINE) || '[]'); } catch (e) { /* none kept */ }
+    for (const m of Array.isArray(mine) ? mine : []) {
+      const d = decks.find(x => x.file === m.file);
+      if (d) d.hidden = false; else if (m && m.file) decks.push(m);
+    }
     renderHome();
+    await fromLink();
+  }
+  // A shared link (...#deck=file.json) opens that deck straight away, also when the app is open.
+  async function fromLink() {
+    const m = /[#&]deck=([^&]+)/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    await openDeck(decodeURIComponent(m[1]));
+  }
+  addEventListener('hashchange', fromLink);
+
+  async function shareDeck(d) {
+    const url = location.origin + location.pathname + '#deck=' + encodeURIComponent(d.file);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Study Time!', text: 'Study ' + d.title + ' with me on Study Time!', url }); } catch (e) { /* closed */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to your class.'); } catch (e) { toast(url); }
   }
 
   // Switching apps rebuilds the open deck and lands on the same term.
@@ -619,12 +812,8 @@
     if (S.elapsed % 10 === 0) save();
     if (S.elapsed >= GOAL && !S.doneShown) {
       S.doneShown = true;
-      const st = S.stats, total = st.right + st.wrong, list = slides();
-      feed.insertBefore(makeNote('Thirty minutes. You actually studied.', [
-        st.seen + ' videos watched.',
-        total ? st.right + ' of ' + total + ' checks right.' : 'No checks answered yet.',
-        'Keep scrolling if you want. The clock just counts up now.'
-      ]), list[Math.min(cur + 1, list.length - 1)]);
+      const list = slides();
+      feed.insertBefore(makeDone(), list[Math.min(cur + 1, list.length - 1)]);
       save();
     }
   }, 1000);
