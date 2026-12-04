@@ -12,7 +12,7 @@ const Timeline = (() => {
 .tl-chip[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); }
 .tl-chip.ch { border-color: var(--dot); }
 .tl-list { list-style: none; margin: 0; padding: 0 0 0 16px; overflow-y: auto; min-height: 0; max-height: var(--tl-max, none); }
-.tl-item { position: relative; display: grid; grid-template-columns: 2.9em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 7px 8px 7px 12px; border-radius: 10px; cursor: pointer; font: 600 .92rem/1.2 var(--body); }
+.tl-item { position: relative; display: grid; grid-template-columns: var(--tl-yw, 2.9em) minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 7px 8px 7px 12px; border-radius: 10px; cursor: pointer; font: 600 .92rem/1.2 var(--body); }
 .tl-item::before { content: ""; position: absolute; left: -9px; top: 0; bottom: 0; width: 2px; background: var(--ink-3); }
 .tl-item::after { content: ""; position: absolute; left: -13px; top: .8em; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, var(--mute)); }
 .tl-item b { font: 800 .82rem/1.2 var(--display); color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -27,7 +27,7 @@ const Timeline = (() => {
   document.head.append(sheet);
 
   const DOTS = ['--hl-yellow', '--hl-mint', '--hl-pink', '--hl-orange', '--hl-blue'];
-  const KINDS = { person: 'People', event: 'Events', idea: 'Ideas', group: 'Empires and groups' };
+  const KINDS = { person: 'People', event: 'Events', idea: 'Ideas', work: 'Great books', group: 'Empires and groups' };
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -80,6 +80,8 @@ const Timeline = (() => {
     });
 
     const list = el('ul', 'tl-list');
+    // A deck that reaches back before Christ ("725 BC") gets a wider year column.
+    if (opts.units.some(u => String(u.year).length > 4)) list.style.setProperty('--tl-yw', '4.3em');
     const none = el('p', 'tl-none', 'Nothing of that kind in this deck.');
     none.hidden = true;
     const rows = opts.units.map(u => {

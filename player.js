@@ -7,7 +7,11 @@
 const Player = (() => {
   let hooks = { gesture: () => true, dead() {}, skip() {} };
   let p = null, ready = false, muted = false, blocked = false, active = null;
-  let state = -1, played = false, userPaused = false, kick = 0, stuck = 0, began = 0, watchT = 0, lastError = '';
+  let state = -1, played = false, userPaused = false, kick = 0, stuck = 0, began = 0, watchT = 0, clipT = 0, lastError = '';
+  // A clip is a part of a longer video: "from" and "to" in seconds. Its end is watched here rather
+  // than handed to YouTube as endSeconds: YouTube would report a second "ended" after we had already
+  // moved on, and the feed would skip the next video.
+  const cue = it => it.from ? { videoId: it.id, startSeconds: it.from } : it.id;
   const screen = document.getElementById('screen');
   const feed = screen.parentElement;
   const tt = document.getElementById('ttp');
@@ -105,7 +109,7 @@ const Player = (() => {
       // With auto-scroll on, the feed moves to the next slide by itself when a video ends.
       if (hooks.ended && hooks.ended(active)) return;
       // Otherwise loop like every short-video app does. (TikTok loops by itself.)
-      try { p.seekTo(0, true); p.playVideo(); } catch (e) { /* player gone */ }
+      try { p.seekTo(active._it.from || 0, true); p.playVideo(); } catch (e) { /* player gone */ }
     }
   }
 
@@ -143,9 +147,21 @@ const Player = (() => {
       if (!ready) return;
       try {
         if (muted || blocked) p.mute(); else p.unMute();
-        p.cueVideoById(s._it.id);
+        p.cueVideoById(cue(s._it));
       } catch (e) { /* player gone */ }
-      begin = () => { try { p.playVideo(); } catch (e) { /* player gone */ } };
+      begin = () => {
+        try { p.playVideo(); } catch (e) { /* player gone */ }
+        // A clip ends when it reaches "to": then it moves on (auto-scroll) or loops back to "from".
+        if (s._it.to) {
+          clearInterval(clipT);
+          clipT = setInterval(() => {
+            if (active !== s) { clearInterval(clipT); return; }
+            let t = 0;
+            try { t = p.getCurrentTime(); } catch (e) { return; }
+            if (state === 1 && t >= s._it.to) onState(0);
+          }, 500);
+        }
+      };
     }
     badge(s, blocked && !muted ? NOSOUND : '');
     // Wait until more than half of the player is on screen, then play.
@@ -171,7 +187,7 @@ const Player = (() => {
   }
 
   function stop() {
-    clearInterval(watchT); clearTimeout(kick); clearTimeout(stuck);
+    clearInterval(watchT); clearInterval(clipT); clearTimeout(kick); clearTimeout(stuck);
     screen.classList.remove('live');
   }
 

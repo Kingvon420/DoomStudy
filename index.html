@@ -96,6 +96,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .vid { background: var(--ink-2); color: var(--text); display: grid; grid-template-rows: 142px minmax(0, 1fr) 148px; row-gap: 8px; }
 .vtop { align-self: end; padding: 0 16px; display: grid; gap: 6px; justify-items: start; }
 .vbox { position: relative; justify-self: center; height: 100%; aspect-ratio: 9 / 16; min-width: 200px; max-width: calc(100% - 72px); background: var(--black); border-radius: 12px; overflow: hidden; }
+.wide .vbox { align-self: center; height: auto; width: calc(100% - 24px); max-width: none; aspect-ratio: 16 / 9; }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vbot { padding: 2px 16px 0; display: grid; gap: 4px; align-content: start; justify-items: start; }
 .chipc { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: var(--c, var(--hl-yellow)); color: var(--pen); }

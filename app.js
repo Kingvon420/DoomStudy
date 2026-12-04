@@ -65,6 +65,8 @@
     const s = el('section', 'slide vid');
     s._it = it;
     const tik = it.t === 'tt';
+    // A regular 16:9 video (the best explainer for a term is not always a Short) gets a wide box.
+    if (it.wide) s.classList.add('wide');
     // Above the video: the term and its exam fact.
     const top = el('div', 'vtop');
     const c = concept(it.c);
@@ -84,7 +86,7 @@
       poster.alt = '';
       poster.loading = 'lazy';
       poster.onerror = () => { poster.onerror = null; poster.src = 'https://i.ytimg.com/vi/' + it.id + '/hqdefault.jpg'; };
-      poster.src = 'https://i.ytimg.com/vi/' + it.id + '/frame0.jpg';
+      poster.src = 'https://i.ytimg.com/vi/' + it.id + (it.wide ? '/hqdefault.jpg' : '/frame0.jpg');
       box.append(poster);
     }
     // Below the video: where it came from, its status, and the controls.
@@ -98,7 +100,8 @@
     snd.onclick = () => setSound(Player.silent);
     const out = el('a', 'vb');
     // The one way out: this exact video, in the app it came from.
-    out.href = tik ? 'https://www.tiktok.com/@' + it.user + '/video/' + it.id : 'https://www.youtube.com/shorts/' + it.id;
+    out.href = tik ? 'https://www.tiktok.com/@' + it.user + '/video/' + it.id
+      : it.wide ? 'https://www.youtube.com/watch?v=' + it.id + (it.from ? '&t=' + it.from + 's' : '') : 'https://www.youtube.com/shorts/' + it.id;
     out.target = '_blank';
     out.rel = 'noopener';
     out.innerHTML = svg('out');
@@ -108,7 +111,7 @@
     next.onclick = () => go(cur + 1);
     const btns = el('div', 'vbtns');
     btns.append(snd, out, next);
-    bot.append(el('h2', 'vt', tidy(it.title)), el('p', 'by', (it.by || '') + (tik ? ' · TikTok' : ' · YouTube Shorts')), badge, btns);
+    bot.append(el('h2', 'vt', tidy(it.title)), el('p', 'by', (it.by || '') + (tik ? ' · TikTok' : it.wide ? ' · YouTube' : ' · YouTube Shorts')), badge, btns);
     s.append(top, box, bot);
     return s;
   }
@@ -154,11 +157,14 @@
     } else {
       body.append(el('h2', 'head q', it.question));
       const opts = el('div', 'opts');
-      it.options.forEach((o, i) => {
+      // Decks list the right answer first, so mix the choices or it would always be A.
+      const order = shuffle(it.options.map((o, i) => i));
+      const right = order.indexOf(it.answer);
+      order.forEach((oi, i) => {
         const b = el('button', 'opt');
         b.type = 'button';
-        b.append(el('span', 'key', 'ABCD'[i]), el('span', '', o));
-        b.onclick = () => pick(opts, i, it.answer);
+        b.append(el('span', 'key', 'ABCD'[i]), el('span', '', it.options[oi]));
+        b.onclick = () => pick(opts, i, right);
         opts.append(b);
       });
       body.append(opts);
@@ -232,12 +238,14 @@
     }
     // Chronological order, so the deck tells one story. Terms with no date keep their place at the end.
     const yr = u => (mo[u.term] ? mo[u.term].when.y1 : Infinity);
-    const tag = u => (u && mo[u.term] ? u.term + ' (' + mo[u.term].when.y1 + ')' : '');
+    // Years before Christ are stored as negative numbers; they read as "725 BC".
+    const yearText = y => (y < 0 ? -y + ' BC' : String(y));
+    const tag = u => (u && mo[u.term] ? u.term + ' (' + yearText(mo[u.term].when.y1) + ')' : '');
     units.sort((a, b) => yr(a) - yr(b) || a.n - b.n);
     // The side timeline lists the same terms in the same order and can jump to any of them.
     const kindOf = {};
     for (const [k, terms] of Object.entries(deck.kinds || {})) for (const t of terms) kindOf[t] = k;
-    const dated = units.filter(u => mo[u.term]).map(u => ({ term: u.term, year: mo[u.term].when.y1, c: u.c, kind: kindOf[u.term] }));
+    const dated = units.filter(u => mo[u.term]).map(u => ({ term: u.term, year: yearText(mo[u.term].when.y1), c: u.c, kind: kindOf[u.term] }));
     // The YouTube compilation: every term's video in feed order, as one playlist and one per chapter.
     for (const u of units) { const v = u.vids.find(x => !S.dead.includes(x.id)); u.vid = v ? v.id : null; }
     const lists = Timeline.playlists(units, deck.concepts);
@@ -245,7 +253,7 @@
     if (lists.length) {
       const parts = lists.filter(l => l.part).length;
       $('ytAll').href = lists[0].href;
-      $('ytAll').textContent = 'Watch the compilation · ' + (parts > 1 ? 'part 1 of ' + parts + ', ' : '') + lists[0].n + ' Shorts on YouTube';
+      $('ytAll').textContent = 'Watch the compilation · ' + (parts > 1 ? 'part 1 of ' + parts + ', ' : '') + lists[0].n + ' videos on YouTube';
     }
     tl = dated.length ? Timeline.mount($('timeline'), { units: dated, chapters: deck.concepts, onJump: jump, watch: lists }) : null;
     if (!tl) $('timeline').textContent = '';
@@ -371,8 +379,8 @@
         // most; a bigger deck's second part is in its side panel and on its last slide).
         const total = Math.max(d.videos || 0, d.ids.length);
         const a = big('a', 'Watch the compilation', total > d.ids.length
-          ? 'Shorts 1-' + d.ids.length + ' of ' + total + ' in order, on YouTube. Part 2 is inside the deck'
-          : 'All ' + d.ids.length + ' Shorts in order, on YouTube');
+          ? 'Videos 1-' + d.ids.length + ' of ' + total + ' in order, on YouTube. Part 2 is inside the deck'
+          : 'All ' + d.ids.length + ' videos in order, on YouTube');
         a.href = 'https://www.youtube.com/watch_videos?video_ids=' + d.ids.join(',');
         a.target = '_blank';
         a.rel = 'noopener';
