@@ -2,8 +2,8 @@
 // quizzes work, on a bad connection. The videos themselves always come from YouTube.
 // Everything is fetched fresh when the network answers within a few seconds; the saved copy is
 // the fallback, so new decks show up as soon as they are published.
-const CACHE = 'studytime-v3';
-const SHELL = ['./', 'index.html', 'app.js', 'player.js', 'timeline.js', 'memory.js', 'test.js', 'guide.js',
+const CACHE = 'studytime-v4';
+const SHELL = ['./', 'index.html', 'app.js', 'player.js', 'timeline.js', 'memory.js', 'test.js', 'guide.js', 'shelf.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'feeds/index.json'];
 
 self.addEventListener('install', e => {

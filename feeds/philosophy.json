@@ -1139,6 +1139,1469 @@
                   "whatQ":  ". Which idea is theirs?",
                   "tied":  "Every thinker is tied to their big idea."
               },
+    "books":  {
+                  "Homer\u0027s Odyssey":  {
+                                               "short":  "Odyssey",
+                                               "q":  "What makes someone a hero: strength, or brains?",
+                                               "life":  "Homer · c. 700s BC · Greece",
+                                               "ideas":  [
+                                                             "Cunning beats brute force",
+                                                             "Guests are sacred",
+                                                             "The long way home"
+                                                         ],
+                                               "from":  [
+
+                                                        ],
+                                               "today":  "Every \u0027long journey home\u0027 story, and the word \u0027odyssey\u0027 itself, comes from this poem.",
+                                               "hc":  22,
+                                               "min":  5,
+                                               "wiki":  "https://en.wikipedia.org/wiki/Odyssey",
+                                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Fragment_Odyssee_2245_2.jpg/330px-Fragment_Odyssee_2245_2.jpg",
+                                               "credit":  "https://commons.wikimedia.org/wiki/File:Fragment_Odyssee_2245_2.jpg",
+                                               "read":  {
+                                                            "t":  "The Odyssey",
+                                                            "u":  "https://www.gutenberg.org/ebooks/search/?query=odyssey%20homer"
+                                                        }
+                                           },
+                  "The Pre-Socratics":  {
+                                            "short":  "First Thinkers",
+                                            "q":  "What is everything made of, if not the gods?",
+                                            "life":  "Thales to Heraclitus · 600-450 BC · Ionia",
+                                            "ideas":  [
+                                                          "Nature has natural causes",
+                                                          "Everything is water",
+                                                          "Everything changes"
+                                                      ],
+                                            "from":  [
+                                                         "Homer\u0027s Odyssey"
+                                                     ],
+                                            "today":  "Science starts here: asking what the world is made of and expecting a natural answer.",
+                                            "min":  5,
+                                            "wiki":  "https://en.wikipedia.org/wiki/Pre-Socratic_philosophy",
+                                            "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Scuola_di_atene_16_pitagora.jpg/330px-Scuola_di_atene_16_pitagora.jpg",
+                                            "credit":  "https://commons.wikimedia.org/wiki/File:Scuola_di_atene_16_pitagora.jpg",
+                                            "read":  {
+                                                         "t":  "Early Greek Philosophy",
+                                                         "u":  "https://www.gutenberg.org/ebooks/search/?query=early%20greek%20philosophy%20burnet"
+                                                     }
+                                        },
+                  "Confucius":  {
+                                    "short":  "Confucius",
+                                    "q":  "How do you fix a society that\u0027s falling apart?",
+                                    "life":  "551-479 BC · Lu, China",
+                                    "ideas":  [
+                                                  "Respect your parents",
+                                                  "Lead by example",
+                                                  "Ritual keeps order"
+                                              ],
+                                    "from":  [
+
+                                             ],
+                                    "today":  "Respect for elders and hiring by exam, both strong across East Asia, grew from his teaching.",
+                                    "hc":  44,
+                                    "min":  4,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Confucius",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Confucius%2C_fresco_from_a_Western_Han_tomb_of_Dongping_County%2C_Shandong_province%2C_China_%28cropped%29.jpg/330px-Confucius%2C_fresco_from_a_Western_Han_tomb_of_Dongping_County%2C_Shandong_province%2C_China_%28cropped%29.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Confucius%2C_fresco_from_a_Western_Han_tomb_of_Dongping_County%2C_Shandong_province%2C_China_(cropped).jpg",
+                                    "read":  {
+                                                 "t":  "The Analects",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=analects%20confucius"
+                                             }
+                                },
+                  "Athenian Democracy":  {
+                                             "short":  "Democracy",
+                                             "q":  "What if the people, not a king, made the rules?",
+                                             "life":  "Cleisthenes · 508 BC · Athens",
+                                             "ideas":  [
+                                                           "Citizens vote on laws",
+                                                           "Open debate",
+                                                           "Juries of ordinary people"
+                                                       ],
+                                             "from":  [
+
+                                                      ],
+                                             "today":  "The word democracy, citizen juries and voting on laws all trace back to Athens.",
+                                             "min":  5,
+                                             "wiki":  "https://en.wikipedia.org/wiki/Athenian_democracy",
+                                             "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Discurso_funebre_pericles.PNG/330px-Discurso_funebre_pericles.PNG",
+                                             "credit":  "https://commons.wikimedia.org/wiki/File:Discurso_funebre_pericles.PNG",
+                                             "read":  {
+                                                          "t":  "Pericles\u0027s Funeral Oration, in Thucydides",
+                                                          "u":  "https://www.gutenberg.org/ebooks/search/?query=thucydides"
+                                                      }
+                                         },
+                  "The Buddha":  {
+                                     "short":  "Buddha",
+                                     "q":  "Why do people suffer, and can it stop?",
+                                     "life":  "c. 400s BC · northern India",
+                                     "ideas":  [
+                                                   "Suffering comes from craving",
+                                                   "The Middle Way",
+                                                   "The Eightfold Path"
+                                               ],
+                                     "from":  [
+
+                                              ],
+                                     "today":  "Meditation and mindfulness apps are built on practices he taught.",
+                                     "hc":  45,
+                                     "min":  6,
+                                     "wiki":  "https://en.wikipedia.org/wiki/The_Buddha",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Buddha_in_Sarnath_Museum_%28Dhammajak_Mutra%29.jpg/330px-Buddha_in_Sarnath_Museum_%28Dhammajak_Mutra%29.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:Buddha_in_Sarnath_Museum_(Dhammajak_Mutra).jpg",
+                                     "read":  {
+                                                  "t":  "The Dhammapada",
+                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=dhammapada"
+                                              }
+                                 },
+                  "Socrates":  {
+                                   "short":  "Socrates",
+                                   "q":  "Do you actually know what you think you know?",
+                                   "life":  "469-399 BC · Athens",
+                                   "ideas":  [
+                                                 "Question everything",
+                                                 "Know that you don\u0027t know",
+                                                 "Examine your life"
+                                             ],
+                                   "from":  [
+                                                "The Pre-Socratics",
+                                                "Athenian Democracy"
+                                            ],
+                                   "today":  "Law schools and good teachers still teach by questioning: the Socratic method.",
+                                   "min":  5,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Socrates",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Socrates_Louvre.jpg/330px-Socrates_Louvre.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg",
+                                   "read":  {
+                                                "t":  "Plato\u0027s Apology",
+                                                "u":  "https://www.gutenberg.org/ebooks/search/?query=apology%20plato"
+                                            }
+                               },
+                  "Sophocles\u0027s Antigone":  {
+                                                    "short":  "Antigone",
+                                                    "q":  "Should you obey a law you know is wrong?",
+                                                    "life":  "Sophocles · c. 441 BC · Athens",
+                                                    "ideas":  [
+                                                                  "Gods\u0027 law vs the king\u0027s",
+                                                                  "Pride comes before a fall",
+                                                                  "Conscience vs the state"
+                                                              ],
+                                                    "from":  [
+                                                                 "Homer\u0027s Odyssey",
+                                                                 "Athenian Democracy"
+                                                             ],
+                                                    "today":  "Every protest that says some laws are unjust is making Antigone\u0027s argument.",
+                                                    "hc":  8,
+                                                    "min":  6,
+                                                    "wiki":  "https://en.wikipedia.org/wiki/Antigone_(Sophocles_play)",
+                                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Lytras_nikiforos_antigone_polynices.jpeg/330px-Lytras_nikiforos_antigone_polynices.jpeg",
+                                                    "credit":  "https://commons.wikimedia.org/wiki/File:Lytras_nikiforos_antigone_polynices.jpeg",
+                                                    "read":  {
+                                                                 "t":  "Antigone",
+                                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=antigone%20sophocles"
+                                                             }
+                                                },
+                  "Trial of Socrates":  {
+                                            "short":  "The Trial",
+                                            "q":  "Would you die rather than stop asking questions?",
+                                            "life":  "399 BC · Athens",
+                                            "ideas":  [
+                                                          "Charged with impiety",
+                                                          "Better to die than stop",
+                                                          "A democracy can be wrong"
+                                                      ],
+                                            "from":  [
+                                                         "Socrates",
+                                                         "Athenian Democracy"
+                                                     ],
+                                            "today":  "Free-speech debates still bring it up: a democracy executed a man for his questions.",
+                                            "hc":  2,
+                                            "min":  7,
+                                            "wiki":  "https://en.wikipedia.org/wiki/Trial_of_Socrates",
+                                            "read":  {
+                                                         "t":  "Apology, Crito and Phaedo",
+                                                         "u":  "https://www.gutenberg.org/ebooks/search/?query=apology%20crito%20phaedo"
+                                                     }
+                                        },
+                  "Plato":  {
+                                "short":  "Plato",
+                                "q":  "Who should rule: the people, or the wise?",
+                                "life":  "c. 428-348 BC · Athens",
+                                "ideas":  [
+                                              "Philosopher-kings",
+                                              "A world of perfect Forms",
+                                              "The Academy"
+                                          ],
+                                "from":  [
+                                             "Socrates",
+                                             "Trial of Socrates"
+                                         ],
+                                "today":  "The word \u0027academy\u0027, and the idea of a school for ideas, come from him.",
+                                "hc":  2,
+                                "min":  5,
+                                "wiki":  "https://en.wikipedia.org/wiki/Plato",
+                                "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Plato_Silanion_Musei_Capitolini_MC1377.png/330px-Plato_Silanion_Musei_Capitolini_MC1377.png",
+                                "credit":  "https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png",
+                                "read":  {
+                                             "t":  "The Republic",
+                                             "u":  "https://www.gutenberg.org/ebooks/search/?query=republic%20plato"
+                                         }
+                            },
+                  "Allegory of the Cave":  {
+                                               "short":  "The Cave",
+                                               "q":  "What if everything you see is just shadows?",
+                                               "life":  "Plato · c. 375 BC · Athens",
+                                               "ideas":  [
+                                                             "Shadows vs reality",
+                                                             "Learning turns you around",
+                                                             "Truth is hard to look at"
+                                                         ],
+                                               "from":  [
+                                                            "Plato"
+                                                        ],
+                                               "today":  "The red pill in The Matrix is the cave story told again.",
+                                               "min":  5,
+                                               "wiki":  "https://en.wikipedia.org/wiki/Allegory_of_the_cave",
+                                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Platon_Cave_Sanraedam_1604.jpg/330px-Platon_Cave_Sanraedam_1604.jpg",
+                                               "credit":  "https://commons.wikimedia.org/wiki/File:Platon_Cave_Sanraedam_1604.jpg",
+                                               "read":  {
+                                                            "t":  "The Republic, Book VII",
+                                                            "u":  "https://www.gutenberg.org/ebooks/search/?query=republic%20plato"
+                                                        }
+                                           },
+                  "Aristotle":  {
+                                    "short":  "Aristotle",
+                                    "q":  "What does it take to live a good life?",
+                                    "life":  "384-322 BC · Athens",
+                                    "ideas":  [
+                                                  "Virtue is the middle way",
+                                                  "Learn by observing",
+                                                  "Humans are political animals"
+                                              ],
+                                    "from":  [
+                                                 "Plato"
+                                             ],
+                                    "today":  "Biology, logic and ethics classes still start with the categories he drew.",
+                                    "min":  8,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Aristotle",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Aristotle_Altemps_Inv8575.jpg/330px-Aristotle_Altemps_Inv8575.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg",
+                                    "read":  {
+                                                 "t":  "Nicomachean Ethics",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=ethics%20aristotle"
+                                             }
+                                },
+                  "Alexander the Great":  {
+                                              "short":  "Alexander",
+                                              "q":  "What happens when one man conquers the known world?",
+                                              "life":  "356-323 BC · Greece to India",
+                                              "ideas":  [
+                                                            "Greek culture spreads east",
+                                                            "Empire replaces city-states",
+                                                            "One world, many peoples"
+                                                        ],
+                                              "from":  [
+                                                           "Aristotle"
+                                                       ],
+                                              "today":  "Alexandria in Egypt, one of the cities he named after himself, is still a city of five million.",
+                                              "min":  6,
+                                              "wiki":  "https://en.wikipedia.org/wiki/Alexander_the_Great",
+                                              "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Alexander_Mosaic_detail_of_Alexander_the_Great_%283x4_cropped%29.jpg/330px-Alexander_Mosaic_detail_of_Alexander_the_Great_%283x4_cropped%29.jpg",
+                                              "credit":  "https://commons.wikimedia.org/wiki/File:Alexander_Mosaic_detail_of_Alexander_the_Great_(3x4_cropped).jpg",
+                                              "read":  {
+                                                           "t":  "Plutarch\u0027s Lives",
+                                                           "u":  "https://www.gutenberg.org/ebooks/search/?query=plutarch%20lives"
+                                                       }
+                                          },
+                  "Epicurus":  {
+                                   "short":  "Epicurus",
+                                   "q":  "Is the good life just pleasure?",
+                                   "life":  "341-270 BC · Athens",
+                                   "ideas":  [
+                                                 "Simple pleasures",
+                                                 "Friendship above all",
+                                                 "Don\u0027t fear death"
+                                             ],
+                                   "from":  [
+                                                "The Pre-Socratics",
+                                                "Alexander the Great"
+                                            ],
+                                   "today":  "\u0027Epicurean\u0027 now means a food lover, but he lived on bread, water and friends.",
+                                   "min":  1,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Epicurus",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Epikouros_BM_1843.jpg/330px-Epikouros_BM_1843.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Epikouros_BM_1843.jpg",
+                                   "read":  {
+                                                "t":  "Epicurus on Project Gutenberg",
+                                                "u":  "https://www.gutenberg.org/ebooks/search/?query=epicurus"
+                                            }
+                               },
+                  "Stoicism":  {
+                                   "short":  "Stoicism",
+                                   "q":  "How do you stay calm when everything goes wrong?",
+                                   "life":  "Zeno of Citium · c. 300 BC · Athens",
+                                   "ideas":  [
+                                                 "Live by reason",
+                                                 "Virtue is the only good",
+                                                 "Accept what you can\u0027t change"
+                                             ],
+                                   "from":  [
+                                                "Socrates",
+                                                "Alexander the Great"
+                                            ],
+                                   "today":  "The Serenity Prayer and modern talk therapy (CBT) both echo Stoic advice.",
+                                   "min":  6,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Stoicism",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Paolo_Monti_-_Servizio_fotografico_%28Napoli%2C_1969%29_-_BEIC_6353768.jpg/330px-Paolo_Monti_-_Servizio_fotografico_%28Napoli%2C_1969%29_-_BEIC_6353768.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Paolo_Monti_-_Servizio_fotografico_(Napoli%2C_1969)_-_BEIC_6353768.jpg"
+                               },
+                  "Bhagavad Gita":  {
+                                        "short":  "Gita",
+                                        "q":  "What do you do when duty means doing something terrible?",
+                                        "life":  "c. 200 BC (debated) · India",
+                                        "ideas":  [
+                                                      "Do your duty",
+                                                      "Let go of the results",
+                                                      "Many paths to God"
+                                                  ],
+                                        "from":  [
+
+                                                 ],
+                                        "today":  "Gandhi called it his spiritual dictionary. Oppenheimer recalled a line from it at the first atomic bomb test.",
+                                        "hc":  45,
+                                        "min":  7,
+                                        "wiki":  "https://en.wikipedia.org/wiki/Bhagavad_Gita",
+                                        "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/BhagavadGita-19th-century-Illustrated-Sanskrit-Chapter_1.20.21.jpg/330px-BhagavadGita-19th-century-Illustrated-Sanskrit-Chapter_1.20.21.jpg",
+                                        "credit":  "https://commons.wikimedia.org/wiki/File:BhagavadGita-19th-century-Illustrated-Sanskrit-Chapter_1.20.21.jpg",
+                                        "read":  {
+                                                     "t":  "The Bhagavad Gita",
+                                                     "u":  "https://www.gutenberg.org/ebooks/search/?query=bhagavad%20gita"
+                                                 }
+                                    },
+                  "Cicero":  {
+                                 "short":  "Cicero",
+                                 "q":  "Can words save a republic from a dictator?",
+                                 "life":  "106-43 BC · Rome",
+                                 "ideas":  [
+                                               "Natural law",
+                                               "Duty to the republic",
+                                               "Greek philosophy in Latin"
+                                           ],
+                                 "from":  [
+                                              "Stoicism",
+                                              "Plato"
+                                          ],
+                                 "today":  "America\u0027s founders read him, and the idea of natural law reached them partly through him.",
+                                 "hc":  9,
+                                 "min":  4,
+                                 "wiki":  "https://en.wikipedia.org/wiki/Cicero",
+                                 "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Bust_of_Cicero_%281st-cent._BC%29_-_Palazzo_Nuovo_-_Musei_Capitolini_-_Rome_2016.jpg/330px-Bust_of_Cicero_%281st-cent._BC%29_-_Palazzo_Nuovo_-_Musei_Capitolini_-_Rome_2016.jpg",
+                                 "credit":  "https://commons.wikimedia.org/wiki/File:Bust_of_Cicero_(1st-cent._BC)_-_Palazzo_Nuovo_-_Musei_Capitolini_-_Rome_2016.jpg",
+                                 "read":  {
+                                              "t":  "Cicero\u0027s treatises",
+                                              "u":  "https://www.gutenberg.org/ebooks/search/?query=cicero"
+                                          }
+                             },
+                  "Epictetus":  {
+                                    "short":  "Epictetus",
+                                    "q":  "If you were a slave, what could still be yours?",
+                                    "life":  "c. AD 50-135 · Rome and Greece",
+                                    "ideas":  [
+                                                  "Some things are up to us",
+                                                  "Judgments upset us, not events",
+                                                  "Freedom is inside you"
+                                              ],
+                                    "from":  [
+                                                 "Stoicism",
+                                                 "Socrates"
+                                             ],
+                                    "today":  "Admiral James Stockdale said Epictetus got him through seven years as a prisoner of war.",
+                                    "hc":  2,
+                                    "min":  7,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Epictetus",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Epicteti_Enchiridion_Latinis_versibus_adumbratum_%28Oxford_1715%29_frontispiece_%28cropped%29.jpg/330px-Epicteti_Enchiridion_Latinis_versibus_adumbratum_%28Oxford_1715%29_frontispiece_%28cropped%29.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece_(cropped).jpg",
+                                    "read":  {
+                                                 "t":  "The Enchiridion",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=enchiridion%20epictetus"
+                                             }
+                                },
+                  "Marcus Aurelius":  {
+                                          "short":  "Marcus",
+                                          "q":  "How do you stay good when you have all the power?",
+                                          "life":  "Emperor 161-180 · Rome",
+                                          "ideas":  [
+                                                        "Do today\u0027s duty",
+                                                        "Everything passes",
+                                                        "Notes to himself"
+                                                    ],
+                                          "from":  [
+                                                       "Epictetus",
+                                                       "Stoicism"
+                                                   ],
+                                          "today":  "The Meditations is a bestseller again. Athletes and CEOs quote it.",
+                                          "hc":  2,
+                                          "min":  9,
+                                          "wiki":  "https://en.wikipedia.org/wiki/Marcus_Aurelius",
+                                          "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/MSR-ra-61-b-1-DM.jpg/330px-MSR-ra-61-b-1-DM.jpg",
+                                          "credit":  "https://commons.wikimedia.org/wiki/File:MSR-ra-61-b-1-DM.jpg",
+                                          "read":  {
+                                                       "t":  "Meditations",
+                                                       "u":  "https://www.gutenberg.org/ebooks/search/?query=meditations%20marcus%20aurelius"
+                                                   }
+                                      },
+                  "Christianity in Rome":  {
+                                               "short":  "Christianity",
+                                               "q":  "How did a banned faith become an empire\u0027s religion?",
+                                               "life":  "Constantine · 313 · Roman Empire",
+                                               "ideas":  [
+                                                             "Love your neighbor",
+                                                             "Every soul matters to God",
+                                                             "Church and empire join"
+                                                         ],
+                                               "from":  [
+                                                            "Plato",
+                                                            "Stoicism"
+                                                        ],
+                                               "today":  "Constantine made Sunday a day of rest in 321. Weekends still follow it.",
+                                               "hc":  44,
+                                               "min":  12,
+                                               "wiki":  "https://en.wikipedia.org/wiki/Constantine_the_Great_and_Christianity",
+                                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/BnF_MS_Gr510_folio_440_recto_-_detail_-_Constantine%27s_Vision_and_the_Battle_of_the_Milvian_Bridge.jpg/330px-BnF_MS_Gr510_folio_440_recto_-_detail_-_Constantine%27s_Vision_and_the_Battle_of_the_Milvian_Bridge.jpg",
+                                               "credit":  "https://commons.wikimedia.org/wiki/File:BnF_MS_Gr510_folio_440_recto_-_detail_-_Constantine\u0027s_Vision_and_the_Battle_of_the_Milvian_Bridge.jpg"
+                                           },
+                  "Augustine":  {
+                                    "short":  "Augustine",
+                                    "q":  "Why do we do things we know are wrong?",
+                                    "life":  "354-430 · North Africa",
+                                    "ideas":  [
+                                                  "Our hearts are restless",
+                                                  "The will is divided",
+                                                  "Two cities: God\u0027s and ours"
+                                              ],
+                                    "from":  [
+                                                 "Plato",
+                                                 "Christianity in Rome"
+                                             ],
+                                    "today":  "Confessions invented the memoir: an honest look inside one person\u0027s mind.",
+                                    "hc":  7,
+                                    "min":  6,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Augustine_of_Hippo",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Saint_Augustine_by_Philippe_de_Champaigne.jpg/330px-Saint_Augustine_by_Philippe_de_Champaigne.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Saint_Augustine_by_Philippe_de_Champaigne.jpg",
+                                    "read":  {
+                                                 "t":  "Confessions",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=confessions%20augustine"
+                                             }
+                                },
+                  "Fall of Rome":  {
+                                       "short":  "Rome Falls",
+                                       "q":  "If Rome can fall, what can you count on?",
+                                       "life":  "410-476 · Rome",
+                                       "ideas":  [
+                                                     "Empires don\u0027t last",
+                                                     "The City of God",
+                                                     "The West breaks apart"
+                                                 ],
+                                       "from":  [
+                                                    "Christianity in Rome",
+                                                    "Augustine"
+                                                ],
+                                       "today":  "Whenever a great power looks shaky, people still ask: are we Rome?",
+                                       "min":  5,
+                                       "wiki":  "https://en.wikipedia.org/wiki/Fall_of_the_Western_Roman_Empire",
+                                       "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Roman_Republic_Empire_map.gif/330px-Roman_Republic_Empire_map.gif",
+                                       "credit":  "https://commons.wikimedia.org/wiki/File:Roman_Republic_Empire_map.gif",
+                                       "read":  {
+                                                    "t":  "The City of God",
+                                                    "u":  "https://www.gutenberg.org/ebooks/search/?query=city%20of%20god%20augustine"
+                                                }
+                                   },
+                  "The Quran":  {
+                                    "short":  "Quran",
+                                    "q":  "How did one book unite a divided Arabia?",
+                                    "life":  "Muhammad · 610-632 · Arabia",
+                                    "ideas":  [
+                                                  "There is one God",
+                                                  "Prayer and charity",
+                                                  "One community of believers"
+                                              ],
+                                    "from":  [
+
+                                             ],
+                                    "today":  "Nearly two billion Muslims recite it today, in the original Arabic.",
+                                    "hc":  45,
+                                    "min":  5,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Quran",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Birmingham_Quran_manuscript_full.jpg/330px-Birmingham_Quran_manuscript_full.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Birmingham_Quran_manuscript_full.jpg",
+                                    "read":  {
+                                                 "t":  "The Koran (Rodwell)",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=koran"
+                                             }
+                                },
+                  "House of Wisdom":  {
+                                          "short":  "Baghdad",
+                                          "q":  "How did Greek philosophy survive the fall of Rome?",
+                                          "life":  "Abbasid caliphs · 800s · Baghdad",
+                                          "ideas":  [
+                                                        "Translate the Greeks",
+                                                        "Algebra and astronomy",
+                                                        "Reason serves faith"
+                                                    ],
+                                          "from":  [
+                                                       "Aristotle",
+                                                       "The Quran",
+                                                       "Fall of Rome"
+                                                   ],
+                                          "today":  "Algebra and algorithm are Baghdad words: from al-jabr and the scholar al-Khwarizmi.",
+                                          "min":  10,
+                                          "wiki":  "https://en.wikipedia.org/wiki/House_of_Wisdom",
+                                          "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Maqamat_hariri.jpg/330px-Maqamat_hariri.jpg",
+                                          "credit":  "https://commons.wikimedia.org/wiki/File:Maqamat_hariri.jpg"
+                                      },
+                  "Avicenna":  {
+                                   "short":  "Avicenna",
+                                   "q":  "If you had no body, would you still know you exist?",
+                                   "life":  "980-1037 · Persia",
+                                   "ideas":  [
+                                                 "The floating man",
+                                                 "The Canon of Medicine",
+                                                 "Aristotle meets God"
+                                             ],
+                                   "from":  [
+                                                "House of Wisdom",
+                                                "Aristotle"
+                                            ],
+                                   "today":  "His Canon of Medicine was still taught in European universities in the 1600s.",
+                                   "min":  4,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Avicenna",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Avicenna_Bust%2C_left_profile_%28cropped%29.jpg/330px-Avicenna_Bust%2C_left_profile_%28cropped%29.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Avicenna_Bust%2C_left_profile_(cropped).jpg"
+                               },
+                  "Thomas Aquinas":  {
+                                         "short":  "Aquinas",
+                                         "q":  "Can you prove God exists with reason alone?",
+                                         "life":  "1225-1274 · Italy and Paris",
+                                         "ideas":  [
+                                                       "Faith and reason agree",
+                                                       "Five Ways to God",
+                                                       "Natural law"
+                                                   ],
+                                         "from":  [
+                                                      "Aristotle",
+                                                      "Avicenna",
+                                                      "Augustine"
+                                                  ],
+                                         "today":  "Just war theory, still used to judge when a war is right, leans on his rules.",
+                                         "min":  6,
+                                         "wiki":  "https://en.wikipedia.org/wiki/Thomas_Aquinas",
+                                         "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/St-thomas-aquinasFXD.jpg/330px-St-thomas-aquinasFXD.jpg",
+                                         "credit":  "https://commons.wikimedia.org/wiki/File:St-thomas-aquinasFXD.jpg",
+                                         "read":  {
+                                                      "t":  "Summa Theologica",
+                                                      "u":  "https://www.gutenberg.org/ebooks/search/?query=summa%20theologica"
+                                                  }
+                                     },
+                  "Dante\u0027s Divine Comedy":  {
+                                                     "short":  "Dante",
+                                                     "q":  "What would you see on a tour of Hell?",
+                                                     "life":  "Dante Alighieri · c. 1308-1321 · Italy",
+                                                     "ideas":  [
+                                                                   "The punishment fits the sin",
+                                                                   "Reason guides, love saves",
+                                                                   "Written in Italian, not Latin"
+                                                               ],
+                                                     "from":  [
+                                                                  "Thomas Aquinas",
+                                                                  "Augustine"
+                                                              ],
+                                                     "today":  "Our picture of Hell\u0027s circles, and the Italian language itself, owe a lot to Dante.",
+                                                     "hc":  20,
+                                                     "min":  5,
+                                                     "wiki":  "https://en.wikipedia.org/wiki/Divine_Comedy",
+                                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Dante_Domenico_di_Michelino.jpg/330px-Dante_Domenico_di_Michelino.jpg",
+                                                     "credit":  "https://commons.wikimedia.org/wiki/File:Dante_Domenico_di_Michelino.jpg",
+                                                     "read":  {
+                                                                  "t":  "The Divine Comedy",
+                                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=divine%20comedy%20dante"
+                                                              }
+                                                 },
+                  "Renaissance Humanism":  {
+                                               "short":  "Humanism",
+                                               "q":  "What if life on earth matters, not just heaven?",
+                                               "life":  "Petrarch and others · 1300s-1500s · Italy",
+                                               "ideas":  [
+                                                             "Back to the classics",
+                                                             "Human dignity",
+                                                             "Study people, not just God"
+                                                         ],
+                                               "from":  [
+                                                            "Cicero",
+                                                            "Dante\u0027s Divine Comedy"
+                                                        ],
+                                               "today":  "College \u0027humanities\u0027 are named after these scholars\u0027 studia humanitatis.",
+                                               "min":  2,
+                                               "wiki":  "https://en.wikipedia.org/wiki/Renaissance_humanism",
+                                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Da_Vinci_Vitruve_Luc_Viatour.jpg/330px-Da_Vinci_Vitruve_Luc_Viatour.jpg",
+                                               "credit":  "https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg"
+                                           },
+                  "Printing Press":  {
+                                         "short":  "Printing",
+                                         "q":  "What happens when anyone can print an idea?",
+                                         "life":  "Johannes Gutenberg · c. 1450 · Mainz",
+                                         "ideas":  [
+                                                       "Cheap books for many",
+                                                       "Ideas spread too fast to stop",
+                                                       "One text, many copies"
+                                                   ],
+                                         "from":  [
+
+                                                  ],
+                                         "today":  "People call the internet the second printing press, and the fights over it sound the same.",
+                                         "min":  4,
+                                         "wiki":  "https://en.wikipedia.org/wiki/Printing_press",
+                                         "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Gutenberg_press.png/330px-Gutenberg_press.png",
+                                         "credit":  "https://commons.wikimedia.org/wiki/File:Gutenberg_press.png"
+                                     },
+                  "Machiavelli\u0027s The Prince":  {
+                                                        "short":  "Machiavelli",
+                                                        "q":  "Is it better to be feared or loved?",
+                                                        "life":  "Niccolò Machiavelli · 1513 · Florence",
+                                                        "ideas":  [
+                                                                      "Safer to be feared",
+                                                                      "Judge rulers by results",
+                                                                      "Power as it really is"
+                                                                  ],
+                                                        "from":  [
+                                                                     "Cicero",
+                                                                     "Renaissance Humanism"
+                                                                 ],
+                                                        "today":  "\u0027Machiavellian\u0027 means ruthless, and politicians and CEOs still read The Prince.",
+                                                        "hc":  36,
+                                                        "min":  5,
+                                                        "wiki":  "https://en.wikipedia.org/wiki/The_Prince",
+                                                        "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Nicolo_Machiavelli%2C_Il_Principe%2C_1550%2C_title_page.jpg/330px-Nicolo_Machiavelli%2C_Il_Principe%2C_1550%2C_title_page.jpg",
+                                                        "credit":  "https://commons.wikimedia.org/wiki/File:Nicolo_Machiavelli%2C_Il_Principe%2C_1550%2C_title_page.jpg",
+                                                        "read":  {
+                                                                     "t":  "The Prince",
+                                                                     "u":  "https://www.gutenberg.org/ebooks/search/?query=the%20prince%20machiavelli"
+                                                                 }
+                                                    },
+                  "Thomas More\u0027s Utopia":  {
+                                                    "short":  "Utopia",
+                                                    "q":  "What would a perfect society look like?",
+                                                    "life":  "Thomas More · 1516 · England",
+                                                    "ideas":  [
+                                                                  "No private property",
+                                                                  "Religious tolerance",
+                                                                  "A mirror held up to England"
+                                                              ],
+                                                    "from":  [
+                                                                 "Plato",
+                                                                 "Renaissance Humanism"
+                                                             ],
+                                                    "today":  "Every utopia and dystopia story, from The Giver to The Hunger Games, borrows his word.",
+                                                    "hc":  36,
+                                                    "min":  3,
+                                                    "wiki":  "https://en.wikipedia.org/wiki/Utopia_(book)",
+                                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Isola_di_Utopia_Moro.jpg/330px-Isola_di_Utopia_Moro.jpg",
+                                                    "credit":  "https://commons.wikimedia.org/wiki/File:Isola_di_Utopia_Moro.jpg",
+                                                    "read":  {
+                                                                 "t":  "Utopia",
+                                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=utopia%20thomas%20more"
+                                                             }
+                                                },
+                  "Martin Luther":  {
+                                        "short":  "Luther",
+                                        "q":  "Who gets to tell you what God says?",
+                                        "life":  "1483-1546 · Wittenberg, Germany",
+                                        "ideas":  [
+                                                      "Faith alone saves",
+                                                      "The Bible over the Pope",
+                                                      "Scripture in your own language"
+                                                  ],
+                                        "from":  [
+                                                     "Printing Press",
+                                                     "Augustine"
+                                                 ],
+                                        "today":  "Protestant churches, and the habit of reading scripture for yourself, start with him.",
+                                        "hc":  36,
+                                        "min":  5,
+                                        "wiki":  "https://en.wikipedia.org/wiki/Martin_Luther",
+                                        "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_%28Veste_Coburg%29.jpg/330px-Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_%28Veste_Coburg%29.jpg",
+                                        "credit":  "https://commons.wikimedia.org/wiki/File:Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_(Veste_Coburg).jpg",
+                                        "read":  {
+                                                     "t":  "Luther\u0027s writings",
+                                                     "u":  "https://www.gutenberg.org/ebooks/search/?query=martin%20luther"
+                                                 }
+                                    },
+                  "Copernicus":  {
+                                     "short":  "Copernicus",
+                                     "q":  "What if the earth isn\u0027t the center of everything?",
+                                     "life":  "1473-1543 · Poland",
+                                     "ideas":  [
+                                                   "The sun at the center",
+                                                   "Earth is just one planet",
+                                                   "Trust the math"
+                                               ],
+                                     "from":  [
+                                                  "Aristotle",
+                                                  "Renaissance Humanism"
+                                              ],
+                                     "today":  "A \u0027Copernican revolution\u0027 now means any idea that flips how we see everything.",
+                                     "min":  7,
+                                     "wiki":  "https://en.wikipedia.org/wiki/Nicolaus_Copernicus",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Nikolaus_Kopernikus_MOT.jpg/330px-Nikolaus_Kopernikus_MOT.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:Nikolaus_Kopernikus_MOT.jpg"
+                                 },
+                  "Montaigne\u0027s Essays":  {
+                                                  "short":  "Montaigne",
+                                                  "q":  "What do I actually know, about anything?",
+                                                  "life":  "Michel de Montaigne · 1580 · France",
+                                                  "ideas":  [
+                                                                "What do I know?",
+                                                                "Write about yourself",
+                                                                "Customs aren\u0027t universal"
+                                                            ],
+                                                  "from":  [
+                                                               "Socrates",
+                                                               "Stoicism",
+                                                               "Martin Luther"
+                                                           ],
+                                                  "today":  "Every blog post and personal essay descends from his essais, which means attempts.",
+                                                  "hc":  32,
+                                                  "min":  6,
+                                                  "wiki":  "https://en.wikipedia.org/wiki/Michel_de_Montaigne",
+                                                  "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Portrait_of_Michel_de_Montaigne%2C_circa_unknown.jpg/330px-Portrait_of_Michel_de_Montaigne%2C_circa_unknown.jpg",
+                                                  "credit":  "https://commons.wikimedia.org/wiki/File:Portrait_of_Michel_de_Montaigne%2C_circa_unknown.jpg",
+                                                  "read":  {
+                                                               "t":  "Essays of Montaigne",
+                                                               "u":  "https://www.gutenberg.org/ebooks/search/?query=montaigne%20essays"
+                                                           }
+                                              },
+                  "Francis Bacon":  {
+                                        "short":  "Bacon",
+                                        "q":  "How do you find out what\u0027s actually true?",
+                                        "life":  "1561-1626 · England",
+                                        "ideas":  [
+                                                      "Test it by experiment",
+                                                      "Knowledge is power",
+                                                      "Beware the mind\u0027s idols"
+                                                  ],
+                                        "from":  [
+                                                     "Aristotle",
+                                                     "Copernicus"
+                                                 ],
+                                        "today":  "Every science-fair hypothesis and experiment follows the method he pushed for.",
+                                        "hc":  3,
+                                        "min":  6,
+                                        "wiki":  "https://en.wikipedia.org/wiki/Francis_Bacon",
+                                        "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Somer_Francis_Bacon.jpg/330px-Somer_Francis_Bacon.jpg",
+                                        "credit":  "https://commons.wikimedia.org/wiki/File:Somer_Francis_Bacon.jpg",
+                                        "read":  {
+                                                     "t":  "Essays and New Atlantis",
+                                                     "u":  "https://www.gutenberg.org/ebooks/search/?query=francis%20bacon"
+                                                 }
+                                    },
+                  "Trial of Galileo":  {
+                                           "short":  "Galileo",
+                                           "q":  "What do you do when the truth is against the law?",
+                                           "life":  "Galileo Galilei · 1633 · Rome",
+                                           "ideas":  [
+                                                         "Look through the telescope",
+                                                         "Nature is written in math",
+                                                         "Science vs authority"
+                                                     ],
+                                           "from":  [
+                                                        "Copernicus",
+                                                        "Aristotle"
+                                                    ],
+                                           "today":  "Whenever science clashes with people in power, Galileo is the example everyone reaches for.",
+                                           "min":  6,
+                                           "wiki":  "https://en.wikipedia.org/wiki/Galileo_affair",
+                                           "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Galileo_before_the_Holy_Office_-_Joseph-Nicolas_Robert-Fleury%2C_1847.png/330px-Galileo_before_the_Holy_Office_-_Joseph-Nicolas_Robert-Fleury%2C_1847.png",
+                                           "credit":  "https://commons.wikimedia.org/wiki/File:Galileo_before_the_Holy_Office_-_Joseph-Nicolas_Robert-Fleury%2C_1847.png",
+                                           "read":  {
+                                                        "t":  "Galileo on Project Gutenberg",
+                                                        "u":  "https://www.gutenberg.org/ebooks/search/?query=galileo"
+                                                    }
+                                       },
+                  "Descartes":  {
+                                    "short":  "Descartes",
+                                    "q":  "Can you be sure of anything at all?",
+                                    "life":  "1596-1650 · France",
+                                    "ideas":  [
+                                                  "I think, therefore I am",
+                                                  "Doubt everything first",
+                                                  "Mind and body are separate"
+                                              ],
+                                    "from":  [
+                                                 "Montaigne\u0027s Essays",
+                                                 "Trial of Galileo"
+                                             ],
+                                    "today":  "The mind-body problem he posed is still argued over in AI and brain science.",
+                                    "hc":  34,
+                                    "min":  9,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Ren%C3%A9_Descartes",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg/330px-Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+                                    "read":  {
+                                                 "t":  "Discourse on Method",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=discourse%20method%20descartes"
+                                             }
+                                },
+                  "Hobbes\u0027s Leviathan":  {
+                                                  "short":  "Hobbes",
+                                                  "q":  "Why should anyone obey a government?",
+                                                  "life":  "Thomas Hobbes · 1651 · England",
+                                                  "ideas":  [
+                                                                "Without rules, life is war",
+                                                                "The social contract",
+                                                                "One strong ruler"
+                                                            ],
+                                                  "from":  [
+                                                               "Machiavelli\u0027s The Prince",
+                                                               "Francis Bacon"
+                                                           ],
+                                                  "today":  "Zombie and survival stories, where order collapses, show his war of all against all.",
+                                                  "hc":  34,
+                                                  "min":  7,
+                                                  "wiki":  "https://en.wikipedia.org/wiki/Leviathan_(Hobbes_book)",
+                                                  "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Leviathan_frontispiece_cropped_British_Museum.jpg/330px-Leviathan_frontispiece_cropped_British_Museum.jpg",
+                                                  "credit":  "https://commons.wikimedia.org/wiki/File:Leviathan_frontispiece_cropped_British_Museum.jpg",
+                                                  "read":  {
+                                                               "t":  "Leviathan",
+                                                               "u":  "https://www.gutenberg.org/ebooks/search/?query=leviathan%20hobbes"
+                                                           }
+                                              },
+                  "Pascal\u0027s Wager":  {
+                                              "short":  "Pascal",
+                                              "q":  "Should you bet your life on God?",
+                                              "life":  "Blaise Pascal · 1670 · France",
+                                              "ideas":  [
+                                                            "The wager",
+                                                            "The heart has its reasons",
+                                                            "Humans are thinking reeds"
+                                                        ],
+                                              "from":  [
+                                                           "Montaigne\u0027s Essays",
+                                                           "Descartes"
+                                                       ],
+                                              "today":  "Decision theory and \u0027expected value\u0027 math use the same reasoning as the wager.",
+                                              "hc":  48,
+                                              "min":  7,
+                                              "wiki":  "https://en.wikipedia.org/wiki/Pascal\u0027s_wager",
+                                              "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Blaise_Pascal_Versailles.JPG/330px-Blaise_Pascal_Versailles.JPG",
+                                              "credit":  "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG",
+                                              "read":  {
+                                                           "t":  "Pensées",
+                                                           "u":  "https://www.gutenberg.org/ebooks/search/?query=pascal%20pensees"
+                                                       }
+                                          },
+                  "Newton\u0027s Principia":  {
+                                                  "short":  "Newton",
+                                                  "q":  "What if the whole universe follows one set of rules?",
+                                                  "life":  "Isaac Newton · 1687 · England",
+                                                  "ideas":  [
+                                                                "Universal gravity",
+                                                                "Three laws of motion",
+                                                                "Nature runs on laws"
+                                                            ],
+                                                  "from":  [
+                                                               "Copernicus",
+                                                               "Trial of Galileo",
+                                                               "Descartes"
+                                                           ],
+                                                  "today":  "Engineers still use his laws to launch rockets and build bridges.",
+                                                  "min":  5,
+                                                  "wiki":  "https://en.wikipedia.org/wiki/Philosophi%C3%A6_Naturalis_Principia_Mathematica",
+                                                  "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Newton%27s_Principia_title_page.png/330px-Newton%27s_Principia_title_page.png",
+                                                  "credit":  "https://commons.wikimedia.org/wiki/File:Newton\u0027s_Principia_title_page.png"
+                                              },
+                  "John Locke":  {
+                                     "short":  "Locke",
+                                     "q":  "Can people fire a government that abuses them?",
+                                     "life":  "1632-1704 · England",
+                                     "ideas":  [
+                                                   "Life, liberty, property",
+                                                   "Government by consent",
+                                                   "The mind starts blank"
+                                               ],
+                                     "from":  [
+                                                  "Hobbes\u0027s Leviathan",
+                                                  "Francis Bacon"
+                                              ],
+                                     "today":  "\u0027Consent of the governed\u0027, in the Declaration of Independence, is his idea.",
+                                     "hc":  37,
+                                     "min":  3,
+                                     "wiki":  "https://en.wikipedia.org/wiki/John_Locke",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Godfrey_Kneller_-_Portrait_of_John_Locke_%28Hermitage%29.jpg/330px-Godfrey_Kneller_-_Portrait_of_John_Locke_%28Hermitage%29.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:Godfrey_Kneller_-_Portrait_of_John_Locke_(Hermitage).jpg",
+                                     "read":  {
+                                                  "t":  "Second Treatise of Government",
+                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=second%20treatise%20government%20locke"
+                                              }
+                                 },
+                  "Voltaire":  {
+                                   "short":  "Voltaire",
+                                   "q":  "Should anyone be punished for what they believe?",
+                                   "life":  "1694-1778 · France",
+                                   "ideas":  [
+                                                 "Religious tolerance",
+                                                 "Free speech",
+                                                 "Mock bad ideas"
+                                             ],
+                                   "from":  [
+                                                "John Locke",
+                                                "Newton\u0027s Principia"
+                                            ],
+                                   "today":  "\u0027I disapprove of what you say, but I\u0027ll defend your right to say it\u0027 sums him up. A biographer wrote it.",
+                                   "hc":  34,
+                                   "min":  7,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Voltaire",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nicolas_de_Largilli%C3%A8re_-_Portrait_de_Voltaire_%281694-1778%29_en_1718_-_P208_-_mus%C3%A9e_Carnavalet_-_5_%28cropped%29.jpg/330px-Nicolas_de_Largilli%C3%A8re_-_Portrait_de_Voltaire_%281694-1778%29_en_1718_-_P208_-_mus%C3%A9e_Carnavalet_-_5_%28cropped%29.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Nicolas_de_Largilli%C3%A8re_-_Portrait_de_Voltaire_(1694-1778)_en_1718_-_P208_-_mus%C3%A9e_Carnavalet_-_5_(cropped).jpg",
+                                   "read":  {
+                                                "t":  "Candide",
+                                                "u":  "https://www.gutenberg.org/ebooks/search/?query=candide%20voltaire"
+                                            }
+                               },
+                  "Montesquieu":  {
+                                      "short":  "Montesquieu",
+                                      "q":  "How do you stop one person from grabbing all the power?",
+                                      "life":  "1689-1755 · France",
+                                      "ideas":  [
+                                                    "Separation of powers",
+                                                    "Checks and balances",
+                                                    "Laws fit their people"
+                                                ],
+                                      "from":  [
+                                                   "John Locke"
+                                               ],
+                                      "today":  "Congress, the President and the courts: the U.S. splits power the way he described.",
+                                      "min":  4,
+                                      "wiki":  "https://en.wikipedia.org/wiki/Montesquieu",
+                                      "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Charles_Montesquieu.jpg/330px-Charles_Montesquieu.jpg",
+                                      "credit":  "https://commons.wikimedia.org/wiki/File:Charles_Montesquieu.jpg",
+                                      "read":  {
+                                                   "t":  "The Spirit of Laws",
+                                                   "u":  "https://www.gutenberg.org/ebooks/search/?query=spirit%20of%20laws%20montesquieu"
+                                               }
+                                  },
+                  "David Hume":  {
+                                     "short":  "Hume",
+                                     "q":  "How do you know the sun will rise tomorrow?",
+                                     "life":  "1711-1776 · Edinburgh",
+                                     "ideas":  [
+                                                   "The problem of induction",
+                                                   "We see events, not causes",
+                                                   "Reason serves feeling"
+                                               ],
+                                     "from":  [
+                                                  "John Locke",
+                                                  "Newton\u0027s Principia"
+                                              ],
+                                     "today":  "Science and statistics still wrestle with his question: why should the past predict the future?",
+                                     "hc":  37,
+                                     "min":  5,
+                                     "wiki":  "https://en.wikipedia.org/wiki/David_Hume",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/David_Hume_Ramsay.jpg/330px-David_Hume_Ramsay.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:David_Hume_Ramsay.jpg",
+                                     "read":  {
+                                                  "t":  "An Enquiry Concerning Human Understanding",
+                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=enquiry%20human%20understanding%20hume"
+                                              }
+                                 },
+                  "Rousseau":  {
+                                   "short":  "Rousseau",
+                                   "q":  "Does society make people worse?",
+                                   "life":  "1712-1778 · Geneva and France",
+                                   "ideas":  [
+                                                 "Born free, now in chains",
+                                                 "The general will",
+                                                 "Nature is good"
+                                             ],
+                                   "from":  [
+                                                "Hobbes\u0027s Leviathan",
+                                                "John Locke"
+                                            ],
+                                   "today":  "Schools where kids learn by doing owe a lot to his book about raising a child, Emile.",
+                                   "hc":  34,
+                                   "min":  8,
+                                   "wiki":  "https://en.wikipedia.org/wiki/Jean-Jacques_Rousseau",
+                                   "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg/330px-Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg",
+                                   "credit":  "https://commons.wikimedia.org/wiki/File:Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg",
+                                   "read":  {
+                                                "t":  "The Social Contract",
+                                                "u":  "https://www.gutenberg.org/ebooks/search/?query=social%20contract%20rousseau"
+                                            }
+                               },
+                  "Benjamin Franklin":  {
+                                            "short":  "Franklin",
+                                            "q":  "Can you train yourself to be a better person?",
+                                            "life":  "1706-1790 · Philadelphia",
+                                            "ideas":  [
+                                                          "Track 13 virtues",
+                                                          "Improve yourself daily",
+                                                          "Science should be useful"
+                                                      ],
+                                            "from":  [
+                                                         "Francis Bacon",
+                                                         "John Locke"
+                                                     ],
+                                            "today":  "Habit-tracker apps and self-help books follow his virtue chart.",
+                                            "hc":  1,
+                                            "min":  6,
+                                            "wiki":  "https://en.wikipedia.org/wiki/Benjamin_Franklin",
+                                            "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg/330px-Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+                                            "credit":  "https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+                                            "read":  {
+                                                         "t":  "The Autobiography",
+                                                         "u":  "https://www.gutenberg.org/ebooks/search/?query=autobiography%20benjamin%20franklin"
+                                                     }
+                                        },
+                  "Adam Smith":  {
+                                     "short":  "Adam Smith",
+                                     "q":  "How does everyone\u0027s self-interest end up feeding everyone?",
+                                     "life":  "1723-1790 · Scotland",
+                                     "ideas":  [
+                                                   "The invisible hand",
+                                                   "Division of labor",
+                                                   "Free trade"
+                                               ],
+                                     "from":  [
+                                                  "David Hume",
+                                                  "John Locke"
+                                              ],
+                                     "today":  "Economics classes still open with his invisible hand and the division of labor.",
+                                     "hc":  10,
+                                     "min":  1,
+                                     "wiki":  "https://en.wikipedia.org/wiki/Adam_Smith",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Adam_Smith_The_Muir_portrait.jpg/330px-Adam_Smith_The_Muir_portrait.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:Adam_Smith_The_Muir_portrait.jpg",
+                                     "read":  {
+                                                  "t":  "The Wealth of Nations",
+                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=wealth%20of%20nations"
+                                              }
+                                 },
+                  "Declaration of Independence":  {
+                                                      "short":  "Declaration",
+                                                      "q":  "What gives a people the right to break away?",
+                                                      "life":  "Thomas Jefferson and others · 1776 · Philadelphia",
+                                                      "ideas":  [
+                                                                    "All men are created equal",
+                                                                    "Unalienable rights",
+                                                                    "Consent of the governed"
+                                                                ],
+                                                      "from":  [
+                                                                   "John Locke",
+                                                                   "Benjamin Franklin"
+                                                               ],
+                                                      "today":  "Abolitionists, suffragists and civil rights marchers all quoted its promise of equality.",
+                                                      "hc":  43,
+                                                      "min":  4,
+                                                      "wiki":  "https://en.wikipedia.org/wiki/United_States_Declaration_of_Independence",
+                                                      "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/United_States_Declaration_of_Independence.jpg/330px-United_States_Declaration_of_Independence.jpg",
+                                                      "credit":  "https://commons.wikimedia.org/wiki/File:United_States_Declaration_of_Independence.jpg",
+                                                      "read":  {
+                                                                   "t":  "The Declaration, at the National Archives",
+                                                                   "u":  "https://www.archives.gov/founding-docs/declaration-transcript"
+                                                               }
+                                                  },
+                  "Kant":  {
+                               "short":  "Kant",
+                               "q":  "Would it be okay if everyone did what you\u0027re doing?",
+                               "life":  "1724-1804 · Königsberg, Prussia",
+                               "ideas":  [
+                                             "Dare to know!",
+                                             "Act as if it were a rule for all",
+                                             "Never use people as tools"
+                                         ],
+                               "from":  [
+                                            "David Hume",
+                                            "Rousseau"
+                                        ],
+                               "today":  "Human dignity and informed consent in medicine both lean on his rule: never use people as tools.",
+                               "hc":  32,
+                               "min":  10,
+                               "wiki":  "https://en.wikipedia.org/wiki/Immanuel_Kant",
+                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Immanuel_Kant_-_Gemaelde_1.jpg/330px-Immanuel_Kant_-_Gemaelde_1.jpg",
+                               "credit":  "https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg",
+                               "read":  {
+                                            "t":  "Fundamental Principles of the Metaphysic of Morals",
+                                            "u":  "https://www.gutenberg.org/ebooks/search/?query=kant%20metaphysic%20morals"
+                                        }
+                           },
+                  "U.S. Constitution":  {
+                                            "short":  "Constitution",
+                                            "q":  "How do you build a government that can\u0027t become a tyranny?",
+                                            "life":  "James Madison and others · 1787 · Philadelphia",
+                                            "ideas":  [
+                                                          "Three branches",
+                                                          "Checks and balances",
+                                                          "Power shared with the states"
+                                                      ],
+                                            "from":  [
+                                                         "Montesquieu",
+                                                         "John Locke",
+                                                         "Declaration of Independence"
+                                                     ],
+                                            "today":  "It\u0027s the oldest written national constitution still in use.",
+                                            "hc":  43,
+                                            "min":  4,
+                                            "wiki":  "https://en.wikipedia.org/wiki/Constitution_of_the_United_States",
+                                            "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Constitution_of_the_United_States_-_DPLA_-_9ca804144bd5965e992ae3528bc3c6a3_%28page_1%29.jpg/330px-Constitution_of_the_United_States_-_DPLA_-_9ca804144bd5965e992ae3528bc3c6a3_%28page_1%29.jpg",
+                                            "credit":  "https://commons.wikimedia.org/wiki/File:Constitution_of_the_United_States_-_DPLA_-_9ca804144bd5965e992ae3528bc3c6a3_(page_1).jpg",
+                                            "read":  {
+                                                         "t":  "The Constitution, at the National Archives",
+                                                         "u":  "https://www.archives.gov/founding-docs/constitution-transcript"
+                                                     }
+                                        },
+                  "Utilitarianism":  {
+                                         "short":  "Bentham",
+                                         "q":  "Is the right thing whatever makes the most people happy?",
+                                         "life":  "Jeremy Bentham · 1789 · London",
+                                         "ideas":  [
+                                                       "Greatest happiness for most",
+                                                       "Add up pleasure and pain",
+                                                       "Reform laws and prisons"
+                                                   ],
+                                         "from":  [
+                                                      "David Hume",
+                                                      "Epicurus"
+                                                  ],
+                                         "today":  "Governments\u0027 cost-benefit tests and the effective altruism movement both run on his math.",
+                                         "min":  10,
+                                         "wiki":  "https://en.wikipedia.org/wiki/Utilitarianism"
+                                     },
+                  "French Revolution":  {
+                                            "short":  "French Rev.",
+                                            "q":  "What happens when a whole country tries to start over?",
+                                            "life":  "1789-1799 · France",
+                                            "ideas":  [
+                                                          "Liberty, equality, fraternity",
+                                                          "The Rights of Man",
+                                                          "The Terror"
+                                                      ],
+                                            "from":  [
+                                                         "Rousseau",
+                                                         "Voltaire",
+                                                         "Declaration of Independence"
+                                                     ],
+                                            "today":  "\u0027Left\u0027 and \u0027right\u0027 in politics come from where deputies sat in its assembly.",
+                                            "min":  12,
+                                            "wiki":  "https://en.wikipedia.org/wiki/French_Revolution",
+                                            "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Anonymous_-_Prise_de_la_Bastille.jpg/330px-Anonymous_-_Prise_de_la_Bastille.jpg",
+                                            "credit":  "https://commons.wikimedia.org/wiki/File:Anonymous_-_Prise_de_la_Bastille.jpg"
+                                        },
+                  "Edmund Burke":  {
+                                       "short":  "Burke",
+                                       "q":  "Is it smarter to fix things slowly or tear it all down?",
+                                       "life":  "1729-1797 · Ireland and London",
+                                       "ideas":  [
+                                                     "Respect tradition",
+                                                     "Change slowly",
+                                                     "Big abstract plans turn bloody"
+                                                 ],
+                                       "from":  [
+                                                    "French Revolution",
+                                                    "John Locke"
+                                                ],
+                                       "today":  "Modern conservatives still name him as their founder.",
+                                       "hc":  24,
+                                       "min":  3,
+                                       "wiki":  "https://en.wikipedia.org/wiki/Edmund_Burke",
+                                       "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Sir_Joshua_Reynolds_-_Edmund_Burke%2C_1729_-_1797._Statesman%2C_orator_and_author_-_PG_2362_-_National_Galleries_of_Scotland_%28cropped%29.jpg/330px-Sir_Joshua_Reynolds_-_Edmund_Burke%2C_1729_-_1797._Statesman%2C_orator_and_author_-_PG_2362_-_National_Galleries_of_Scotland_%28cropped%29.jpg",
+                                       "credit":  "https://commons.wikimedia.org/wiki/File:Sir_Joshua_Reynolds_-_Edmund_Burke%2C_1729_-_1797._Statesman%2C_orator_and_author_-_PG_2362_-_National_Galleries_of_Scotland_(cropped).jpg",
+                                       "read":  {
+                                                    "t":  "Reflections on the Revolution in France",
+                                                    "u":  "https://www.gutenberg.org/ebooks/search/?query=reflections%20revolution%20france%20burke"
+                                                }
+                                   },
+                  "Mary Wollstonecraft":  {
+                                              "short":  "Wollstonecraft",
+                                              "q":  "Are women weaker, or just kept from learning?",
+                                              "life":  "1759-1797 · London",
+                                              "ideas":  [
+                                                            "Educate girls equally",
+                                                            "Reason has no sex",
+                                                            "Rights for all, not half"
+                                                        ],
+                                              "from":  [
+                                                           "Rousseau",
+                                                           "Edmund Burke",
+                                                           "French Revolution"
+                                                       ],
+                                              "today":  "Equal schooling for girls, now a goal of nearly every country, was her central demand.",
+                                              "min":  4,
+                                              "wiki":  "https://en.wikipedia.org/wiki/Mary_Wollstonecraft",
+                                              "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Mary_Wollstonecraft_Portrait.jpg/330px-Mary_Wollstonecraft_Portrait.jpg",
+                                              "credit":  "https://commons.wikimedia.org/wiki/File:Mary_Wollstonecraft_Portrait.jpg",
+                                              "read":  {
+                                                           "t":  "A Vindication of the Rights of Woman",
+                                                           "u":  "https://www.gutenberg.org/ebooks/search/?query=vindication%20rights%20woman"
+                                                       }
+                                          },
+                  "Hegel":  {
+                                "short":  "Hegel",
+                                "q":  "Is history going somewhere?",
+                                "life":  "1770-1831 · Germany",
+                                "ideas":  [
+                                              "History moves toward freedom",
+                                              "Progress through conflict",
+                                              "Every age has its spirit"
+                                          ],
+                                "from":  [
+                                             "Kant",
+                                             "French Revolution"
+                                         ],
+                                "today":  "When people say someone is on the right side of history, they are talking like Hegel.",
+                                "min":  7,
+                                "wiki":  "https://en.wikipedia.org/wiki/Georg_Wilhelm_Friedrich_Hegel",
+                                "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Jakob_Schlesinger_-_Hegel_1831.jpg/330px-Jakob_Schlesinger_-_Hegel_1831.jpg",
+                                "credit":  "https://commons.wikimedia.org/wiki/File:Jakob_Schlesinger_-_Hegel_1831.jpg",
+                                "read":  {
+                                             "t":  "Hegel on Project Gutenberg",
+                                             "u":  "https://www.gutenberg.org/ebooks/search/?query=hegel"
+                                         }
+                            },
+                  "Emerson\u0027s Self-Reliance":  {
+                                                       "short":  "Emerson",
+                                                       "q":  "Why copy anyone when you can trust yourself?",
+                                                       "life":  "Ralph Waldo Emerson · 1841 · Massachusetts",
+                                                       "ideas":  [
+                                                                     "Trust thyself",
+                                                                     "Don\u0027t follow the crowd",
+                                                                     "Nature teaches"
+                                                                 ],
+                                                       "from":  [
+                                                                    "Kant",
+                                                                    "Montaigne\u0027s Essays"
+                                                                ],
+                                                       "today":  "Most \u0027be yourself\u0027 graduation speeches are Emerson in new words.",
+                                                       "hc":  5,
+                                                       "min":  5,
+                                                       "wiki":  "https://en.wikipedia.org/wiki/Self-Reliance",
+                                                       "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Emerson_by_Johnson_1846.png/330px-Emerson_by_Johnson_1846.png",
+                                                       "credit":  "https://commons.wikimedia.org/wiki/File:Emerson_by_Johnson_1846.png",
+                                                       "read":  {
+                                                                    "t":  "Self-Reliance, in Emerson\u0027s Essays",
+                                                                    "u":  "https://www.gutenberg.org/ebooks/search/?query=emerson%20essays"
+                                                                }
+                                                   },
+                  "Kierkegaard":  {
+                                      "short":  "Kierkegaard",
+                                      "q":  "Can you think your way to faith, or must you leap?",
+                                      "life":  "1813-1855 · Copenhagen",
+                                      "ideas":  [
+                                                    "The leap of faith",
+                                                    "Truth must be lived",
+                                                    "Anxiety comes with freedom"
+                                                ],
+                                      "from":  [
+                                                   "Hegel",
+                                                   "Socrates",
+                                                   "Pascal\u0027s Wager"
+                                               ],
+                                      "today":  "Existentialism, and the idea that anxiety comes with freedom, start with him.",
+                                      "min":  7,
+                                      "wiki":  "https://en.wikipedia.org/wiki/S%C3%B8ren_Kierkegaard",
+                                      "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/S%C3%B8ren_Kierkegaard_%281813-1855%29_-_%28cropped%29.jpg/330px-S%C3%B8ren_Kierkegaard_%281813-1855%29_-_%28cropped%29.jpg",
+                                      "credit":  "https://commons.wikimedia.org/wiki/File:S%C3%B8ren_Kierkegaard_(1813-1855)_-_(cropped).jpg",
+                                      "read":  {
+                                                   "t":  "Kierkegaard on Project Gutenberg",
+                                                   "u":  "https://www.gutenberg.org/ebooks/search/?query=kierkegaard"
+                                               }
+                                  },
+                  "The Communist Manifesto":  {
+                                                  "short":  "Marx",
+                                                  "q":  "Is all of history a fight between rich and poor?",
+                                                  "life":  "Karl Marx and Friedrich Engels · 1848",
+                                                  "ideas":  [
+                                                                "History is class struggle",
+                                                                "Workers of the world, unite!",
+                                                                "End private property"
+                                                            ],
+                                                  "from":  [
+                                                               "Hegel",
+                                                               "Adam Smith",
+                                                               "French Revolution"
+                                                           ],
+                                                  "today":  "Revolutions in Russia, China and Cuba claimed it, and inequality debates still use its words.",
+                                                  "min":  9,
+                                                  "wiki":  "https://en.wikipedia.org/wiki/The_Communist_Manifesto",
+                                                  "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Communist-manifesto.png/330px-Communist-manifesto.png",
+                                                  "credit":  "https://commons.wikimedia.org/wiki/File:Communist-manifesto.png",
+                                                  "read":  {
+                                                               "t":  "The Communist Manifesto",
+                                                               "u":  "https://www.gutenberg.org/ebooks/search/?query=communist%20manifesto"
+                                                           }
+                                              },
+                  "Thoreau\u0027s Civil Disobedience":  {
+                                                            "short":  "Thoreau",
+                                                            "q":  "Should you break a law you think is wrong?",
+                                                            "life":  "Henry David Thoreau · 1849 · Massachusetts",
+                                                            "ideas":  [
+                                                                          "Conscience over law",
+                                                                          "Refuse peacefully",
+                                                                          "The best government governs least"
+                                                                      ],
+                                                            "from":  [
+                                                                         "Emerson\u0027s Self-Reliance",
+                                                                         "Sophocles\u0027s Antigone"
+                                                                     ],
+                                                            "today":  "Gandhi and Martin Luther King Jr. both read it before leading nonviolent protest.",
+                                                            "min":  5,
+                                                            "wiki":  "https://en.wikipedia.org/wiki/Civil_Disobedience_(essay)",
+                                                            "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/American_Anarchism_Flags_Symbol.svg/330px-American_Anarchism_Flags_Symbol.svg.png",
+                                                            "credit":  "https://commons.wikimedia.org/wiki/File:American_Anarchism_Flags_Symbol.svg",
+                                                            "read":  {
+                                                                         "t":  "Civil Disobedience",
+                                                                         "u":  "https://www.gutenberg.org/ebooks/search/?query=civil%20disobedience%20thoreau"
+                                                                     }
+                                                        },
+                  "John Stuart Mill":  {
+                                           "short":  "Mill",
+                                           "q":  "When can society stop you from doing what you want?",
+                                           "life":  "1806-1873 · London",
+                                           "ideas":  [
+                                                         "The harm principle",
+                                                         "Free speech finds truth",
+                                                         "Equality for women"
+                                                     ],
+                                           "from":  [
+                                                        "Utilitarianism",
+                                                        "John Locke",
+                                                        "Mary Wollstonecraft"
+                                                    ],
+                                           "today":  "Arguments about free speech online still start from his harm principle.",
+                                           "hc":  25,
+                                           "min":  3,
+                                           "wiki":  "https://en.wikipedia.org/wiki/John_Stuart_Mill",
+                                           "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg/330px-John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg",
+                                           "credit":  "https://commons.wikimedia.org/wiki/File:John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg",
+                                           "read":  {
+                                                        "t":  "On Liberty",
+                                                        "u":  "https://www.gutenberg.org/ebooks/search/?query=on%20liberty%20mill"
+                                                    }
+                                       },
+                  "Darwin\u0027s Origin of Species":  {
+                                                          "short":  "Darwin",
+                                                          "q":  "Where did humans come from?",
+                                                          "life":  "Charles Darwin · 1859 · England",
+                                                          "ideas":  [
+                                                                        "Natural selection",
+                                                                        "Species change over time",
+                                                                        "All life is related"
+                                                                    ],
+                                                          "from":  [
+                                                                       "Francis Bacon"
+                                                                   ],
+                                                          "today":  "Modern biology and medicine, from vaccines to DNA research, rest on evolution.",
+                                                          "hc":  11,
+                                                          "min":  5,
+                                                          "wiki":  "https://en.wikipedia.org/wiki/On_the_Origin_of_Species",
+                                                          "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Origin_of_Species_title_page.jpg/330px-Origin_of_Species_title_page.jpg",
+                                                          "credit":  "https://commons.wikimedia.org/wiki/File:Origin_of_Species_title_page.jpg",
+                                                          "read":  {
+                                                                       "t":  "On the Origin of Species",
+                                                                       "u":  "https://www.gutenberg.org/ebooks/search/?query=origin%20of%20species%20darwin"
+                                                                   }
+                                                      },
+                  "Gettysburg Address":  {
+                                             "short":  "Gettysburg",
+                                             "q":  "What is a nation worth dying for?",
+                                             "life":  "Abraham Lincoln · 1863 · Pennsylvania",
+                                             "ideas":  [
+                                                           "A new birth of freedom",
+                                                           "All men are created equal",
+                                                           "Government of the people"
+                                                       ],
+                                             "from":  [
+                                                          "Declaration of Independence",
+                                                          "U.S. Constitution"
+                                                      ],
+                                             "today":  "About two minutes long, it\u0027s carved into the wall of the Lincoln Memorial.",
+                                             "hc":  43,
+                                             "min":  2,
+                                             "wiki":  "https://en.wikipedia.org/wiki/Gettysburg_Address",
+                                             "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Lincolnatgettysburg.jpg/330px-Lincolnatgettysburg.jpg",
+                                             "credit":  "https://commons.wikimedia.org/wiki/File:Lincolnatgettysburg.jpg",
+                                             "read":  {
+                                                          "t":  "Read the speech",
+                                                          "u":  "https://en.wikisource.org/wiki/Gettysburg_Address"
+                                                      }
+                                         },
+                  "Nietzsche":  {
+                                    "short":  "Nietzsche",
+                                    "q":  "If God is dead, where do values come from?",
+                                    "life":  "1844-1900 · Germany",
+                                    "ideas":  [
+                                                  "God is dead",
+                                                  "Create your own values",
+                                                  "Become who you are"
+                                              ],
+                                    "from":  [
+                                                 "Christianity in Rome",
+                                                 "Darwin\u0027s Origin of Species"
+                                             ],
+                                    "today":  "\u0027What doesn\u0027t kill me makes me stronger\u0027 is his line, from Twilight of the Idols.",
+                                    "min":  7,
+                                    "wiki":  "https://en.wikipedia.org/wiki/Friedrich_Nietzsche",
+                                    "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Nietzsche187a.jpg/330px-Nietzsche187a.jpg",
+                                    "credit":  "https://commons.wikimedia.org/wiki/File:Nietzsche187a.jpg",
+                                    "read":  {
+                                                 "t":  "Nietzsche on Project Gutenberg",
+                                                 "u":  "https://www.gutenberg.org/ebooks/search/?query=nietzsche"
+                                             }
+                                },
+                  "Pragmatism":  {
+                                     "short":  "Pragmatism",
+                                     "q":  "Is an idea true if it works?",
+                                     "life":  "William James · 1907 · Harvard",
+                                     "ideas":  [
+                                                   "Truth is what works",
+                                                   "Ideas are tools",
+                                                   "Judge by results"
+                                               ],
+                                     "from":  [
+                                                  "Darwin\u0027s Origin of Species",
+                                                  "John Stuart Mill"
+                                              ],
+                                     "today":  "John Dewey turned it into learn-by-doing schooling that classrooms still use.",
+                                     "min":  7,
+                                     "wiki":  "https://en.wikipedia.org/wiki/Pragmatism",
+                                     "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Charles_Sanders_Peirce_theb3558.jpg/330px-Charles_Sanders_Peirce_theb3558.jpg",
+                                     "credit":  "https://commons.wikimedia.org/wiki/File:Charles_Sanders_Peirce_theb3558.jpg",
+                                     "read":  {
+                                                  "t":  "Pragmatism",
+                                                  "u":  "https://www.gutenberg.org/ebooks/search/?query=pragmatism%20william%20james"
+                                              }
+                                 },
+                  "The Harvard Classics":  {
+                                               "short":  "Harvard",
+                                               "q":  "Could 15 minutes a day give you a college education?",
+                                               "life":  "Charles W. Eliot · 1909-1910 · Harvard",
+                                               "ideas":  [
+                                                             "The five-foot shelf",
+                                                             "15 minutes a day",
+                                                             "Education for anyone"
+                                                         ],
+                                               "from":  [
+                                                            "Renaissance Humanism",
+                                                            "Benjamin Franklin"
+                                                        ],
+                                               "today":  "This deck is built on it: 36 of these 64 books come from Eliot\u0027s shelf.",
+                                               "min":  1,
+                                               "wiki":  "https://en.wikipedia.org/wiki/Harvard_Classics",
+                                               "img":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Harvard_Classics.jpg/330px-Harvard_Classics.jpg",
+                                               "credit":  "https://commons.wikimedia.org/wiki/File:Harvard_Classics.jpg",
+                                               "read":  {
+                                                            "t":  "The Harvard Classics",
+                                                            "u":  "https://www.gutenberg.org/ebooks/search/?query=harvard%20classics"
+                                                        }
+                                           }
+              },
     "motion":  {
                    "Homer\u0027s Odyssey":  {
                                                 "when":  {

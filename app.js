@@ -20,6 +20,7 @@
   // The open deck's terms in feed order, each with its videos and checks.
   let units = [], unitBy = new Map(), madeQs = null;
   const termList = () => units.map(u => u.term).filter(Boolean);
+  const bookOpen = () => typeof Shelf !== 'undefined' && Shelf.isOpen;
   function shuffle(a) {
     for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; }
     return a;
@@ -73,7 +74,15 @@
     if (c) {
       const chip = el('span', 'chipc', it.term || c.name);
       chip.dataset.c = HL[deck.concepts.indexOf(c) % HL.length];
-      top.append(chip);
+      // A deck with book pages: the term's whole page is one tap away.
+      if (deck.books && deck.books[it.term] && typeof Shelf !== 'undefined') {
+        const row = el('div', 'chiprow');
+        const bk = el('button', 'bookbtn', 'Open the book');
+        bk.type = 'button';
+        bk.onclick = () => openBook(file, it.term);
+        row.append(chip, bk);
+        top.append(row);
+      } else top.append(chip);
     }
     const note = deck.notes && it.term ? deck.notes[it.term] : '';
     if (note) top.append(el('p', 'note', note));
@@ -124,7 +133,7 @@
     s.querySelector('.swipe').hidden = false;
     score(s, ok);
     // With auto-scroll on, an answered check moves on by itself after time to read the answer.
-    if (auto) setTimeout(() => { if (auto && slides()[cur] === s && !Test.open) go(cur + 1); }, ok ? 3500 : 6000);
+    if (auto) setTimeout(() => { if (auto && slides()[cur] === s && !Test.open && !bookOpen()) go(cur + 1); }, ok ? 3500 : 6000);
   }
 
   function makeQuiz(it) {
@@ -365,15 +374,22 @@
       share.onclick = () => shareDeck(d);
       head.append(el('p', 'kind', d.title), share);
       row.append(head);
-      if (terms.length) row.append(...memoryStrip(d.file, terms));
-      row.append(examRow(d.file, terms));
-      // Terms due from earlier days go first; then it picks up at the term you were on.
-      const due = Math.min(12, Memory.due(d.file, terms).length);
-      const sub = due ? due + ' from last time first, then ' + (st.at ? 'pick up at ' + st.at : 'keep going')
-        : st.at ? 'Pick up at ' + st.at : d.videos + ' videos, one after another';
-      const b = big('button', 'Start scrolling', sub);
-      b.onclick = () => openDeck(d.file);
-      row.append(b);
+      if (hasShelf(d)) {
+        // A deck with book pages is a bookshelf. Its first button is today's book, already picked,
+        // so there is never a blank "where do I start?" moment.
+        row.append(Shelf.home(d, { state: t => Memory.state(d.file, t), today: todayBook(d, st), open: t => openBook(d.file, t) }));
+        row.append(examRow(d.file, terms));
+      } else {
+        if (terms.length) row.append(...memoryStrip(d.file, terms));
+        row.append(examRow(d.file, terms));
+        // Terms due from earlier days go first; then it picks up at the term you were on.
+        const due = Math.min(12, Memory.due(d.file, terms).length);
+        const sub = due ? due + ' from last time first, then ' + (st.at ? 'pick up at ' + st.at : 'keep going')
+          : st.at ? 'Pick up at ' + st.at : d.videos + ' videos, one after another';
+        const b = big('button', 'Start scrolling', sub);
+        b.onclick = () => openDeck(d.file);
+        row.append(b);
+      }
       if (d.ids && d.ids.length) {
         // One link that hands the whole deck to the YouTube app as a playlist (YouTube takes 50 at
         // most; a bigger deck's second part is in its side panel and on its last slide).
@@ -410,6 +426,34 @@
     }
     $('homeHint').hidden = shown.length > 0;
     if (!shown.length) $('homeHint').textContent = 'No decks yet. Send Claude a photo of your study guide and your first deck shows up here.';
+  }
+
+  // ---- the bookshelf (shelf.js) ----
+  const hasShelf = d => typeof Shelf !== 'undefined' && Array.isArray(d.shelf) && d.terms && d.shelf.length === d.terms.length && d.terms.length > 0;
+  // Today's book: the one you were in the middle of if it isn't done, otherwise the next one you
+  // haven't finished, going on from there in date order.
+  function todayBook(d, st) {
+    const terms = d.terms, from = Math.max(0, terms.indexOf(st.at));
+    for (let k = 0; k < terms.length; k++) {
+      const t = terms[(from + k) % terms.length], s = Memory.state(d.file, t);
+      if (s === 'new' || s === 'seen') return t;
+    }
+    return terms[from];
+  }
+  // A book page covers the screen. Whatever was playing stops, and carries on when it closes.
+  async function openBook(f, term) {
+    if (Shelf.isOpen || Test.open) return;
+    if (file !== f || !deck) await openDeck(f, true);
+    if (file !== f || !deck || !deck.books || !deck.books[term]) return;
+    $('app').classList.remove('sheet');
+    Player.drop(Player.active);
+    Shelf.open(deck, term, {
+      root: document.querySelector('.stage'),
+      order: termList(),
+      back: cur > 0 ? 'Back to the video' : 'Shelf',
+      watch: t => openDeck(f, false, t),
+      exit: () => { if (cur > 0) activate(cur, true); else renderHome(); }
+    });
   }
 
   // What you know in this deck: one square per term in feed order, then the count of each kind.
@@ -585,7 +629,7 @@
   document.addEventListener('pointerdown', () => { gesture = true; }, true);
   document.addEventListener('keydown', e => {
     gesture = true;
-    if (e.metaKey || e.ctrlKey || e.altKey || Test.open || (typeof Guide !== 'undefined' && Guide.open)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || Test.open || bookOpen() || (typeof Guide !== 'undefined' && Guide.open)) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     const s = slides()[cur];
@@ -689,7 +733,8 @@
     return r.ok ? r : fetch(name, { cache: 'no-store' });
   }
   // `stay` loads the deck without leaving the home screen (the quiz opens on top of it).
-  async function openDeck(f, stay) {
+  // `term` starts at that term's video (a book's Watch button).
+  async function openDeck(f, stay, term) {
     try {
       if (file !== f || !deck) {
         const r = await feedFile(encodeURIComponent(f));
@@ -704,6 +749,18 @@
       }
       if (stay) return;
       const list = slides(), last = list.length - 2;
+      if (term) {
+        const at = list.findIndex(s => s._it && s._it.term === term && !s._it.review && !s._it.redo);
+        if (at >= 1) {
+          // You picked this book, so it plays first. Terms due from earlier days come right after
+          // it and its check, before the next book.
+          let after = at + 1;
+          while (after < list.length - 1 && list[after]._it && list[after]._it.term === term) after++;
+          review(after);
+          go(at, true);
+          return;
+        }
+      }
       let i = S.at ? list.findIndex(s => s._it && s._it.term === S.at && !s._it.review && !s._it.redo) : -1;
       if (i < 1) i = S.pos >= 1 && S.pos <= last ? S.pos : 1;
       go(review(i), true);
@@ -750,6 +807,14 @@
     if (decks.some(d => d.file === f && !d.hidden)) return;
     const withVid = units.filter(u => u.vid);
     const entry = { file: f, title: deck.title, videos: withVid.length, ids: withVid.slice(0, 50).map(u => u.vid), terms: withVid.map(u => u.term).filter(Boolean) };
+    // Same shelf data the deck list carries (publish.ps1), so a shared deck shows as a bookshelf too.
+    if (deck.books) {
+      entry.shelf = withVid.filter(u => u.term).map(u => {
+        const b = deck.books[u.term] || {};
+        return [deck.concepts.findIndex(c => c.id === u.c), b.short || u.term, b.hc || 0, b.q || ''];
+      });
+      entry.eras = deck.concepts.map(c => c.name);
+    }
     decks = decks.filter(d => d.file !== f).concat(entry);
     try {
       const mine = JSON.parse(localStorage.getItem(MINE) || '[]').filter(d => d.file !== f);
