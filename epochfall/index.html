@@ -1,0 +1,1346 @@
+<title>Epochfall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Barlow:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: the map is the whole screen; a slim status bar on top and a context dock at the bottom; sheets slide over for tech, codex and choices. One dusk palette on purpose. */
+[hidden] { display: none !important; }
+:root {
+  --ink: #f4ecdc;
+  --muted: #b7ad9a;
+  --night: #0e1116;
+  --panel: rgba(20, 22, 28, .94);
+  --panel-2: #23262f;
+  --line: rgba(233, 196, 120, .3);
+  --gold: #e9c478;
+  --good: #7ed69a;
+  --bad: #ff7466;
+  --sky: #6fc3ff;
+  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-head: "Cinzel", Georgia, serif;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--night); color: var(--ink); font-family: var(--font-body); font-weight: 600; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+#map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font-family: var(--font-body); cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn { font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #1a1206; background: linear-gradient(180deg, #f6dc9f, #d9a648); border: 0; border-radius: 10px; padding: 10px 14px; box-shadow: 0 3px 0 #8a6224; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6224; }
+.btn:disabled { filter: grayscale(1) brightness(.6); cursor: default; transform: none; }
+.btn.ghost { background: rgba(255,255,255,.06); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.red { background: linear-gradient(180deg, #ff9b8f, #d9473a); box-shadow: 0 3px 0 #7d1f16; color: #2a0703; }
+.btn.small { font-size: 12px; padding: 7px 10px; border-radius: 8px; }
+
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar > * { pointer-events: auto; }
+.chip { background: rgba(14,17,22,.82); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chip b { color: var(--gold); }
+.tribe-chip { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tribe-chip i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.tribe-chip span { overflow: hidden; text-overflow: ellipsis; }
+.stats { display: flex; gap: 6px; }
+
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.dock-in { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.ctx { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+.ctx:empty { display: none; }
+.ctx h3 { margin: 0; font-family: var(--font-head); font-size: 17px; letter-spacing: .03em; }
+.ctx p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dock-row { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.units { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.ucard { flex: none; width: 78px; background: var(--panel-2); border: 1px solid transparent; border-radius: 10px; padding: 4px 4px 6px; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.ucard canvas { width: 52px; height: 52px; }
+.ucard b { font-size: 11px; font-weight: 800; text-align: center; line-height: 1.1; min-height: 2.2em; display: flex; align-items: center; }
+.ucard i { font-style: normal; font-size: 12px; color: var(--gold); font-weight: 800; }
+.ucard:disabled { opacity: .4; cursor: default; }
+.ucard.on { border-color: var(--gold); background: #33302a; }
+.stat { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stat b { color: var(--ink); }
+.pbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.pbar > div { height: 100%; background: var(--good); }
+.log { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); top: calc(52px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(560px, calc(100% - 32px)); }
+.log div { background: rgba(14,17,22,.92); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--gold)); border-radius: 10px; padding: 7px 12px; font-size: 13.5px; text-align: center; text-wrap: balance; }
+
+.sheet { position: fixed; inset: 0; z-index: 10; background: rgba(10,12,16,.96); overflow-y: auto;
+  padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet-in { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.sheet h2 { margin: 0; font-family: var(--font-head); font-size: 26px; color: var(--gold); letter-spacing: .04em; }
+.sheet p { margin: 0; line-height: 1.55; color: var(--muted); max-width: 66ch; font-size: 15px; }
+.shead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tribes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.tcard { text-align: left; background: var(--panel-2); border: 1.5px solid transparent; border-radius: 14px; padding: 12px; color: var(--ink); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tcard:hover { border-color: var(--line); }
+.tcard .tn { display: flex; gap: 10px; align-items: center; }
+.tcard canvas { width: 56px; height: 56px; flex: none; }
+.tcard b { font-family: var(--font-head); font-size: 18px; }
+.tcard small { color: var(--gold); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.tcard p { font-size: 13.5px; line-height: 1.45; margin: 0; color: var(--muted); }
+.tcard .k { color: var(--ink); font-weight: 800; }
+.techs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tech { text-align: left; background: var(--panel-2); border: 1.5px solid transparent; border-radius: 12px; padding: 10px; color: var(--ink); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tech b { font-family: var(--font-head); font-size: 15px; }
+.tech span { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.tech em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--gold); }
+.tech.have { border-color: var(--good); }
+.tech.have em { color: var(--good); }
+.tech:disabled { opacity: .45; cursor: default; }
+
+.title { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; gap: 12px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(180deg, rgba(14,17,22,0) 30%, rgba(14,17,22,.92) 75%); }
+.title h1 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(42px, 11vw, 92px); color: var(--gold); letter-spacing: .02em; line-height: 1; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+.title p { margin: 0; max-width: 48ch; color: var(--ink); line-height: 1.5; font-size: 15.5px; text-shadow: 0 2px 10px #000; }
+.modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(6,8,12,.7);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.modal-in { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.modal-in h2 { margin: 0; font-family: var(--font-head); font-size: 26px; color: var(--gold); }
+.modal-in p { margin: 0; color: var(--muted); line-height: 1.5; }
+.choice { display: flex; flex-direction: column; gap: 8px; }
+.choice button { text-align: left; }
+.choice button span { display: block; font-size: 12.5px; text-transform: none; letter-spacing: 0; font-weight: 600; margin-top: 2px; }
+.raidbar { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); top: calc(50px + env(safe-area-inset-top, 0px)); font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+
+<canvas id="map" aria-label="Epochfall world map"></canvas>
+
+<header class="bar" id="bar" hidden>
+  <div class="chip tribe-chip"><i id="tDot"></i><span id="tName">Tribe</span></div>
+  <div class="stats"><span class="chip">Turn <b id="turnN">1</b>/30</span><span class="chip">★ <b id="stars">5</b> <span id="income" class="stat"></span></span></div>
+</header>
+<div id="log" class="log" aria-live="polite"></div>
+<div id="raidbar" class="raidbar chip" hidden></div>
+
+<footer class="dock" id="dock" hidden>
+  <div class="dock-in">
+    <div class="ctx" id="ctx"></div>
+    <div class="dock-row">
+      <div class="row"><button id="bTech" class="btn ghost small" type="button">Tech</button><button id="bCodex" class="btn ghost small" type="button">Codex</button></div>
+      <button id="bEnd" class="btn" type="button">End turn</button>
+    </div>
+  </div>
+</footer>
+
+<section id="title" class="title">
+  <h1>Epochfall</h1>
+  <p>The Clock of Ages shattered. Every era of history fell onto one continent, the Rift. Legions, shoguns, syndicates and things older than names now share one shore. Thirty turns from now, only one age will be remembered.</p>
+  <div class="row" style="justify-content:center">
+    <button id="tContinue" class="btn ghost" type="button" hidden>Continue</button>
+    <button id="tNew" class="btn" type="button">Choose your tribe</button>
+  </div>
+</section>
+
+<section id="pick" class="sheet" hidden aria-label="Choose your tribe">
+  <div class="sheet-in">
+    <div class="shead"><h2>Choose your tribe</h2><button class="btn ghost small" type="button" data-close>Back</button></div>
+    <p>Each tribe fell from a different age. Each is better at something, fields its own Titan, and raises its own wonder in its cities. You face three rivals.</p>
+    <div class="tribes" id="tribeList"></div>
+  </div>
+</section>
+
+<section id="techSheet" class="sheet" hidden aria-label="Technology">
+  <div class="sheet-in">
+    <div class="shead"><h2>Technology</h2><button class="btn ghost small" type="button" data-close>Back to the map</button></div>
+    <p id="techNote">Research costs stars, and costs more the more cities you hold.</p>
+    <div class="techs" id="techList"></div>
+  </div>
+</section>
+
+<section id="codex" class="sheet" hidden aria-label="Codex">
+  <div class="sheet-in">
+    <div class="shead"><h2>Codex of the Rift</h2><button class="btn ghost small" type="button" data-close>Back to the map</button></div>
+    <div id="codexBody" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+</section>
+
+<div id="modal" class="modal" hidden><div class="modal-in" role="dialog" aria-labelledby="mTitle"><h2 id="mTitle"></h2><p id="mText"></p><div class="choice" id="mChoices"></div></div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const k in props) { const v = props[k]; if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v); }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rnd = mulberry(1);
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pickR = arr => arr[Math.floor(rnd() * arr.length)];
+
+/* ======================================================================
+   THE TRIBES OF THE RIFT
+   ====================================================================== */
+const TRIBES = {
+  legion: { name: 'Aurum Legion', age: 'Imperial Rome', c1: '#b3261e', c2: '#f2c14e', skin: '#c99272', gear: 'galea', mount: 'horse', roof: 'terracotta', start: ['organization'],
+    perk: 'Roads of Empire', perkText: 'Units that start a turn inside your borders move one extra tile.', key: 'roads',
+    titan: { name: 'Testudo Colossus', hp: 30, atk: 3, def: 5, mv: 1, rng: 1, note: 'Arrows barely scratch it in raids.' },
+    unique: { name: 'Aqueduct', text: 'Grows the city by 1 population every turn.' },
+    tower: 'Ballista Tower', cannon: 'Onager', lore: 'A legion that marched into fog in 9 AD and marched out here. They still pave every road they walk and still pay their soldiers in salt.',
+    names: ['Aurelia', 'Castra Nova', 'Fortuna', 'Vexilla', 'Portus Aurum', 'Concordia', 'Valeria', 'Ostium'] },
+  kemet: { name: 'Sunborn of Kemet', age: 'Ancient Egypt', c1: '#1f4aa8', c2: '#e8c25a', skin: '#a8714e', gear: 'nemes', mount: 'chariot', roof: 'sandstone', start: ['organization'],
+    perk: 'Sun Tithe', perkText: 'Your capital produces 2 extra stars every turn.', key: 'tithe',
+    titan: { name: 'Sphinx', hp: 30, atk: 5, def: 3, mv: 1, rng: 1, note: 'Smashes defenses first in raids.' },
+    unique: { name: 'Obelisk', text: 'Produces 2 extra stars every turn.' },
+    tower: 'Sun Tower', cannon: 'Sun Lens', lore: 'Priests who followed the sun through a crack in the sky. They count time in eclipses and believe the Rift is the afterlife, and that it is underbuilt.',
+    names: ['Per-Ra', 'Waset Nova', 'Iunu', 'Sekhet', 'Nekhen', 'Mennefer', 'Abedju', 'Khemenu'] },
+  fjords: { name: 'Iron Fjords', age: 'Viking Age', c1: '#7a1f1f', c2: '#cfd6dc', skin: '#e6b897', gear: 'nasal', mount: 'horse', roof: 'longhouse', start: ['fishing'],
+    perk: 'Longships', perkText: 'Sailing is cheaper and your units move 3 tiles on water.', key: 'longships',
+    titan: { name: 'Jarl of the Deep Cold', hp: 25, atk: 6, def: 2, mv: 2, rng: 1, note: 'Hits harder than anything on the Rift.' },
+    unique: { name: 'Mead Hall', text: 'Five berserker guards defend this city in raids.' },
+    tower: 'Watch Tower', cannon: 'Rock Thrower', lore: 'Raiders who sailed past the edge of the map and found it was real. They name their ships after the eras they have burned.',
+    names: ['Skarvik', 'Hrafnheim', 'Ulfborg', 'Kaldness', 'Jarnvik', 'Stormhavn', 'Draugr', 'Isholm'] },
+  shogunate: { name: 'Lotus Shogunate', age: 'Feudal Japan', c1: '#b8202b', c2: '#1b1b1f', skin: '#e2b896', gear: 'kabuto', mount: 'horse', roof: 'pagoda', start: ['climbing'],
+    perk: 'Bushido', perkText: 'Your units defend 50% better in forests and mountains.', key: 'bushido',
+    titan: { name: 'Ronin Lord', hp: 25, atk: 5, def: 3, mv: 2, rng: 1, note: 'Fast for a titan.' },
+    unique: { name: 'Dojo', text: 'Towers in this city fire 40% faster.' },
+    tower: 'Yagura', cannon: 'Ozutsu', lore: 'A shogun’s court that stepped through a torii gate during a storm. They hold tea ceremonies on the battlefield and do not consider this a contradiction.',
+    names: ['Hanakage', 'Kurogane', 'Yamashiro', 'Tsukimi', 'Hoshizora', 'Kiritani', 'Ishimura', 'Sakurajo'] },
+  syndicate: { name: 'Neon Syndicate', age: 'Cyberpunk 2099', c1: '#ff2bd6', c2: '#2bf0ff', skin: '#d7c2b8', gear: 'visor', mount: 'hover', roof: 'neon', start: ['riding'],
+    perk: 'Overclock', perkText: 'Every technology costs 1 star less.', key: 'overclock',
+    titan: { name: 'Mech', hp: 40, atk: 4, def: 3, mv: 1, rng: 2, note: 'Fires from two tiles away.' },
+    unique: { name: 'Data Spire', text: 'Buildings near it take 30% less damage in raids.' },
+    tower: 'Laser Turret', cannon: 'Rail Cannon', lore: 'A megacorp that tried to patent time and got sued by it. Their cities run on stolen power and very good marketing.',
+    names: ['Neo-Lumen', 'Chromeheart', 'Sector 9', 'Hexgate', 'Voltara', 'Glitchport', 'Arcology', 'Nightmarket'] },
+  clockwork: { name: 'Clockwork Guild', age: 'Renaissance', c1: '#a86b2a', c2: '#2a8f8a', skin: '#e0b48e', gear: 'tophat', mount: 'brass', roof: 'dome', start: ['hunting'],
+    perk: 'Invention', perkText: 'Catapults cost half as much and wreck buildings in raids.', key: 'invention',
+    titan: { name: 'Da Vinci Walker', hp: 30, atk: 5, def: 2, mv: 1, rng: 3, note: 'A walking siege engine.' },
+    unique: { name: 'Grand Workshop', text: 'Cannons in this city reach further and hit 30% harder.' },
+    tower: 'Gatling Tower', cannon: 'Steam Cannon', lore: 'Inventors from a Florentine workshop that built a clock to stop time and very nearly did. They are still tuning it.',
+    names: ['Brassica', 'Ingegno', 'Ottone', 'Volta', 'Meccania', 'Spirale', 'Ruota', 'Ingranaggio'] },
+  verdant: { name: 'Verdant Court', age: 'Before history', c1: '#2f7d3a', c2: '#e3b23c', skin: '#8fb37a', gear: 'leaves', mount: 'stag', roof: 'tree', start: ['hunting'],
+    perk: 'Rootwalk', perkText: 'Forests cost no extra movement and heal your units 2 every turn.', key: 'rootwalk',
+    titan: { name: 'Elder Treant', hp: 40, atk: 4, def: 4, mv: 1, rng: 1, note: 'Nearly impossible to bring down.' },
+    unique: { name: 'World-Tree Grove', text: 'Damaged buildings in this city regrow during raids.' },
+    tower: 'Thorn Spire', cannon: 'Root Catapult', lore: 'Nobody remembers when the Court arrived, including the Court. They speak to the forests of the Rift and the forests answer back.',
+    names: ['Elderglade', 'Mossreach', 'Thornwake', 'Lumenroot', 'Bramblemere', 'Oakhollow', 'Fernspire', 'Greenvault'] },
+  abyssal: { name: 'Abyssal Choir', age: 'Drowned Atlantis', c1: '#14a3a0', c2: '#8c6cff', skin: '#7fb8c0', gear: 'fin', mount: 'seahorse', roof: 'coral', start: ['fishing', 'sailing'],
+    perk: 'Tidebound', perkText: 'Your units cross water from the start and defend better on it.', key: 'tidebound',
+    titan: { name: 'Kraken Priest', hp: 30, atk: 4, def: 3, mv: 2, rng: 2, note: 'Attacks from two tiles away, even from the sea.' },
+    unique: { name: 'Tide Shrine', text: 'Raiders move 35% slower inside this city.' },
+    tower: 'Coral Spire', cannon: 'Tide Cannon', lore: 'The last choir of sunken Atlantis. They rose when the clock broke and they sing to the tides, which is how they always know where you are.',
+    names: ['Thalassa', 'Ys', 'Lyonesse', 'Pelagia', 'Deepchant', 'Coralis', 'Nereid', 'Hadalis'] },
+};
+const TRIBE_IDS = Object.keys(TRIBES);
+
+/* ======================================================================
+   TECHNOLOGY, UNITS, CITY BUILDINGS
+   ====================================================================== */
+const TECHS = {
+  organization: { name: 'Organization', tier: 1, req: null, text: 'Harvest crops.' },
+  hunting:      { name: 'Hunting', tier: 1, req: null, text: 'Harvest game.' },
+  fishing:      { name: 'Fishing', tier: 1, req: null, text: 'Harvest fish.' },
+  riding:       { name: 'Riding', tier: 1, req: null, text: 'Train Riders.' },
+  climbing:     { name: 'Climbing', tier: 1, req: null, text: 'Cross mountains and defend in them.' },
+  archery:      { name: 'Archery', tier: 2, req: 'hunting', text: 'Train Archers. Defend in forests.' },
+  shields:      { name: 'Shields', tier: 2, req: 'organization', text: 'Train Defenders. Build Barracks.' },
+  sailing:      { name: 'Sailing', tier: 2, req: 'fishing', text: 'Cross water.' },
+  mining:       { name: 'Mining', tier: 2, req: 'climbing', text: 'Harvest ore (+2 pop). Build Star Mines.' },
+  masonry:      { name: 'Masonry', tier: 2, req: 'climbing', text: 'Build Walls. Garrisons defend 2.5× behind them.' },
+  smithery:     { name: 'Smithery', tier: 3, req: 'mining', text: 'Train Swordsmen.' },
+  engineering:  { name: 'Engineering', tier: 3, req: 'archery', text: 'Train Catapults. Build Cannons.' },
+  chivalry:     { name: 'Chivalry', tier: 3, req: 'riding', text: 'Train Knights.' },
+  ascension:    { name: 'Ascension', tier: 4, req: 'any3', text: 'Raise your Titan.' },
+};
+const TECH_IDS = Object.keys(TECHS);
+const UNITS = {
+  warrior:   { name: 'Warrior', cost: 2, hp: 10, atk: 2, def: 2, mv: 1, rng: 1, tech: null },
+  spy:       { name: 'Spy', cost: 4, hp: 6, atk: 1, def: 1, mv: 2, rng: 1, tech: null, note: 'Kills a Titan or Knight outright if it strikes first.' },
+  rider:     { name: 'Rider', cost: 3, hp: 10, atk: 2, def: 1, mv: 2, rng: 1, tech: 'riding', dash: true },
+  archer:    { name: 'Archer', cost: 3, hp: 10, atk: 2, def: 1, mv: 1, rng: 2, tech: 'archery' },
+  defender:  { name: 'Defender', cost: 3, hp: 15, atk: 1, def: 3, mv: 1, rng: 1, tech: 'shields' },
+  swordsman: { name: 'Swordsman', cost: 5, hp: 15, atk: 3, def: 3, mv: 1, rng: 1, tech: 'smithery' },
+  catapult:  { name: 'Catapult', cost: 8, hp: 10, atk: 4, def: 0, mv: 1, rng: 3, tech: 'engineering' },
+  knight:    { name: 'Knight', cost: 8, hp: 15, atk: 3.5, def: 1, mv: 3, rng: 1, tech: 'chivalry', dash: true },
+  titan:     { name: 'Titan', cost: 10, hp: 30, atk: 4, def: 4, mv: 1, rng: 1, tech: 'ascension' },
+};
+const UNIT_IDS = Object.keys(UNITS);
+const BLD = {
+  townhall: { name: 'Town Hall', size: 2 },
+  wall:     { name: 'Wall', cost: 1, hp: 200, tech: 'masonry', limit: l => 6 * l, text: 'Raiders must break through.' },
+  tower:    { name: 'Tower', cost: 5, hp: 240, tech: null, limit: l => l, range: 4.6, dmg: 9, rate: 0.8, text: 'Shoots the nearest raider.' },
+  cannon:   { name: 'Cannon', cost: 8, hp: 330, tech: 'engineering', limit: l => Math.ceil(l / 2), range: 4, dmg: 26, rate: 1.7, splash: 0.75, text: 'Heavy shots that hit groups.' },
+  mine:     { name: 'Star Mine', cost: 4, hp: 150, tech: 'mining', limit: l => l, text: '+1 star every turn.' },
+  barracks: { name: 'Barracks', cost: 6, hp: 270, tech: 'shields', limit: () => 1, text: 'Three guards defend in raids.' },
+  unique:   { name: 'Wonder', cost: 8, hp: 300, tech: null, limit: () => 1, text: '' },
+};
+const BUILD_IDS = ['wall', 'tower', 'cannon', 'mine', 'barracks', 'unique'];
+const G = 10; // city grid size
+
+/* ======================================================================
+   GAME STATE
+   ====================================================================== */
+const N = 14, TURNS = 30;
+let S = null; // the whole game
+const tile = (x, y) => (x >= 0 && y >= 0 && x < N && y < N) ? S.map[y * N + x] : null;
+const near = (x, y, r = 1) => { const out = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (!dx && !dy) continue; const t = tile(x + dx, y + dy); if (t) out.push(t); } return out; };
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+const unitAt = (x, y) => S.units.find(u => u.x === x && u.y === y && u.hp > 0);
+const cityAt = (x, y) => S.cities.find(c => c.x === x && c.y === y);
+const has = (tr, tech) => S.tribes[tr].techs.includes(tech);
+const T = id => TRIBES[id];
+let uidc = 1;
+
+function genWorld(playerTribe, seed) {
+  rnd = mulberry(seed);
+  const rivals = TRIBE_IDS.filter(t => t !== playerTribe).sort(() => rnd() - 0.5).slice(0, 3);
+  const order = [playerTribe, ...rivals];
+  // terrain from layered noise with an island falloff
+  const grid = [], m = 6;
+  for (let i = 0; i < m * m; i++) grid.push(rnd());
+  const sample = (x, y) => { const gx = x / (N - 1) * (m - 1), gy = y / (N - 1) * (m - 1), x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(m - 1, x0 + 1), y1 = Math.min(m - 1, y0 + 1), fx = gx - x0, fy = gy - y0; const v = (a, b) => grid[b * m + a]; return lerp(lerp(v(x0, y0), v(x1, y0), fx), lerp(v(x0, y1), v(x1, y1), fx), fy); };
+  const map = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (x - (N - 1) / 2) / (N / 2), dy = (y - (N - 1) / 2) / (N / 2), edge = Math.sqrt(dx * dx + dy * dy);
+    const hgt = sample(x, y) * 0.55 + rnd() * 0.25 + 0.45 - edge * 0.62;
+    let terr = hgt < 0.2 ? 'ocean' : hgt < 0.3 ? 'water' : hgt > 0.68 ? 'mountain' : rnd() < 0.36 ? 'forest' : 'plain';
+    map.push({ x, y, terr, res: null, imp: null, owner: null, city: null, seen: false, trap: null });
+  }
+  S = { v: 1, seed, turn: 1, player: playerTribe, order, map, units: [], cities: [], tribes: {}, over: false, log: [] };
+  for (const id of order) S.tribes[id] = { id, stars: 5, techs: [...T(id).start], alive: true, score: 0, kills: 0, park: 0 };
+  // capitals in four quadrants
+  const land = t => t.terr === 'plain' || t.terr === 'forest';
+  const corners = [[3, 3], [N - 4, N - 4], [N - 4, 3], [3, N - 4]];
+  order.forEach((id, i) => {
+    const [cx, cy] = corners[i];
+    let best = null, bd = 1e9;
+    for (const t of map) if (land(t)) { const d = Math.hypot(t.x - cx, t.y - cy); if (d < bd) { bd = d; best = t; } }
+    best.terr = 'plain';
+    for (const n of near(best.x, best.y)) if (n.terr === 'ocean' || n.terr === 'water' || n.terr === 'mountain') n.terr = rnd() < 0.5 ? 'plain' : 'forest';
+    const c = makeCity(best.x, best.y, id, true);
+    c.level = 1;
+    addUnit(id, 'warrior', best.x, best.y, c.id);
+  });
+  // neutral villages
+  let tries = 0;
+  while (S.cities.filter(c => !c.owner).length < 11 && tries++ < 600) {
+    const t = map[Math.floor(rnd() * map.length)];
+    if (!land(t) || t.city != null) continue;
+    if (S.cities.some(c => cheb(c, t) < 3)) continue;
+    makeCity(t.x, t.y, null, false);
+  }
+  // resources and ruins
+  for (const t of map) {
+    if (t.city != null) continue;
+    const r = rnd();
+    if (t.terr === 'plain' && r < 0.3) t.res = 'crop';
+    else if (t.terr === 'forest' && r < 0.33) t.res = 'game';
+    else if (t.terr === 'mountain' && r < 0.32) t.res = 'ore';
+    else if (t.terr === 'water' && r < 0.32) t.res = 'fish';
+  }
+  let ruins = 0;
+  for (const t of map.slice().sort(() => rnd() - 0.5)) { if (ruins >= 6) break; if (land(t) && t.city == null && !t.res && S.cities.every(c => cheb(c, t) >= 2)) { t.res = 'ruin'; ruins++; } }
+  for (const c of S.cities) if (c.owner) claim(c);
+  for (const id of order) startTurnIncome(id, true);
+  revealAll();
+}
+function makeCity(x, y, owner, capital) {
+  const tr = owner ? T(owner) : null;
+  const used = new Set(S.cities.filter(c => c.owner === owner).map(c => c.name));
+  const name = tr ? (tr.names.find(n => !used.has(n)) || tr.names[0] + ' ' + (used.size + 1)) : pickR(['Old Mill', 'Hollow', 'Crossing', 'Stonefold', 'Driftwood', 'Ashby', 'Weir', 'Marrow', 'Saltmarsh', 'Kettle', 'Brindle', 'Cairn', 'Lantern Rest']);
+  const c = { id: S.cities.length + 1, name, owner, x, y, level: owner ? 1 : 0, pop: 0, capital: !!capital, workshop: false, radius: 1, layout: owner ? baseLayout() : [], park: 0, founded: S.turn || 1 };
+  S.cities.push(c); tile(x, y).city = c.id;
+  return c;
+}
+function baseLayout() { return [{ t: 'townhall', x: 4, y: 4 }, { t: 'tower', x: 6, y: 3 }]; }
+function claim(c) {
+  for (let dy = -c.radius; dy <= c.radius; dy++) for (let dx = -c.radius; dx <= c.radius; dx++) { const t = tile(c.x + dx, c.y + dy); if (t && (t.owner == null || (t.x === c.x && t.y === c.y))) t.owner = c.id; }
+}
+function addUnit(tribe, kind, x, y, home) {
+  const tt = T(tribe).titan, b = kind === 'titan' ? { ...UNITS.titan, ...tt } : UNITS[kind];
+  const u = { id: uidc++, tribe, kind, x, y, hp: b.hp, maxHp: b.hp, moved: true, attacked: true, home, kills: 0, vet: false, revealed: false, anim: 0, ax: x, ay: y };
+  S.units.push(u); return u;
+}
+const ustat = u => { const b = u.kind === 'titan' ? { ...UNITS.titan, ...T(u.tribe).titan } : UNITS[u.kind]; return b; };
+function cityIncome(c) {
+  if (!c.owner) return 0;
+  let s = c.level + (c.workshop ? 1 : 0) + (c.capital ? 1 : 0) + c.layout.filter(b => b.t === 'mine').length;
+  if (c.capital && T(c.owner).key === 'tithe') s += 2;
+  if (c.layout.some(b => b.t === 'unique') && c.owner === 'kemet') s += 2;
+  return s;
+}
+const incomeOf = tr => S.cities.filter(c => c.owner === tr).reduce((s, c) => s + cityIncome(c), 0) + (tr !== S.player ? 1 : 0);
+function startTurnIncome(tr, first) {
+  const st = S.tribes[tr];
+  if (!first) st.stars += incomeOf(tr);
+  for (const u of S.units) if (u.tribe === tr) {
+    u.moved = false; u.attacked = false; u.startedHome = tile(u.x, u.y).owner != null && S.cities.find(c => c.id === tile(u.x, u.y).owner)?.owner === tr;
+    if (T(tr).key === 'rootwalk' && tile(u.x, u.y).terr === 'forest') u.hp = Math.min(u.maxHp, u.hp + 2);
+  }
+  for (const c of S.cities) if (c.owner === tr) {
+    if (c.owner === 'legion' && c.layout.some(b => b.t === 'unique')) grow(c, 1);
+    for (const b of c.layout) b.hp = undefined; // ruined buildings repair between turns
+  }
+  for (const u of S.units) if (u.tribe === tr && u.kind === 'titan' && tr === 'verdant') for (const v of S.units) if (v.tribe === tr && v !== u && cheb(u, v) <= 1) v.hp = Math.min(v.maxHp, v.hp + 2);
+}
+
+/* ---------- movement and combat ---------- */
+function canEnter(u, t) {
+  if (!t) return false;
+  if (t.terr === 'water' || t.terr === 'ocean') return has(u.tribe, 'sailing') || T(u.tribe).key === 'tidebound';
+  if (t.terr === 'mountain') return has(u.tribe, 'climbing');
+  return true;
+}
+function stepCost(u, t) { if (t.terr === 'forest' && T(u.tribe).key !== 'rootwalk') return 2; if (t.terr === 'mountain') return 2; return 1; }
+function movePoints(u) {
+  let mv = ustat(u).mv;
+  const t = tile(u.x, u.y);
+  if ((t.terr === 'water' || t.terr === 'ocean')) mv = T(u.tribe).key === 'longships' ? 3 : 2;
+  if (T(u.tribe).key === 'roads' && u.startedHome) mv += 1;
+  return mv;
+}
+const isEnemy = (u, v) => v && v.tribe !== u.tribe;
+function reachable(u) {
+  const out = new Map(), start = `${u.x},${u.y}`, mp = movePoints(u);
+  const q = [{ x: u.x, y: u.y, left: mp }]; const best = { [start]: mp };
+  while (q.length) {
+    const cur = q.shift();
+    const zoc = near(cur.x, cur.y).some(n => { const v = unitAt(n.x, n.y); return v && isEnemy(u, v); }) && !(cur.x === u.x && cur.y === u.y);
+    if (zoc) continue;
+    for (const n of near(cur.x, cur.y)) {
+      if (!canEnter(u, n)) continue;
+      const occ = unitAt(n.x, n.y); if (occ) continue;
+      const c = n.city != null ? S.cities[n.city - 1] : null;
+      if (c && c.owner && c.owner !== u.tribe) continue; // enemy cities are raided, not walked into
+      const cost = Math.min(cur.left, stepCost(u, n)), left = cur.left - cost, k = `${n.x},${n.y}`;
+      if (best[k] != null && best[k] >= left) continue;
+      best[k] = left; out.set(k, n);
+      if (left > 0) q.push({ x: n.x, y: n.y, left });
+    }
+  }
+  return [...out.values()];
+}
+function attackables(u) { const r = ustat(u).rng; return S.units.filter(v => v.hp > 0 && isEnemy(u, v) && cheb(u, v) <= r && visibleTo(S.player === u.tribe ? u.tribe : null, v)); }
+function raidables(u) { return S.cities.filter(c => c.owner && c.owner !== u.tribe && cheb(u, c) === 1 && !unitAt(c.x, c.y)); }
+function defBonus(v) {
+  const t = tile(v.x, v.y), c = t.city != null ? S.cities[t.city - 1] : null;
+  if (c && c.owner === v.tribe) return c.layout.filter(b => b.t === 'wall').length >= 4 ? 2.5 : 1.5;
+  if (t.terr === 'forest' && (has(v.tribe, 'archery') || T(v.tribe).key === 'bushido')) return 1.5;
+  if (t.terr === 'mountain' && (has(v.tribe, 'climbing') || T(v.tribe).key === 'bushido')) return 1.5;
+  if ((t.terr === 'water' || t.terr === 'ocean') && T(v.tribe).key === 'tidebound') return 1.3;
+  return 1;
+}
+function combat(a, d) {
+  const A = ustat(a), Dd = ustat(d);
+  a.revealed = d.revealed = true;
+  if (seenNow(d.x, d.y)) fx.push({ kind: 'clash', x: d.x, y: d.y, t: 0 });
+  if (a.kind === 'spy' && (d.kind === 'titan' || d.kind === 'knight')) { d.hp = 0; note(`${T(a.tribe).name}'s Spy assassinated a ${d.kind === 'titan' ? T(d.tribe).titan.name : 'Knight'}!`, T(a.tribe).c1); afterKill(a, d); return; }
+  const aF = A.atk * a.hp / a.maxHp, dF = Dd.def * d.hp / d.maxHp * defBonus(d), tot = aF + dF || 1;
+  const dmgD = Math.max(1, Math.round(aF / tot * A.atk * 4.5));
+  d.hp -= dmgD; floaty(d.x, d.y, `-${dmgD}`, '#ff7466');
+  if (d.hp > 0 && cheb(a, d) <= Dd.rng) { const dmgA = Math.round(dF / tot * Dd.def * 4.5); if (dmgA > 0) { a.hp -= dmgA; floaty(a.x, a.y, `-${dmgA}`, '#ff7466'); } }
+  const nm = v => v.kind === 'titan' ? T(v.tribe).titan.name : UNITS[v.kind].name;
+  if (d.tribe === S.player && a.tribe !== S.player) note(`${T(a.tribe).name} attacked your ${nm(d)}${d.hp <= 0 ? ' and destroyed it' : ''}.`, T(a.tribe).c1);
+  if (d.hp <= 0) afterKill(a, d);
+  if (a.hp <= 0) { a.hp = 0; removeDead(); }
+}
+function afterKill(a, d) {
+  d.hp = 0; a.kills++; S.tribes[a.tribe].kills++;
+  if (a.kills >= 3 && !a.vet) { a.vet = true; a.maxHp += 5; a.hp = a.maxHp; floaty(a.x, a.y, 'VETERAN', '#e9c478'); }
+  const dx = d.x, dy = d.y;
+  removeDead();
+  if (ustat(a).rng === 1 && a.hp > 0 && canEnter(a, tile(dx, dy)) && !(tile(dx, dy).city && S.cities[tile(dx, dy).city - 1].owner && S.cities[tile(dx, dy).city - 1].owner !== a.tribe)) moveUnit(a, dx, dy, true);
+}
+function removeDead() { S.units = S.units.filter(u => u.hp > 0); }
+function moveUnit(u, x, y, free) {
+  u.x = x; u.y = y; if (!free) u.moved = true;
+  const t = tile(x, y);
+  if (t.trap && t.trap !== u.tribe) {
+    u.hp -= 5; t.trap = null; u.moved = true; u.attacked = true; u.revealed = true;
+    floaty(x, y, 'TRAP!', '#ff7466'); if (seenNow(x, y)) fx.push({ kind: 'boom', x, y, t: 0 });
+    note(u.tribe === S.player ? 'A hidden trap! Your unit took 5 damage.' : `${T(u.tribe).name} walked into your trap.`, '#ff7466');
+    if (u.hp <= 0) { removeDead(); return; }
+  }
+  if (t.res === 'ruin') { t.res = null; exploreRuin(u); }
+  if (u.tribe === S.player) revealAround(x, y, t.terr === 'mountain' ? 2 : 1);
+}
+const RUIN_TALES = [
+  'a Roman coin with a QR code on it', 'a samurai helmet full of floppy disks', 'a pharaoh’s mask wearing headphones', 'a Viking rune that says LOADING…', 'a Renaissance sketch of a smartphone', 'a coral crown that hums the national anthem of nowhere', 'a clock that runs on both sides of its face', 'an acorn older than the sun'];
+function exploreRuin(u) {
+  const tr = S.tribes[u.tribe], r = rnd(), tale = pickR(RUIN_TALES);
+  let msg;
+  if (r < 0.35) { tr.stars += 8; msg = `+8 stars`; }
+  else if (r < 0.6) { const opts = TECH_IDS.filter(k => !tr.techs.includes(k) && canResearch(u.tribe, k)); if (opts.length) { const k = pickR(opts); tr.techs.push(k); msg = `free technology: ${TECHS[k].name}`; } else { tr.stars += 8; msg = '+8 stars'; } }
+  else if (r < 0.8) { u.vet = true; u.maxHp += 5; u.hp = u.maxHp; msg = 'your unit became a veteran'; }
+  else { if (u.tribe === S.player) revealAround(u.x, u.y, 4); tr.stars += 3; msg = 'a map of the region and 3 stars'; }
+  if (u.tribe === S.player) note(`Time ruin: you found ${tale}. Reward: ${msg}.`, '#e9c478');
+}
+
+/* ---------- cities, growth, tech ---------- */
+const HARVEST = { crop: 'organization', game: 'hunting', fish: 'fishing', ore: 'mining' };
+function grow(c, n) {
+  c.pop += n;
+  while (c.pop >= c.level + 1) { c.pop -= c.level + 1; c.level++; levelUp(c); }
+}
+const LEVEL_REWARDS = {
+  2: [['workshop', 'Workshop', '+1 star every turn'], ['explorer', 'Explorer', 'Reveal the land around this city']],
+  3: [['walls', 'City Walls', 'Eight free wall segments in this city'], ['treasury', 'Treasury', '+6 stars now']],
+  4: [['borders', 'Border Growth', 'Claim land two tiles out'], ['boom', 'Population Boom', '+3 population']],
+  5: [['titan', 'Titan', 'A free Titan joins you here'], ['park', 'Monument Park', '+250 score']],
+};
+function levelUp(c) {
+  const opts = LEVEL_REWARDS[Math.min(5, c.level)];
+  if (c.owner === S.player && !bulk) { pendingLevel.push(c.id); return; }
+  applyReward(c, opts[c.level >= 5 ? 0 : 0][0]);
+}
+function applyReward(c, key) {
+  const tr = S.tribes[c.owner];
+  if (key === 'workshop') c.workshop = true;
+  else if (key === 'explorer') { if (c.owner === S.player) revealAround(c.x, c.y, 4); tr.stars += 2; }
+  else if (key === 'walls') { const spots = wallRing(); let n = 0; for (const [x, y] of spots) { if (n >= 8) break; if (!c.layout.some(b => occupies(b, x, y))) { c.layout.push({ t: 'wall', x, y }); n++; } } }
+  else if (key === 'treasury') tr.stars += 6;
+  else if (key === 'borders') { c.radius = 2; claim(c); }
+  else if (key === 'boom') grow(c, 3);
+  else if (key === 'titan') { const spot = [tile(c.x, c.y), ...near(c.x, c.y)].find(t => !unitAt(t.x, t.y) && canEnterTribe(c.owner, t)); if (spot) { const u = addUnit(c.owner, 'titan', spot.x, spot.y, c.id); u.moved = u.attacked = true; } }
+  else if (key === 'park') { c.park += 250; tr.park += 250; }
+}
+const canEnterTribe = (tr, t) => canEnter({ tribe: tr }, t);
+function wallRing() { const out = []; for (let i = 2; i <= 7; i++) { out.push([i, 2], [i, 7]); } for (let i = 3; i <= 6; i++) out.push([2, i], [7, i]); return out; }
+function techCost(tr, k) {
+  const n = S.cities.filter(c => c.owner === tr).length, t = TECHS[k].tier;
+  let c = 2 + t * 2 + n;
+  if (T(tr).key === 'overclock') c -= 1;
+  if (k === 'sailing' && T(tr).key === 'longships') c -= 3;
+  return Math.max(2, c);
+}
+function canResearch(tr, k) {
+  const st = S.tribes[tr], r = TECHS[k].req;
+  if (st.techs.includes(k)) return false;
+  if (!r) return true;
+  if (r === 'any3') return ['smithery', 'engineering', 'chivalry'].some(x => st.techs.includes(x));
+  return st.techs.includes(r);
+}
+function research(tr, k) { const st = S.tribes[tr], c = techCost(tr, k); if (!canResearch(tr, k) || st.stars < c) return false; st.stars -= c; st.techs.push(k); return true; }
+function unitCost(tr, kind) { let c = UNITS[kind].cost; if (kind === 'catapult' && T(tr).key === 'invention') c = 4; return c; }
+function canTrain(tr, kind) { const t = UNITS[kind].tech; return !t || has(tr, t); }
+function supportOf(c) { return S.units.filter(u => u.home === c.id && u.hp > 0).length; }
+function train(c, kind) {
+  const tr = c.owner, st = S.tribes[tr], cost = unitCost(tr, kind);
+  if (!canTrain(tr, kind) || st.stars < cost || unitAt(c.x, c.y) || supportOf(c) >= c.level + 1) return false;
+  if (kind === 'titan' && S.units.some(u => u.tribe === tr && u.kind === 'titan' && u.home === c.id)) return false;
+  st.stars -= cost; addUnit(tr, kind, c.x, c.y, c.id); return true;
+}
+function harvest(tr, t) {
+  const st = S.tribes[tr];
+  if (!t.res || t.res === 'ruin' || t.owner == null) return false;
+  const c = S.cities[t.owner - 1];
+  if (!c || c.owner !== tr || !has(tr, HARVEST[t.res]) || st.stars < 2) return false;
+  st.stars -= 2; const gain = t.res === 'ore' ? 2 : 1; t.imp = t.res; t.res = null; grow(c, gain);
+  return true;
+}
+function capture(u) {
+  const t = tile(u.x, u.y), c = t.city != null ? S.cities[t.city - 1] : null;
+  if (!c || c.owner || u.moved) return false;
+  c.owner = u.tribe; c.level = 1; c.layout = baseLayout(); c.founded = S.turn; claim(c);
+  u.moved = u.attacked = true;
+  if (u.tribe === S.player) { note(`${c.name} joins ${T(u.tribe).name}.`, T(u.tribe).c1); revealAround(c.x, c.y, 2); }
+  return true;
+}
+function placeTrap(tr, t) {
+  const st = S.tribes[tr];
+  if (st.stars < 3 || t.trap || t.city != null || t.owner == null || S.cities[t.owner - 1].owner !== tr || unitAt(t.x, t.y)) return false;
+  const traps = S.map.filter(m => m.trap === tr && m.owner === t.owner).length;
+  if (traps >= 2) return false;
+  st.stars -= 3; t.trap = tr; return true;
+}
+
+/* ---------- city layouts (the Clash part) ---------- */
+const occupies = (b, x, y) => { const s = b.t === 'townhall' ? 2 : 1; return x >= b.x && x < b.x + s && y >= b.y && y < b.y + s; };
+const countB = (c, t) => c.layout.filter(b => b.t === t).length;
+function canBuild(c, t, x, y) {
+  const d = BLD[t];
+  if (d.tech && !has(c.owner, d.tech)) return 'Needs ' + TECHS[d.tech].name;
+  if (countB(c, t) >= d.limit(c.level)) return `Limit ${d.limit(c.level)} at city level ${c.level}`;
+  if (S.tribes[c.owner].stars < d.cost) return 'Not enough stars';
+  if (x != null && (x < 0 || y < 0 || x >= G || y >= G || c.layout.some(b => occupies(b, x, y)))) return 'That spot is taken';
+  return '';
+}
+function build(c, t, x, y) { if (canBuild(c, t, x, y)) return false; S.tribes[c.owner].stars -= BLD[t].cost; c.layout.push({ t, x, y }); return true; }
+function bname(tr, t) { if (t === 'tower') return T(tr).tower; if (t === 'cannon') return T(tr).cannon; if (t === 'unique') return T(tr).unique.name; return BLD[t].name; }
+function aiLayout(c) {
+  const tr = c.owner, st = S.tribes[tr];
+  const free = () => { for (let k = 0; k < 40; k++) { const x = 1 + Math.floor(rnd() * 8), y = 1 + Math.floor(rnd() * 8); if (!c.layout.some(b => occupies(b, x, y)) && !(x >= 3 && x <= 6 && y >= 3 && y <= 6 && rnd() < 0.6)) return [x, y]; } return null; };
+  const wish = ['tower', 'mine', 'unique', 'barracks', 'cannon', 'tower'];
+  for (const t of wish) {
+    if (st.stars < BLD[t].cost + 3) break;
+    if (canBuild(c, t)) continue;
+    const p = free(); if (p) build(c, t, p[0], p[1]);
+  }
+  if (has(tr, 'masonry') && st.stars > 6) for (const [x, y] of wallRing()) { if (st.stars < 4) break; if (!canBuild(c, 'wall', x, y)) build(c, 'wall', x, y); }
+}
+
+/* ======================================================================
+   THE RAID ENGINE (Clash-style siege of a city)
+   ====================================================================== */
+const TROOP = {
+  warrior:   { n: 4, hp: 42, dmg: 8, rate: 1, range: 0.5, speed: 1.6, pref: 'any' },
+  spy:       { n: 2, hp: 26, dmg: 6, rate: 0.7, range: 0.5, speed: 2.6, pref: 'loot' },
+  rider:     { n: 4, hp: 48, dmg: 9, rate: 1, range: 0.5, speed: 3.0, pref: 'loot' },
+  archer:    { n: 4, hp: 30, dmg: 7, rate: 1.1, range: 3.4, speed: 1.6, pref: 'any', ranged: true },
+  defender:  { n: 4, hp: 90, dmg: 5, rate: 1, range: 0.5, speed: 1.3, pref: 'any' },
+  swordsman: { n: 4, hp: 75, dmg: 13, rate: 1, range: 0.5, speed: 1.5, pref: 'any' },
+  catapult:  { n: 1, hp: 120, dmg: 55, rate: 2.6, range: 5.2, speed: 0.9, pref: 'defense', ranged: true, splash: 0.9 },
+  knight:    { n: 3, hp: 95, dmg: 15, rate: 1, range: 0.5, speed: 2.7, pref: 'any' },
+  titan:     { n: 1, hp: 720, dmg: 48, rate: 1.4, range: 0.7, speed: 1.1, pref: 'defense', big: true },
+};
+let RD = null;
+function bHp(b, c) { return b.t === 'townhall' ? 420 + 160 * c.level : BLD[b.t].hp; }
+function startRaid(city, attackers, interactive) {
+  const c = city, tr = attackers[0].tribe, def = c.owner;
+  const blds = c.layout.map(b => ({ ...b, size: b.t === 'townhall' ? 2 : 1, max: bHp(b, c), hp: bHp(b, c), cd: 0, dead: false }));
+  const squads = attackers.map(u => { const d = TROOP[u.kind], frac = u.hp / u.maxHp; return { unit: u, kind: u.kind, left: Math.max(1, Math.round(d.n * Math.max(0.25, frac))), placed: false }; });
+  RD = { city: c, tr, def, blds, squads, troops: [], guards: [], shots: [], fx: [], t: 0, started: false, over: false, result: null, interactive, sel: 0, timeLimit: 60 };
+  if (!interactive) {
+    // the AI deploys everything from the side it came from
+    const side = attackers[0], dx = side.x - c.x, dy = side.y - c.y;
+    for (const sq of squads) dropSquad(sq, 4.5 + dx * 6.5 + (rnd() - 0.5) * 3, 4.5 + dy * 6.5 + (rnd() - 0.5) * 3);
+    let guard = 0; while (!RD.over && guard++ < 2400) stepRaid(0.05);
+    if (!RD.over) endRaid(false);
+  }
+}
+function dropSquad(sq, x, y) {
+  if (sq.placed || RD.over) return;
+  x = clamp(x, -1.6, G + 0.6); y = clamp(y, -1.6, G + 0.6);
+  if (x > -0.4 && x < G + 0.4 && y > -0.4 && y < G + 0.4) { // snap to the nearest edge
+    const opts = [[-0.9, y], [G + 0.4, y], [x, -0.9], [x, G + 0.4]]; let best = opts[0], bd = 1e9; for (const o of opts) { const d = Math.hypot(o[0] - x, o[1] - y); if (d < bd) { bd = d; best = o; } } [x, y] = best;
+  }
+  sq.placed = true;
+  const d = TROOP[sq.kind], tribe = RD.tr, vet = sq.unit.vet ? 1.25 : 1, inv = sq.kind === 'catapult' && T(tribe).key === 'invention' ? 1.6 : 1;
+  for (let i = 0; i < sq.left; i++) RD.troops.push({ sq, kind: sq.kind, x: x + (rnd() - 0.5) * 0.8, y: y + (rnd() - 0.5) * 0.8, hp: d.hp * vet, max: d.hp * vet, dmg: d.dmg * vet * inv, rate: d.rate, cd: rnd() * 0.5, range: d.range, speed: d.speed, pref: d.pref, ranged: !!d.ranged, splash: d.splash || 0, big: !!d.big, tg: null, face: 1, anim: rnd() * 5 });
+  if (!RD.started) {
+    RD.started = true;
+    const bar = RD.blds.find(b => b.t === 'barracks' || (b.t === 'unique' && RD.def === 'fjords'));
+    if (bar) { const n = bar.t === 'unique' ? 5 : 3; for (let i = 0; i < n; i++) RD.guards.push({ x: bar.x + 0.5, y: bar.y + 0.5, hp: bar.t === 'unique' ? 70 : 55, max: bar.t === 'unique' ? 70 : 55, dmg: bar.t === 'unique' ? 11 : 8, cd: 0, anim: rnd() * 5 }); }
+  }
+}
+function rectDist(px, py, b) { const cx = clamp(px, b.x, b.x + b.size), cy = clamp(py, b.y, b.y + b.size); return Math.hypot(px - cx, py - cy); }
+function bCenter(b) { return [b.x + b.size / 2, b.y + b.size / 2]; }
+function pickTarget(tp) {
+  const live = RD.blds.filter(b => !b.dead && b.t !== 'wall');
+  let pool = live;
+  if (tp.pref === 'defense') { const d = live.filter(b => b.t === 'tower' || b.t === 'cannon'); if (d.length) pool = d; }
+  if (tp.pref === 'loot') { const d = live.filter(b => b.t === 'mine' || b.t === 'unique'); if (d.length) pool = d; }
+  let best = null, bd = 1e9; for (const b of pool) { const d = rectDist(tp.x, tp.y, b); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function hitBuilding(b, dmg) {
+  if (b.dead) return;
+  let m = 1;
+  const spire = RD.def === 'syndicate' && RD.blds.find(x => x.t === 'unique' && !x.dead);
+  if (spire && spire !== b) { const [sx, sy] = bCenter(spire), [bx, by] = bCenter(b); if (Math.hypot(sx - bx, sy - by) < 2.6) m = 0.7; }
+  b.hp -= dmg * m;
+  if (b.hp <= 0) { b.dead = true; RD.fx.push({ boom: true, x: b.x + b.size / 2, y: b.y + b.size / 2, t: 0 }); if (b.t === 'townhall') endRaid(true); }
+}
+function stepRaid(dt) {
+  const R = RD; if (!R || R.over) return;
+  if (R.started) R.t += dt;
+  const slow = R.def === 'abyssal' && R.blds.some(b => b.t === 'unique' && !b.dead) ? 0.65 : 1;
+  const grove = R.def === 'verdant' && R.blds.some(b => b.t === 'unique' && !b.dead);
+  if (grove) for (const b of R.blds) if (!b.dead) b.hp = Math.min(b.max, b.hp + b.max * 0.012 * dt);
+  const live = R.troops.filter(t => t.hp > 0);
+  for (const tp of live) {
+    tp.anim += dt; tp.cd -= dt;
+    // guards nearby take priority for melee troops
+    const g = R.guards.find(gd => gd.hp > 0 && Math.hypot(gd.x - tp.x, gd.y - tp.y) < (tp.ranged ? tp.range : 0.9));
+    if (g) { if (tp.cd <= 0) { tp.cd = tp.rate; g.hp -= tp.dmg; if (tp.ranged) R.shots.push({ x0: tp.x, y0: tp.y, x1: g.x, y1: g.y, t: 0, T: 0.25, col: '#f4ecdc' }); } continue; }
+    if (!tp.tg || tp.tg.dead) tp.tg = pickTarget(tp);
+    const b = tp.tg; if (!b) continue;
+    const d = rectDist(tp.x, tp.y, b);
+    if (d <= tp.range + 0.15) {
+      if (tp.cd <= 0) {
+        tp.cd = tp.rate;
+        const [bx, by] = bCenter(b);
+        if (tp.ranged) R.shots.push({ x0: tp.x, y0: tp.y, x1: bx, y1: by, t: 0, T: tp.splash ? 0.6 : 0.3, col: tp.splash ? '#3a2a1a' : '#f4ecdc', arc: !!tp.splash, onHit: () => { hitBuilding(b, tp.dmg); if (tp.splash) for (const o of R.blds) if (o !== b && !o.dead && rectDist(bx, by, o) < tp.splash) hitBuilding(o, tp.dmg * 0.5); } });
+        else hitBuilding(b, tp.dmg);
+      }
+      continue;
+    }
+    const [bx, by] = bCenter(b), dx = bx - tp.x, dy = by - tp.y, len = Math.hypot(dx, dy) || 1;
+    const nx = tp.x + dx / len * tp.speed * slow * dt, ny = tp.y + dy / len * tp.speed * slow * dt;
+    tp.face = (dx - dy) >= 0 ? 1 : -1;
+    const block = R.blds.find(o => !o.dead && o !== b && rectDist(nx, ny, o) < 0.18);
+    if (block) { tp.tg = block; continue; }
+    tp.x = nx; tp.y = ny;
+  }
+  // defenses
+  const dojo = R.def === 'shogunate' && R.blds.some(b => b.t === 'unique' && !b.dead) ? 0.6 : 1;
+  const shop = R.def === 'clockwork' && R.blds.some(b => b.t === 'unique' && !b.dead);
+  for (const b of R.blds) {
+    if (b.dead || (b.t !== 'tower' && b.t !== 'cannon')) continue;
+    b.cd -= dt; if (b.cd > 0 || !R.started) continue;
+    const D = BLD[b.t], range = D.range + (b.t === 'cannon' && shop ? 1 : 0), [cx, cy] = bCenter(b);
+    let best = null, bd = range; for (const tp of live) if (tp.hp > 0) { const d = Math.hypot(tp.x - cx, tp.y - cy); if (d < bd) { bd = d; best = tp; } }
+    if (!best) continue;
+    b.cd = D.rate * (b.t === 'tower' ? dojo : 1);
+    const dmg = D.dmg * (b.t === 'cannon' && shop ? 1.3 : 1) * (best.big && R.tr === 'legion' && b.t === 'tower' ? 0.4 : 1), tx = best.x, ty = best.y;
+    R.shots.push({ x0: cx, y0: cy, x1: tx, y1: ty, t: 0, T: b.t === 'cannon' ? 0.45 : 0.22, col: b.t === 'cannon' ? '#1b1b1f' : T(R.def).c2, arc: b.t === 'cannon', onHit: () => { for (const tp of R.troops) if (tp.hp > 0 && Math.hypot(tp.x - tx, tp.y - ty) < (D.splash || 0.35)) tp.hp -= dmg; } });
+  }
+  for (const gd of R.guards) {
+    if (gd.hp <= 0) continue; gd.anim += dt; gd.cd -= dt;
+    let best = null, bd = 6; for (const tp of live) if (tp.hp > 0) { const d = Math.hypot(tp.x - gd.x, tp.y - gd.y); if (d < bd) { bd = d; best = tp; } }
+    if (!best) continue;
+    if (bd < 0.6) { if (gd.cd <= 0) { gd.cd = 1; best.hp -= gd.dmg; } }
+    else { gd.x += (best.x - gd.x) / bd * 1.8 * dt; gd.y += (best.y - gd.y) / bd * 1.8 * dt; }
+  }
+  for (const s of R.shots) { s.t += dt; if (s.t >= s.T && !s.done) { s.done = true; if (s.onHit) s.onHit(); } }
+  R.shots = R.shots.filter(s => s.t < s.T + 0.05);
+  for (const f of R.fx) f.t += dt; R.fx = R.fx.filter(f => f.t < 0.8);
+  if (R.over) return;
+  const anyLeft = R.troops.some(t => t.hp > 0) || R.squads.some(s => !s.placed);
+  if ((R.started && !anyLeft) || R.t > R.timeLimit) endRaid(false);
+}
+function destruction() { const all = RD.blds.filter(b => b.t !== 'wall'), tot = all.reduce((s, b) => s + b.max, 0); return tot ? all.filter(b => b.dead).reduce((s, b) => s + b.max, 0) / tot : 0; }
+function endRaid(won) {
+  const R = RD; if (R.over) return; R.over = true; R.result = won;
+  for (const sq of R.squads) {
+    const mine = R.troops.filter(t => t.sq === sq), u = sq.unit;
+    if (!sq.placed) continue;
+    const frac = mine.reduce((s, t) => s + Math.max(0, t.hp), 0) / mine.reduce((s, t) => s + t.max, 0);
+    u.hp = mine.some(t => t.hp > 0) ? Math.max(1, Math.round(u.maxHp * frac)) : 0;
+    u.moved = u.attacked = true;
+  }
+  const c = R.city, pct = Math.round(destruction() * 100), att = R.tr;
+  if (won) {
+    const prev = c.owner;
+    c.owner = att; c.capital = false; c.layout = c.layout.filter((b, i) => !R.blds[i].dead || b.t === 'townhall');
+    for (const t of S.map) if (t.owner === c.id) t.owner = null;
+    claim(c);
+    for (const u of S.units) if (u.home === c.id && u.tribe === prev) u.home = null;
+    const lead = R.squads.find(s => s.unit.hp > 0);
+    if (lead) { lead.unit.x = c.x; lead.unit.y = c.y; lead.unit.home = c.id; }
+    S.tribes[att].stars += 5;
+    note(`${T(att).name} stormed ${c.name} (${pct}% destroyed) and took the city!`, T(att).c1);
+    checkAlive();
+  } else note(`${c.name} held against ${T(att).name}. ${pct}% destroyed.`, T(c.owner).c1);
+  removeDead();
+  if (att === S.player || c.owner === S.player) revealAround(c.x, c.y, 1);
+}
+function checkAlive() {
+  for (const id of S.order) { const st = S.tribes[id]; if (st.alive && !S.cities.some(c => c.owner === id)) { st.alive = false; S.units = S.units.filter(u => u.tribe !== id); note(`${T(id).name} has fallen from history.`, T(id).c1); } }
+}
+
+/* ======================================================================
+   THE RIVALS' MINDS
+   ====================================================================== */
+let bulk = false;
+function aiTurn(tr) {
+  bulk = true;
+  const st = S.tribes[tr]; if (!st.alive) { bulk = false; return; }
+  startTurnIncome(tr);
+  const prio = ['organization', 'hunting', 'riding', 'archery', 'climbing', 'shields', 'fishing', 'masonry', 'mining', 'chivalry', 'smithery', 'engineering', 'sailing', 'ascension'];
+  // grow cities first
+  for (const t of S.map) if (t.res && t.res !== 'ruin' && t.owner != null && S.cities[t.owner - 1].owner === tr && st.stars >= 4) harvest(tr, t);
+  const next = prio.find(k => canResearch(tr, k));
+  if (next && st.stars >= techCost(tr, next) + 2 && rnd() < 0.7) research(tr, next);
+  // army
+  const mine = S.units.filter(u => u.tribe === tr).sort(() => rnd() - 0.5);
+  for (const u of mine) {
+    if (u.hp <= 0) continue;
+    const t = tile(u.x, u.y), here = t.city != null ? S.cities[t.city - 1] : null;
+    if (here && !here.owner) { capture(u); continue; }
+    const targets = S.units.filter(v => v.hp > 0 && v.tribe !== tr && cheb(u, v) <= ustat(u).rng);
+    if (targets.length) { const v = targets.sort((a, b) => a.hp - b.hp)[0]; combat(u, v); u.attacked = u.moved = true; continue; }
+    const rc = raidables(u)[0];
+    if (rc && u.hp > u.maxHp * 0.5) { const force = S.units.filter(v => v.tribe === tr && v.hp > 0 && cheb(v, rc) === 1 && !v.attacked); startRaid(rc, force, false); RD = null; continue; }
+    if (u.hp < u.maxHp * 0.4 && t.owner != null && S.cities[t.owner - 1].owner === tr) { u.hp = Math.min(u.maxHp, u.hp + 4); continue; }
+    // move toward a goal
+    const goals = [...S.cities.filter(c => !c.owner).map(c => ({ x: c.x, y: c.y, w: 1 })), ...S.cities.filter(c => c.owner && c.owner !== tr).map(c => ({ x: c.x, y: c.y, w: S.turn > 6 ? 0.8 : 3 })), ...S.units.filter(v => v.tribe !== tr && v.hp > 0).map(v => ({ x: v.x, y: v.y, w: 1.4 }))];
+    if (!goals.length) continue;
+    const goal = goals.sort((a, b) => cheb(u, a) * a.w - cheb(u, b) * b.w)[0];
+    const opts = reachable(u);
+    if (!opts.length) continue;
+    const best = opts.sort((a, b) => cheb(a, goal) - cheb(b, goal) || rnd() - 0.5)[0];
+    if (cheb(best, goal) < cheb(u, goal)) moveUnit(u, best.x, best.y);
+    const after = S.units.filter(v => v.hp > 0 && v.tribe !== tr && cheb(u, v) <= ustat(u).rng);
+    if (u.hp > 0 && after.length) combat(u, after[0]);
+  }
+  removeDead();
+  // traps on the approach
+  if (S.turn > 4 && st.stars > 8 && rnd() < 0.3) { const cs = S.cities.filter(c => c.owner === tr); const c = pickR(cs); if (c) { const spots = near(c.x, c.y, c.radius).filter(t => t.terr === 'plain' || t.terr === 'forest'); const t = pickR(spots); if (t) placeTrap(tr, t); } }
+  // recruit
+  const kinds = ['titan', 'knight', 'swordsman', 'catapult', 'archer', 'defender', 'rider', 'spy', 'warrior'].filter(k => canTrain(tr, k));
+  for (const c of S.cities.filter(c => c.owner === tr)) {
+    if (st.stars < 2) break;
+    const k = kinds.find(k => unitCost(tr, k) <= st.stars - (S.turn > 8 ? 1 : 0) && (k !== 'spy' || rnd() < 0.15) && (k !== 'titan' || rnd() < 0.5));
+    if (k) train(c, k);
+  }
+  for (const c of S.cities.filter(c => c.owner === tr)) aiLayout(c);
+  bulk = false;
+}
+
+/* ======================================================================
+   VISIBILITY (fog of war) AND STRATEGO HIDDEN RANKS
+   ====================================================================== */
+function revealAround(x, y, r) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const t = tile(x + dx, y + dy); if (t) t.seen = true; } }
+function revealAll() {
+  for (const u of S.units) if (u.tribe === S.player) revealAround(u.x, u.y, tile(u.x, u.y).terr === 'mountain' ? 2 : 1);
+  for (const c of S.cities) if (c.owner === S.player) revealAround(c.x, c.y, c.radius + 1);
+}
+function visibleTo(tr, v) { if (!tr) return true; if (v.tribe === tr) return true; const t = tile(v.x, v.y); return t.seen && S.units.some(u => u.tribe === tr && cheb(u, v) <= 2) || S.cities.some(c => c.owner === tr && cheb(c, v) <= c.radius + 1); }
+const knownRank = v => S.titleMode || v.tribe === S.player || v.revealed || v.kind === 'titan' || v.kind === 'catapult';
+
+/* ======================================================================
+   DRAWING
+   ====================================================================== */
+const cv = $('map'); let g = cv.getContext('2d'); const mainG = g;
+let W = 0, H = 0, dpr = 1;
+const cam = { x: 0, y: 0, z: 1 };
+function resize() { W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+const TW = 64, TH = 32;
+function iso(x, y, z = 0) { return [W / 2 + ((x - y) * TW / 2 - cam.x) * cam.z, H / 2 + ((x + y) * TH / 2 - z - cam.y) * cam.z]; }
+function screenToTile(sx, sy) { const X = (sx - W / 2) / cam.z + cam.x, Y = (sy - H / 2) / cam.z + cam.y; const a = X / (TW / 2), b = Y / (TH / 2); return [Math.floor((a + b) / 2), Math.floor((b - a) / 2)]; }
+const TERR = { plain: '#8fbf5a', forest: '#5f9a46', mountain: '#9a9488', water: '#3f9fd6', ocean: '#2a6fb0' };
+function diamond(x, y, z, col, inset = 0) {
+  const a = iso(x + inset, y + inset, z), b = iso(x + 1 - inset, y + inset, z), c = iso(x + 1 - inset, y + 1 - inset, z), d = iso(x + inset, y + 1 - inset, z);
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = col; g.fill();
+}
+function drawTile(t) {
+  const water = t.terr === 'water' || t.terr === 'ocean', z = water ? -6 : 0;
+  if (!t.seen) { diamond(t.x, t.y, 0, '#1b2028'); diamond(t.x, t.y, 0, 'rgba(255,255,255,.03)', 0.08); return; }
+  if (!water) { // block sides
+    const b = iso(t.x + 1, t.y, 0), c = iso(t.x + 1, t.y + 1, 0), d = iso(t.x, t.y + 1, 0), s = 10 * cam.z;
+    g.fillStyle = '#5c4a35'; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(c[0], c[1]); g.lineTo(c[0], c[1] + s); g.lineTo(d[0], d[1] + s); g.fill();
+    g.fillStyle = '#4a3b2a'; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(b[0], b[1]); g.lineTo(b[0], b[1] + s); g.lineTo(c[0], c[1] + s); g.fill();
+  }
+  diamond(t.x, t.y, z, TERR[t.terr]);
+  if (water) { const p = iso(t.x + 0.5, t.y + 0.5, z); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.beginPath(); const w = (time * 0.8 + t.x + t.y) % 1; g.moveTo(p[0] - 10 * cam.z, p[1] + (w - 0.5) * 6 * cam.z); g.lineTo(p[0] + 4 * cam.z, p[1] + (w - 0.5) * 6 * cam.z); g.stroke(); }
+  // territory tint + border
+  if (t.owner != null) {
+    const c = S.cities[t.owner - 1];
+    if (c && c.owner) {
+      diamond(t.x, t.y, z, rgba(T(c.owner).c1, 0.18));
+      const col = T(c.owner).c1; g.strokeStyle = col; g.lineWidth = 2.2 * cam.z;
+      const edge = (nx, ny, p0, p1) => { const n = tile(nx, ny); const nc = n && n.owner != null ? S.cities[n.owner - 1] : null; if (!nc || nc.owner !== c.owner) { const a = iso(p0[0], p0[1], z), b = iso(p1[0], p1[1], z); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } };
+      edge(t.x, t.y - 1, [t.x, t.y], [t.x + 1, t.y]); edge(t.x + 1, t.y, [t.x + 1, t.y], [t.x + 1, t.y + 1]); edge(t.x, t.y + 1, [t.x + 1, t.y + 1], [t.x, t.y + 1]); edge(t.x - 1, t.y, [t.x, t.y + 1], [t.x, t.y]);
+    }
+  }
+}
+function tri(x0, y0, x1, y1, x2, y2, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill(); }
+function drawDecor(t) {
+  if (!t.seen) return;
+  const p = iso(t.x + 0.5, t.y + 0.5, 0), s = cam.z;
+  if (t.terr === 'forest' && t.city == null) for (const [ox, oy, hh] of [[-10, -2, 22], [8, 2, 18], [-1, 7, 20]]) { tri(p[0] + ox * s - 7 * s, p[1] + oy * s, p[0] + ox * s + 7 * s, p[1] + oy * s, p[0] + ox * s, p[1] + (oy - hh) * s, '#2f6b33'); tri(p[0] + ox * s, p[1] + oy * s, p[0] + ox * s + 7 * s, p[1] + oy * s, p[0] + ox * s, p[1] + (oy - hh) * s, '#3d8040'); }
+  if (t.terr === 'mountain') { tri(p[0] - 22 * s, p[1] + 6 * s, p[0] + 16 * s, p[1] + 6 * s, p[0] - 4 * s, p[1] - 30 * s, '#7d776c'); tri(p[0] - 4 * s, p[1] + 6 * s, p[0] + 16 * s, p[1] + 6 * s, p[0] - 4 * s, p[1] - 30 * s, '#6a645a'); tri(p[0] - 10 * s, p[1] - 18 * s, p[0] + 2 * s, p[1] - 18 * s, p[0] - 4 * s, p[1] - 30 * s, '#f2f0ea'); }
+  const r = t.res || t.imp;
+  if (r) {
+    const done = !!t.imp, a = done ? 0.55 : 1; g.globalAlpha = a;
+    if (r === 'crop') for (let i = 0; i < 5; i++) { g.fillStyle = '#e8c25a'; g.fillRect(p[0] - 12 * s + i * 5 * s, p[1] - 10 * s, 2.5 * s, 10 * s); }
+    else if (r === 'game') { g.fillStyle = '#8a5a2b'; g.beginPath(); g.ellipse(p[0] + 8 * s, p[1] - 4 * s, 7 * s, 4 * s, 0, 0, TAU); g.fill(); g.fillRect(p[0] + 13 * s, p[1] - 10 * s, 2 * s, 6 * s); g.strokeStyle = '#5e3a17'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(p[0] + 14 * s, p[1] - 10 * s); g.lineTo(p[0] + 18 * s, p[1] - 15 * s); g.stroke(); }
+    else if (r === 'ore') { g.fillStyle = '#4a4f5a'; g.beginPath(); g.arc(p[0] + 10 * s, p[1], 6 * s, 0, TAU); g.fill(); g.fillStyle = '#9fe3ff'; g.fillRect(p[0] + 8 * s, p[1] - 3 * s, 3 * s, 3 * s); }
+    else if (r === 'fish') { g.fillStyle = '#e8f6ff'; g.beginPath(); g.ellipse(p[0], p[1] - 2 * s, 6 * s, 3 * s, 0, 0, TAU); g.fill(); tri(p[0] - 6 * s, p[1] - 2 * s, p[0] - 11 * s, p[1] - 6 * s, p[0] - 11 * s, p[1] + 2 * s, '#e8f6ff'); }
+    else if (r === 'ruin') { g.fillStyle = '#d8d0c0'; g.fillRect(p[0] - 10 * s, p[1] - 18 * s, 5 * s, 18 * s); g.fillRect(p[0] + 4 * s, p[1] - 12 * s, 5 * s, 12 * s); g.strokeStyle = '#e9c478'; g.lineWidth = 1.5 * s; g.beginPath(); g.arc(p[0], p[1] - 24 * s, 6 * s, 0, TAU); g.moveTo(p[0], p[1] - 24 * s); g.lineTo(p[0] + 3 * s, p[1] - 27 * s); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  if (t.trap === S.player) { g.strokeStyle = '#ff7466'; g.lineWidth = 2 * s; g.setLineDash([3 * s, 3 * s]); g.beginPath(); g.ellipse(p[0], p[1], 12 * s, 6 * s, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+}
+function house(x, y, s, tr, k) {
+  const st = T(tr).roof, c1 = T(tr).c1, c2 = T(tr).c2;
+  switch (st) {
+    case 'terracotta': g.fillStyle = '#efe7d6'; g.fillRect(x - 7 * s, y - 10 * s, 14 * s, 10 * s); tri(x - 9 * s, y - 10 * s, x + 9 * s, y - 10 * s, x, y - 17 * s, '#b5583c'); break;
+    case 'sandstone': g.fillStyle = '#e8d3a0'; g.fillRect(x - 7 * s, y - 9 * s, 14 * s, 9 * s); if (k === 0) tri(x - 9 * s, y - 9 * s, x + 9 * s, y - 9 * s, x, y - 22 * s, '#e0b847'); break;
+    case 'longhouse': g.fillStyle = '#6b4a2e'; g.fillRect(x - 8 * s, y - 8 * s, 16 * s, 8 * s); tri(x - 10 * s, y - 8 * s, x + 10 * s, y - 8 * s, x, y - 18 * s, '#3a2616'); break;
+    case 'pagoda': for (let i = 0; i < 2 + (k === 0 ? 1 : 0); i++) { g.fillStyle = '#efe3cc'; g.fillRect(x - (6 - i) * s, y - (7 + i * 8) * s, (12 - i * 2) * s, 7 * s); tri(x - (10 - i) * s, y - (7 + i * 8) * s, x + (10 - i) * s, y - (7 + i * 8) * s, x, y - (12 + i * 8) * s, c1); } break;
+    case 'neon': g.fillStyle = '#1b1830'; g.fillRect(x - 6 * s, y - (14 + k * 6) * s, 12 * s, (14 + k * 6) * s); g.fillStyle = k % 2 ? c2 : c1; for (let i = 0; i < 3; i++) g.fillRect(x - 4 * s, y - (12 + i * 5) * s, 8 * s, 1.5 * s); break;
+    case 'dome': g.fillStyle = '#e3cfa8'; g.fillRect(x - 7 * s, y - 9 * s, 14 * s, 9 * s); g.fillStyle = k === 0 ? '#b5583c' : c1; g.beginPath(); g.ellipse(x, y - 9 * s, 6 * s, 6 * s, 0, Math.PI, TAU); g.fill(); break;
+    case 'tree': g.fillStyle = '#6b4a2e'; g.fillRect(x - 2 * s, y - 12 * s, 4 * s, 12 * s); g.fillStyle = k === 0 ? '#2f7d3a' : '#3d9a4a'; g.beginPath(); g.arc(x, y - 16 * s, (k === 0 ? 11 : 8) * s, 0, TAU); g.fill(); g.fillStyle = c2; g.fillRect(x - 3 * s, y - 6 * s, 6 * s, 6 * s); break;
+    case 'coral': g.fillStyle = '#e7f2f0'; g.fillRect(x - 6 * s, y - 8 * s, 12 * s, 8 * s); g.strokeStyle = k % 2 ? c2 : c1; g.lineWidth = 3 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y - 8 * s); g.lineTo(x, y - 20 * s); g.moveTo(x, y - 14 * s); g.lineTo(x + 5 * s, y - 19 * s); g.moveTo(x, y - 12 * s); g.lineTo(x - 5 * s, y - 17 * s); g.stroke(); break;
+  }
+}
+function drawCityArt(c) {
+  const t = tile(c.x, c.y); if (!t.seen) return;
+  const p = iso(c.x + 0.5, c.y + 0.5, 0), s = cam.z;
+  if (!c.owner) { g.fillStyle = '#c9b99a'; g.fillRect(p[0] - 12 * s, p[1] - 8 * s, 10 * s, 8 * s); tri(p[0] - 14 * s, p[1] - 8 * s, p[0], p[1] - 8 * s, p[0] - 7 * s, p[1] - 15 * s, '#7a6a52'); g.fillStyle = '#c9b99a'; g.fillRect(p[0] + 2 * s, p[1] - 6 * s, 10 * s, 6 * s); tri(p[0], p[1] - 6 * s, p[0] + 14 * s, p[1] - 6 * s, p[0] + 7 * s, p[1] - 12 * s, '#7a6a52'); label(p[0], p[1] + 14 * s, c.name, '#d8cfbd', s); return; }
+  const tr = c.owner, n = Math.min(5, c.level + 1), spots = [[0, -4], [-11, 2], [11, 2], [-6, 9], [7, 9]];
+  g.fillStyle = rgba(T(tr).c2, 0.55); g.beginPath(); g.ellipse(p[0], p[1], 22 * s, 11 * s, 0, 0, TAU); g.fill();
+  for (let i = n - 1; i >= 0; i--) house(p[0] + spots[i][0] * s, p[1] + spots[i][1] * s, s * (i === 0 ? 1.25 : 1), tr, i);
+  if (c.layout.filter(b => b.t === 'wall').length >= 4) { g.strokeStyle = '#a99f8c'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(p[0], p[1] + 2 * s, 25 * s, 13 * s, 0, 0.1, Math.PI - 0.1); g.stroke(); }
+  g.fillStyle = '#5a4a3a'; g.fillRect(p[0] + 16 * s, p[1] - 30 * s, 1.5 * s, 28 * s); g.fillStyle = T(tr).c1; g.fillRect(p[0] + 17.5 * s, p[1] - 30 * s, 12 * s, 8 * s);
+  label(p[0], p[1] + 18 * s, `${c.capital ? '♛ ' : ''}${c.name} ${'•'.repeat(Math.min(c.level, 6))}`, '#fff', s, T(tr).c1);
+}
+function label(x, y, text, col, s, bg) {
+  const fs = Math.max(10, 11 * s); g.font = `700 ${fs}px Barlow, sans-serif`; g.textAlign = 'center';
+  const w = g.measureText(text).width + 10;
+  g.fillStyle = bg ? rgba(bg, 0.85) : 'rgba(14,17,22,.7)'; g.fillRect(x - w / 2, y - fs + 1, w, fs + 4);
+  g.fillStyle = col; g.fillText(text, x, y + 1);
+}
+/* people of the Rift */
+function figure(x, y, s, tr, kind, o = {}) {
+  const tb = T(tr), c1 = tb.c1, c2 = tb.c2, skin = tb.skin, bob = o.moving ? Math.abs(Math.sin((o.anim || 0) * 10)) * 1.5 * s : 0;
+  if (o.hidden) { // a Stratego piece seen from behind
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, 9 * s, 3.5 * s, 0, 0, TAU); g.fill();
+    g.fillStyle = shade(c1, 0.8); g.fillRect(x - 8 * s, y - 24 * s, 16 * s, 24 * s); g.fillStyle = c1; g.fillRect(x - 8 * s, y - 24 * s, 13 * s, 24 * s);
+    g.fillStyle = c2; g.beginPath(); g.arc(x - 1.5 * s, y - 14 * s, 4.5 * s, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.font = `800 ${10 * s}px Barlow, sans-serif`; g.textAlign = 'center'; g.fillText('?', x - 1.5 * s, y - 10.5 * s);
+    return;
+  }
+  const big = kind === 'titan' ? 1.7 : 1, S2 = s * big;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, 9 * S2, 3.5 * S2, 0, 0, TAU); g.fill();
+  if (kind === 'catapult') { g.fillStyle = '#7a4f2e'; g.fillRect(x - 12 * s, y - 8 * s, 24 * s, 5 * s); g.strokeStyle = '#5e3a17'; g.lineWidth = 2.5 * s; g.beginPath(); g.arc(x - 8 * s, y - 2 * s, 3.5 * s, 0, TAU); g.arc(x + 8 * s, y - 2 * s, 3.5 * s, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x - 4 * s, y - 8 * s); g.lineTo(x + 10 * s, y - 24 * s); g.stroke(); g.fillStyle = c1; g.beginPath(); g.arc(x + 10 * s, y - 25 * s, 3.5 * s, 0, TAU); g.fill(); return; }
+  let yy = y - bob;
+  if (kind === 'rider' || kind === 'knight') { mount(x, y, s, tr, o); yy = y - 12 * s; }
+  const titanSkin = kind === 'titan' ? { legion: '#c9c3b5', kemet: '#e3bd5b', fjords: '#9fb6c4', shogunate: '#2a222c', syndicate: '#59607a', clockwork: '#b08a4a', verdant: '#6b4a2e', abyssal: '#1d6f80' }[tr] : null;
+  // body
+  g.fillStyle = titanSkin || c1; g.beginPath(); g.moveTo(x - 6 * S2, yy); g.lineTo(x + 6 * S2, yy); g.lineTo(x + 5 * S2, yy - 15 * S2); g.lineTo(x - 5 * S2, yy - 15 * S2); g.closePath(); g.fill();
+  g.fillStyle = titanSkin ? shade(titanSkin, 0.8) : c2; g.fillRect(x - 6 * S2, yy - 6 * S2, 12 * S2, 2 * S2);
+  // head
+  g.fillStyle = titanSkin || skin; g.beginPath(); g.arc(x, yy - 19 * S2, 4.6 * S2, 0, TAU); g.fill();
+  if (kind === 'titan') { g.fillStyle = tr === 'syndicate' ? '#2bf0ff' : tr === 'verdant' ? '#e3b23c' : '#ffdd66'; g.fillRect(x + 0.5 * S2, yy - 20 * S2, 3 * S2, 1.6 * S2); }
+  else { g.fillStyle = '#1a1410'; g.fillRect(x + 1.2 * S2, yy - 20 * S2, 1.4 * S2, 1.4 * S2); }
+  gear(x, yy - 19 * S2, 4.6 * S2, tr);
+  if (kind === 'spy') { g.fillStyle = '#16131c'; g.fillRect(x - 5 * S2, yy - 21 * S2, 10 * S2, 2.6 * S2); }
+  // kit
+  g.lineCap = 'round';
+  const line = (col, w, x0, y0, x1, y1) => { g.strokeStyle = col; g.lineWidth = w * S2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  if (kind === 'warrior') line('#7a5a3a', 2.2, x + 5 * S2, yy - 8 * S2, x + 10 * S2, yy - 18 * S2);
+  if (kind === 'swordsman' || kind === 'titan') line('#dfe3e8', 2.4, x + 5 * S2, yy - 8 * S2, x + 13 * S2, yy - 22 * S2);
+  if (kind === 'spy') line('#dfe3e8', 1.4, x + 4 * S2, yy - 7 * S2, x + 8 * S2, yy - 12 * S2);
+  if (kind === 'archer') { g.strokeStyle = '#7a5a3a'; g.lineWidth = 1.8 * s; g.beginPath(); g.arc(x + 6 * s, yy - 11 * s, 7 * s, -1.3, 1.3); g.stroke(); }
+  if (kind === 'defender') { g.fillStyle = c2; g.beginPath(); g.arc(x + 5 * s, yy - 9 * s, 6 * s, 0, TAU); g.fill(); g.fillStyle = c1; g.beginPath(); g.arc(x + 5 * s, yy - 9 * s, 2.5 * s, 0, TAU); g.fill(); }
+  if (kind === 'rider') line('#7a5a3a', 1.8, x + 2 * s, yy - 6 * s, x + 14 * s, yy - 20 * s);
+  if (kind === 'knight') line(c2, 2.6, x - 2 * s, yy - 6 * s, x + 18 * s, yy - 12 * s);
+}
+function mount(x, y, s, tr, o) {
+  const m = T(tr).mount, col = { horse: '#7a4f2e', chariot: '#7a4f2e', brass: '#b08a4a', stag: '#9a6b3a', seahorse: '#14a3a0' }[m] || '#7a4f2e';
+  if (m === 'hover') { g.fillStyle = '#2a2f45'; g.beginPath(); g.ellipse(x, y - 4 * s, 13 * s, 4 * s, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(43,240,255,.7)'; g.fillRect(x - 10 * s, y - 1.5 * s, 20 * s, 1.5 * s); return; }
+  g.strokeStyle = shade(col, 0.7); g.lineWidth = 2 * s; g.lineCap = 'round';
+  const ph = (o.anim || 0) * 10;
+  for (let k = 0; k < 4; k++) { const lx = x - 8 * s + k * 5 * s; g.beginPath(); g.moveTo(lx, y - 8 * s); g.lineTo(lx + Math.sin(ph + k) * (o.moving ? 2 * s : 0), y); g.stroke(); }
+  g.fillStyle = col; g.beginPath(); g.ellipse(x, y - 10 * s, 11 * s, 5 * s, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(x + 7 * s, y - 12 * s); g.lineTo(x + 14 * s, y - 20 * s); g.lineTo(x + 16 * s, y - 17 * s); g.lineTo(x + 10 * s, y - 9 * s); g.fill();
+  if (m === 'stag') { g.strokeStyle = '#e9dcc2'; g.lineWidth = 1.4 * s; g.beginPath(); g.moveTo(x + 14 * s, y - 20 * s); g.lineTo(x + 12 * s, y - 27 * s); g.moveTo(x + 13 * s, y - 24 * s); g.lineTo(x + 17 * s, y - 27 * s); g.stroke(); }
+  if (m === 'seahorse') { g.fillStyle = '#8c6cff'; g.beginPath(); g.moveTo(x - 4 * s, y - 14 * s); g.lineTo(x + 2 * s, y - 20 * s); g.lineTo(x + 4 * s, y - 14 * s); g.fill(); }
+  if (m === 'chariot') { g.strokeStyle = '#e0b847'; g.lineWidth = 1.6 * s; g.beginPath(); g.arc(x - 10 * s, y - 3 * s, 4 * s, 0, TAU); g.stroke(); }
+  if (m === 'brass') { g.fillStyle = '#2a8f8a'; g.beginPath(); g.arc(x - 2 * s, y - 10 * s, 2.5 * s, 0, TAU); g.fill(); }
+}
+function gear(x, y, r, tr) {
+  const t = T(tr), c1 = t.c1, c2 = t.c2;
+  switch (t.gear) {
+    case 'galea': g.fillStyle = '#c9c3b5'; g.beginPath(); g.arc(x, y, r * 1.08, Math.PI, TAU); g.fill(); g.fillStyle = c1; g.beginPath(); g.ellipse(x - r * 0.1, y - r * 1.15, r * 0.95, r * 0.32, 0, Math.PI, TAU); g.fill(); break;
+    case 'nemes': g.fillStyle = '#e8c25a'; g.beginPath(); g.arc(x, y, r * 1.08, Math.PI, TAU); g.fill(); g.fillRect(x - r * 1.1, y, r * 0.6, r * 1.4); g.fillStyle = c1; g.fillRect(x - r * 1.1, y + r * 0.4, r * 0.6, r * 0.25); g.fillRect(x - r * 0.9, y - r * 0.6, r * 1.8, r * 0.2); break;
+    case 'nasal': g.fillStyle = '#8e979e'; g.beginPath(); g.moveTo(x - r * 1.05, y - r * 0.15); g.quadraticCurveTo(x, y - r * 2, x + r * 1.05, y - r * 0.15); g.fill(); g.fillRect(x + r * 0.5, y - r * 0.3, r * 0.22, r * 0.8); break;
+    case 'kabuto': g.fillStyle = '#2a222c'; g.beginPath(); g.arc(x, y, r * 1.1, Math.PI, TAU); g.fill(); g.strokeStyle = '#e8c25a'; g.lineWidth = r * 0.25; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x - r * 0.8, y - r * 2, x - r * 1.2, y - r * 1.8); g.moveTo(x, y - r); g.quadraticCurveTo(x + r * 0.8, y - r * 2, x + r * 1.2, y - r * 1.8); g.stroke(); break;
+    case 'visor': g.fillStyle = '#2bf0ff'; g.fillRect(x - r * 0.2, y - r * 0.45, r * 1.3, r * 0.45); g.strokeStyle = c1; g.lineWidth = r * 0.18; g.beginPath(); g.moveTo(x - r * 0.4, y - r * 0.9); g.lineTo(x - r * 0.8, y - r * 1.8); g.stroke(); break;
+    case 'tophat': g.fillStyle = '#1b1b1f'; g.fillRect(x - r * 1.2, y - r * 0.95, r * 2.4, r * 0.3); g.fillRect(x - r * 0.75, y - r * 2.1, r * 1.5, r * 1.2); g.fillStyle = c2; g.beginPath(); g.arc(x - r * 0.3, y - r * 1.15, r * 0.3, 0, TAU); g.arc(x + r * 0.35, y - r * 1.15, r * 0.3, 0, TAU); g.fill(); break;
+    case 'leaves': g.fillStyle = '#3d9a4a'; for (let k = 0; k < 5; k++) { const a = Math.PI * (1.1 + k * 0.2); g.beginPath(); g.ellipse(x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1, r * 0.45, r * 0.22, a, 0, TAU); g.fill(); } g.strokeStyle = '#e9dcc2'; g.lineWidth = r * 0.16; g.beginPath(); g.moveTo(x - r * 0.4, y - r); g.lineTo(x - r * 0.9, y - r * 2); g.moveTo(x + r * 0.4, y - r); g.lineTo(x + r * 0.9, y - r * 2); g.stroke(); break;
+    case 'fin': g.fillStyle = c1; g.beginPath(); g.arc(x, y, r * 1.08, Math.PI * 0.9, TAU + 0.2); g.fill(); g.fillStyle = c2; g.beginPath(); g.moveTo(x - r * 0.8, y - r * 0.9); g.lineTo(x - r * 0.1, y - r * 2.1); g.lineTo(x + r * 0.5, y - r * 0.9); g.fill(); break;
+  }
+}
+function drawUnit(u) {
+  const t = tile(u.x, u.y); if (!t.seen) return;
+  if (!S.titleMode && u.tribe !== S.player && !visibleTo(S.player, u)) return;
+  u.ax = lerp(u.ax, u.x, 0.25); u.ay = lerp(u.ay, u.y, 0.25);
+  const moving = Math.abs(u.ax - u.x) + Math.abs(u.ay - u.y) > 0.02;
+  const water = t.terr === 'water' || t.terr === 'ocean';
+  const p = iso(u.ax + 0.5, u.ay + 0.5, water ? -6 : 0), s = cam.z;
+  if (sel && sel.unit === u) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.ellipse(p[0], p[1], 16 * s, 8 * s, 0, 0, TAU); g.stroke(); }
+  if (water && u.kind !== 'titan') { g.fillStyle = '#6b4a2e'; g.beginPath(); g.moveTo(p[0] - 14 * s, p[1] - 4 * s); g.lineTo(p[0] + 14 * s, p[1] - 4 * s); g.lineTo(p[0] + 9 * s, p[1] + 3 * s); g.lineTo(p[0] - 9 * s, p[1] + 3 * s); g.fill(); }
+  const hidden = !knownRank(u);
+  figure(p[0], p[1] - (water ? 4 * s : 0), s, u.tribe, u.kind, { anim: time + u.id, moving, hidden });
+  // hp badge
+  const bx = p[0] - 13 * s, by = p[1] - 30 * s * (u.kind === 'titan' ? 1.5 : 1);
+  g.fillStyle = u.tribe === S.player ? T(u.tribe).c1 : '#1b1b1f'; g.beginPath(); g.arc(bx, by, 7 * s, 0, TAU); g.fill();
+  g.strokeStyle = u.vet ? '#e9c478' : 'rgba(255,255,255,.6)'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = '#fff'; g.font = `800 ${Math.max(9, 9 * s)}px Barlow, sans-serif`; g.textAlign = 'center'; g.fillText(String(Math.ceil(u.hp)), bx, by + 3.2 * s);
+  if (u.tribe === S.player && u.moved && u.attacked) { g.fillStyle = 'rgba(14,17,22,.45)'; g.beginPath(); g.ellipse(p[0], p[1] - 12 * s, 11 * s, 16 * s, 0, 0, TAU); g.fill(); }
+}
+let fx = [], floats = [];
+function seenNow(x, y) { if (!S || S.titleMode) return false; const t = tile(x, y); if (!t || !t.seen) return false; return S.units.some(u => u.tribe === S.player && cheb(u, { x, y }) <= 2) || S.cities.some(c => c.owner === S.player && cheb(c, { x, y }) <= c.radius + 1); }
+function floaty(x, y, text, col) { if (seenNow(x, y)) floats.push({ x, y, text, col, t: 0 }); }
+let time = 0;
+function drawMap() {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d2233'); bg.addColorStop(1, '#0a1621'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const order = S.map.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
+  for (const t of order) drawTile(t);
+  if (sel && sel.moves) for (const m of sel.moves) { const p = iso(m.x + 0.5, m.y + 0.5, 0); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(p[0], p[1], 4 * cam.z, 0, TAU); g.fill(); }
+  if (sel && sel.raids) for (const c of sel.raids) { const p = iso(c.x + 0.5, c.y + 0.5, 0); g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(p[0], p[1], 26 * cam.z, 13 * cam.z, 0, 0, TAU); g.stroke(); g.setLineDash([]); }
+  if (sel && sel.tile) diamond(sel.tile.x, sel.tile.y, 0, 'rgba(255,255,255,.18)');
+  for (const t of order) {
+    drawDecor(t);
+    if (t.city != null) drawCityArt(S.cities[t.city - 1]);
+    const u = unitAt(t.x, t.y); if (u) drawUnit(u);
+  }
+  if (sel && sel.attacks) for (const v of sel.attacks) { const p = iso(v.x + 0.5, v.y + 0.5, 0); g.strokeStyle = '#ff7466'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(p[0], p[1], 17 * cam.z, 8.5 * cam.z, 0, 0, TAU); g.stroke(); }
+  for (const f of fx) { f.t += 1 / 60; const p = iso(f.x + 0.5, f.y + 0.5, 0); g.strokeStyle = f.kind === 'boom' ? '#ff7466' : '#fff'; g.lineWidth = 3; g.globalAlpha = Math.max(0, 1 - f.t * 2); g.beginPath(); g.arc(p[0], p[1] - 10 * cam.z, (8 + f.t * 40) * cam.z, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+  fx = fx.filter(f => f.t < 0.5);
+  for (const f of floats) { f.t += 1 / 60; const p = iso(f.x + 0.5, f.y + 0.5, 0); g.globalAlpha = Math.max(0, 1 - f.t); g.font = `800 ${14 * Math.max(0.8, cam.z)}px Barlow, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(f.text, p[0], p[1] - (34 + f.t * 30) * cam.z); g.fillStyle = f.col; g.fillText(f.text, p[0], p[1] - (34 + f.t * 30) * cam.z); g.globalAlpha = 1; }
+  floats = floats.filter(f => f.t < 1);
+}
+
+/* ---------- city grid (builder + raid) ---------- */
+const CG = { s: 1, ox: 0, oy: 0 };
+function cityLayoutView() { const s = Math.min(W / ((G + 2.6) * 64), (H - 260) / ((G + 3) * 32)); CG.s = Math.max(0.35, s); CG.ox = W / 2; CG.oy = 80 + (H - 260 - (G + 4) * 32 * CG.s) / 2 + 2 * 32 * CG.s; }
+function ciso(x, y, z = 0) { return [CG.ox + (x - y) * 32 * CG.s, CG.oy + (x + y) * 16 * CG.s - z * CG.s]; }
+function cscreenToGrid(sx, sy) { const a = (sx - CG.ox) / (32 * CG.s), b = (sy - CG.oy) / (16 * CG.s); return [(a + b) / 2, (b - a) / 2]; }
+function cbox(x, y, w, d, hgt, col, top) {
+  const p = (X, Y, Z) => ciso(X, Y, Z);
+  const poly = (pts, f) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = f; g.fill(); };
+  poly([p(x + w, y, 0), p(x + w, y + d, 0), p(x + w, y + d, hgt), p(x + w, y, hgt)], shade(col, 0.8));
+  poly([p(x, y + d, 0), p(x + w, y + d, 0), p(x + w, y + d, hgt), p(x, y + d, hgt)], shade(col, 0.62));
+  poly([p(x, y, hgt), p(x + w, y, hgt), p(x + w, y + d, hgt), p(x, y + d, hgt)], top || col);
+}
+function drawBuildingC(b, tr, hpFrac) {
+  const t = b.t, c1 = T(tr).c1, c2 = T(tr).c2, x = b.x, y = b.y;
+  if (b.dead) { cbox(x + 0.15, y + 0.15, (b.size || 1) - 0.3, (b.size || 1) - 0.3, 4, '#3a3530'); return; }
+  if (t === 'townhall') { cbox(x + 0.1, y + 0.1, 1.8, 1.8, 30, '#e8dcc4'); cbox(x + 0.5, y + 0.5, 1, 1, 52, c1, shade(c1, 1.1)); const q = ciso(x + 1, y + 1, 52); g.fillStyle = '#5a4a3a'; g.fillRect(q[0] - 1, q[1] - 26 * CG.s, 2, 26 * CG.s); g.fillStyle = c2; g.fillRect(q[0] + 1, q[1] - 26 * CG.s, 12 * CG.s, 8 * CG.s); }
+  else if (t === 'wall') cbox(x + 0.12, y + 0.12, 0.76, 0.76, 14, '#a99f8c', '#c2b8a3');
+  else if (t === 'tower') { cbox(x + 0.2, y + 0.2, 0.6, 0.6, 40, '#d8cfbd'); cbox(x + 0.12, y + 0.12, 0.76, 0.76, 6, c1); const q = ciso(x + 0.5, y + 0.5, 46); g.fillStyle = c2; g.beginPath(); g.arc(q[0], q[1], 4 * CG.s, 0, TAU); g.fill(); }
+  else if (t === 'cannon') { cbox(x + 0.15, y + 0.15, 0.7, 0.7, 10, '#6b6258'); const q = ciso(x + 0.5, y + 0.5, 14); g.strokeStyle = '#1b1b1f'; g.lineWidth = 7 * CG.s; g.lineCap = 'round'; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + 12 * CG.s, q[1] - 8 * CG.s); g.stroke(); }
+  else if (t === 'mine') { cbox(x + 0.2, y + 0.2, 0.6, 0.6, 12, '#8a6b44'); const q = ciso(x + 0.5, y + 0.5, 14); g.fillStyle = '#ffd25a'; g.beginPath(); g.arc(q[0], q[1], 5 * CG.s, 0, TAU); g.fill(); }
+  else if (t === 'barracks') { cbox(x + 0.1, y + 0.1, 0.8, 0.8, 16, '#b8a88a'); const q = ciso(x + 0.5, y + 0.5, 16); tri(q[0] - 14 * CG.s, q[1], q[0] + 14 * CG.s, q[1], q[0], q[1] - 14 * CG.s, c1); }
+  else if (t === 'unique') { cbox(x + 0.15, y + 0.15, 0.7, 0.7, 34, c2); const q = ciso(x + 0.5, y + 0.5, 34); g.fillStyle = c1; g.beginPath(); g.arc(q[0], q[1] - 6 * CG.s, 8 * CG.s, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(c2.length === 7 ? c2 : '#ffffff', 0.35); g.beginPath(); g.arc(q[0], q[1] - 6 * CG.s, 16 * CG.s, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
+  if (hpFrac != null && hpFrac < 1) { const q = ciso(x + (b.size || 1) / 2, y + (b.size || 1) / 2, 60); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(q[0] - 14, q[1], 28, 4); g.fillStyle = hpFrac > 0.5 ? '#7ed69a' : '#ff7466'; g.fillRect(q[0] - 14, q[1], 28 * Math.max(0, hpFrac), 4); }
+}
+function drawCityGrid(c, blds, raid) {
+  const tr = c.owner, terr = TERR.plain;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#16212c'); bg.addColorStop(1, '#0b1118'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let y = -2; y < G + 2; y++) for (let x = -2; x < G + 2; x++) {
+    const inside = x >= 0 && y >= 0 && x < G && y < G;
+    const a = ciso(x, y), b = ciso(x + 1, y), cc = ciso(x + 1, y + 1), d = ciso(x, y + 1);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(cc[0], cc[1]); g.lineTo(d[0], d[1]); g.closePath();
+    g.fillStyle = inside ? ((x + y) % 2 ? terr : shade(terr, 0.94)) : ((x + y) % 2 ? '#56743a' : '#4f6c35');
+    g.fill();
+    if (raid && !inside) { g.fillStyle = 'rgba(255,180,71,.12)'; g.fill(); }
+  }
+  const items = [];
+  for (const b of blds) { const sz = b.size || (b.t === 'townhall' ? 2 : 1); items.push({ k: b.x + b.y + sz, f: () => drawBuildingC({ ...b, size: sz }, tr, raid ? b.hp / b.max : null) }); }
+  if (raid) {
+    for (const tp of RD.troops) if (tp.hp > 0) items.push({ k: tp.x + tp.y + 0.5, f: () => { const p = ciso(tp.x, tp.y); figure(p[0], p[1], CG.s * (tp.big ? 1.0 : 0.8), RD.tr, tp.kind, { anim: tp.anim, moving: true }); if (tp.hp < tp.max) { g.fillStyle = '#ff7466'; g.fillRect(p[0] - 6, p[1] - 22 * CG.s, 12 * tp.hp / tp.max, 2); } } });
+    for (const gd of RD.guards) if (gd.hp > 0) items.push({ k: gd.x + gd.y + 0.5, f: () => { const p = ciso(gd.x, gd.y); figure(p[0], p[1], CG.s * 0.8, RD.def, 'defender', { anim: gd.anim, moving: true }); } });
+  }
+  items.sort((a, b) => a.k - b.k).forEach(i => i.f());
+  if (raid) {
+    for (const s of RD.shots) { const k = Math.min(1, s.t / s.T), x = lerp(s.x0, s.x1, k), y = lerp(s.y0, s.y1, k), z = s.arc ? Math.sin(k * Math.PI) * 60 : 20; const p = ciso(x, y, z); g.fillStyle = s.col; g.beginPath(); g.arc(p[0], p[1], (s.arc ? 4 : 2) * Math.max(1, CG.s), 0, TAU); g.fill(); }
+    for (const f of RD.fx) { const p = ciso(f.x, f.y, 20); g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.globalAlpha = Math.max(0, 1 - f.t * 1.3); g.beginPath(); g.arc(p[0], p[1], (10 + f.t * 60) * CG.s, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+  }
+}
+
+/* ======================================================================
+   UI STATE + INPUT
+   ====================================================================== */
+let mode = 'title'; // title | map | city | raid
+let sel = null, viewCity = null, buildSel = 'tower', pendingLevel = [];
+const logEl = $('log');
+function note(text, col) { if (bulk && !text) return; const d = h('div', { style: `--c:${col || '#e9c478'}` }, text); logEl.append(d); while (logEl.children.length > 3) logEl.firstChild.remove(); setTimeout(() => d.remove(), 5200); }
+function barSync() {
+  if (!S) return;
+  const me = S.tribes[S.player];
+  $('tDot').style.background = T(S.player).c1; $('tName').textContent = T(S.player).name;
+  $('turnN').textContent = S.turn; $('stars').textContent = me.stars; $('income').textContent = `+${incomeOf(S.player)}`;
+}
+function centerOn(x, y) { const X = (x - y) * TW / 2, Y = (x + y) * TH / 2; cam.x = X; cam.y = Y; }
+function fitMap() { cam.z = clamp(Math.min(W / (N * TW * 0.78), (H - 220) / (N * TH * 0.95)), 0.95, 1.6); }
+function select(t) {
+  if (!t) { sel = null; ctxRender(); return; }
+  const u = unitAt(t.x, t.y), c = t.city != null ? S.cities[t.city - 1] : null;
+  if (u && u.tribe === S.player && !(sel && sel.unit === u)) {
+    sel = { unit: u, tile: t, moves: u.moved ? [] : reachable(u), attacks: u.attacked ? [] : attackables(u), raids: u.attacked ? [] : raidables(u) };
+  } else sel = { tile: t, city: c, enemy: u && u.tribe !== S.player && visibleTo(S.player, u) ? u : null };
+  ctxRender();
+}
+function tapTile(x, y) {
+  const t = tile(x, y); if (!t) { select(null); return; }
+  if (sel && sel.unit) {
+    const u = sel.unit;
+    const target = sel.attacks.find(v => v.x === x && v.y === y);
+    if (target) { combat(u, target); u.attacked = true; if (!UNITS[u.kind]?.dash) u.moved = true; afterAction(u); return; }
+    const raid = sel.raids.find(c => c.x === x && c.y === y);
+    if (raid) { openRaid(raid, u); return; }
+    if (sel.moves.some(m => m.x === x && m.y === y)) { moveUnit(u, x, y); afterAction(u); return; }
+  }
+  select(t);
+}
+function afterAction(u) {
+  removeDead(); revealAll(); barSync();
+  if (u.hp > 0) { const t = tile(u.x, u.y); sel = null; select(t); } else select(null);
+  checkLevelUps();
+}
+function checkLevelUps() {
+  if (!pendingLevel.length || !$('modal').hidden) return;
+  const c = S.cities.find(x => x.id === pendingLevel.shift()); if (!c) return;
+  const opts = LEVEL_REWARDS[Math.min(5, c.level)];
+  showModal(`${c.name} reached level ${c.level}`, 'Choose a reward for the city.', opts.map(([k, n, d]) => ({ label: n, sub: d, go: () => { applyReward(c, k); barSync(); ctxRender(); checkLevelUps(); } })));
+}
+function showModal(title, text, choices) {
+  $('mTitle').textContent = title; $('mText').textContent = text;
+  const box = $('mChoices'); box.textContent = '';
+  for (const ch of choices) box.append(h('button', { class: 'btn' + (ch.ghost ? ' ghost' : ''), type: 'button', onclick: () => { $('modal').hidden = true; ch.go(); } }, ch.label, ch.sub ? h('span', null, ch.sub) : null));
+  $('modal').hidden = false;
+}
+function unitIcon(tr, kind) {
+  const c = h('canvas', { width: '104', height: '104' }), x = c.getContext('2d');
+  swapDraw(x, () => figure(52, 92, kind === 'titan' ? 2.0 : 3.2, tr, kind, {}));
+  return c;
+}
+function ctxRender() {
+  const el = $('ctx'); el.textContent = '';
+  if (!S || mode !== 'map') return;
+  const me = S.player, st = S.tribes[me];
+  if (sel && sel.unit) {
+    const u = sel.unit, b = ustat(u), nm = u.kind === 'titan' ? T(me).titan.name : UNITS[u.kind].name;
+    const t = tile(u.x, u.y), c = t.city != null ? S.cities[t.city - 1] : null;
+    el.append(h('h3', null, `${nm}${u.vet ? ' · Veteran' : ''}`), h('div', { class: 'stat' }, h('b', null, `HP ${Math.ceil(u.hp)}/${u.maxHp}`), ` · Attack ${b.atk} · Defense ${b.def} · Move ${movePoints(u)} · Range ${b.rng}`));
+    const acts = h('div', { class: 'row' });
+    if (c && !c.owner && !u.moved) acts.append(h('button', { class: 'btn small', type: 'button', onclick: () => { if (capture(u)) { barSync(); select(tile(u.x, u.y)); } } }, `Capture ${c.name}`));
+    else if (c && !c.owner) el.append(h('p', null, 'Stay here. Next turn you can capture this village.'));
+    if (!u.moved && !u.attacked && u.hp < u.maxHp) acts.append(h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const home = t.owner != null && S.cities[t.owner - 1].owner === me; u.hp = Math.min(u.maxHp, u.hp + (home ? 4 : 2)); u.moved = u.attacked = true; select(t); } }, 'Recover'));
+    acts.append(h('button', { class: 'btn ghost small', type: 'button', onclick: () => { u.hp = 0; removeDead(); select(null); } }, 'Disband'));
+    el.append(acts);
+    if (sel.raids.length) el.append(h('p', null, `An enemy city stands empty next to you. Tap it to raid it with every unit beside it.`));
+    else if (u.kind === 'spy') el.append(h('p', null, UNITS.spy.note));
+    else if (!sel.moves.length && !sel.attacks.length) el.append(h('p', null, 'This unit has acted this turn.'));
+    return;
+  }
+  if (sel && sel.city && sel.city.owner === me) {
+    const c = sel.city, sup = supportOf(c);
+    el.append(h('h3', null, `${c.capital ? '♛ ' : ''}${c.name} · level ${c.level}`), h('div', { class: 'stat' }, `Population ${c.pop}/${c.level + 1} · +${cityIncome(c)}★ per turn · units ${sup}/${c.level + 1}`), h('div', { class: 'pbar' }, h('div', { style: `width:${c.pop / (c.level + 1) * 100}%` })));
+    const cards = h('div', { class: 'units' });
+    for (const k of UNIT_IDS) {
+      if (!canTrain(me, k)) continue;
+      const cost = unitCost(me, k), ok = st.stars >= cost && !unitAt(c.x, c.y) && sup < c.level + 1;
+      cards.append(h('button', { class: 'ucard', type: 'button', disabled: !ok, onclick: () => { if (train(c, k)) { barSync(); select(tile(c.x, c.y)); } } }, unitIcon(me, k), h('b', null, k === 'titan' ? T(me).titan.name : UNITS[k].name), h('i', null, `${cost}★`)));
+    }
+    el.append(cards, h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => openCity(c) }, 'Build city defenses')));
+    if (unitAt(c.x, c.y)) el.append(h('p', null, 'Move the unit off the city to train another.'));
+    return;
+  }
+  if (sel && sel.city && sel.city.owner) {
+    const c = sel.city, d = c.layout.filter(b => b.t === 'tower' || b.t === 'cannon').length, w = c.layout.filter(b => b.t === 'wall').length;
+    el.append(h('h3', null, `${c.name} · ${T(c.owner).name}`), h('p', null, `Level ${c.level}. Scouts count ${d} defenses and ${w} wall segments. To raid it, bring units next to it while no one stands guard in the city, then tap the city.`));
+    return;
+  }
+  if (sel && sel.city && !sel.city.owner) { el.append(h('h3', null, `${sel.city.name} (village)`), h('p', null, 'Move a unit here, then capture it on your next turn to found a new city.')); return; }
+  if (sel && sel.enemy) { const v = sel.enemy, known = knownRank(v); el.append(h('h3', null, known ? `${T(v.tribe).name} ${v.kind === 'titan' ? T(v.tribe).titan.name : UNITS[v.kind].name}` : `Unknown ${T(v.tribe).name} unit`), h('p', null, known ? `HP ${Math.ceil(v.hp)}. Attack ${ustat(v).atk}, defense ${ustat(v).def}.` : `HP ${Math.ceil(v.hp)}. Its rank is hidden until you fight it.`)); return; }
+  if (sel && sel.tile) {
+    const t = sel.tile, c = t.owner != null ? S.cities[t.owner - 1] : null;
+    if (t.res && t.res !== 'ruin' && c && c.owner === me) {
+      const need = HARVEST[t.res], ok = has(me, need);
+      el.append(h('h3', null, { crop: 'Crops', game: 'Wild game', fish: 'Fish', ore: 'Ore' }[t.res]), h('p', null, ok ? `Harvest for 2★ to add ${t.res === 'ore' ? 2 : 1} population to ${c.name}.` : `Research ${TECHS[need].name} to harvest this.`));
+      if (ok) el.append(h('button', { class: 'btn small', type: 'button', disabled: st.stars < 2, onclick: () => { harvest(me, t); barSync(); checkLevelUps(); select(t); } }, 'Harvest · 2★'));
+      return;
+    }
+    if (c && c.owner === me && t.city == null && (t.terr === 'plain' || t.terr === 'forest') && !unitAt(t.x, t.y)) {
+      el.append(h('h3', null, t.trap ? 'Trap set' : 'Your land'), h('p', null, t.trap ? 'A hidden trap waits here. Enemies who step on it take 5 damage and stop.' : 'Set a hidden trap here, Stratego-style. Enemies cannot see it. Two per city.'));
+      if (!t.trap) el.append(h('button', { class: 'btn ghost small', type: 'button', disabled: st.stars < 3, onclick: () => { if (placeTrap(me, t)) { barSync(); select(t); } else note('No more traps allowed near this city.'); } }, 'Set trap · 3★'));
+      return;
+    }
+    if (t.res === 'ruin' && t.seen) { el.append(h('h3', null, 'Time ruin'), h('p', null, 'A fragment of some other age. Move a unit onto it to see what fell here.')); return; }
+  }
+  el.append(h('p', null, 'Tap a unit to move it. Tap your city to train units and build defenses. Capture villages, grow cities, then raid your rivals.'));
+}
+
+/* ---------- city builder (Clash base) ---------- */
+function openCity(c) { logEl.textContent = ''; viewCity = c; mode = 'city'; cityLayoutView(); cityDock(); }
+function cityDock() {
+  const el = $('ctx'); el.textContent = '';
+  const c = viewCity, tr = c.owner, st = S.tribes[tr];
+  el.append(h('h3', null, `${c.name} defenses`), h('p', null, `Lay out your base the way you want raiders to meet it. Level ${c.level} city. ${T(tr).unique.name}: ${T(tr).unique.text}`));
+  const cards = h('div', { class: 'units' });
+  for (const k of BUILD_IDS) {
+    const d = BLD[k], why = canBuild(c, k), lim = d.limit(c.level);
+    cards.append(h('button', { class: 'ucard' + (buildSel === k ? ' on' : ''), type: 'button', onclick: () => { buildSel = k; cityDock(); } }, buildIcon(tr, k), h('b', null, bname(tr, k)), h('i', null, `${d.cost}★ · ${countB(c, k)}/${lim}`)));
+    void why;
+  }
+  el.append(cards);
+  const why = canBuild(c, buildSel);
+  el.append(h('p', null, why ? `${bname(tr, buildSel)}: ${why}.` : `${bname(tr, buildSel)}: ${buildSel === 'unique' ? T(tr).unique.text : BLD[buildSel].text} Tap an empty square to build it, or tap a building to remove it.`));
+  el.append(h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { mode = 'map'; viewCity = null; barSync(); select(tile(c.x, c.y)); } }, 'Back to the map')));
+}
+function buildIcon(tr, k) {
+  const c = h('canvas', { width: '104', height: '104' }), x = c.getContext('2d');
+  const keep = { ...CG }; CG.s = 1.6; CG.ox = 52; CG.oy = 40;
+  swapDraw(x, () => drawBuildingC({ t: k, x: 0, y: 0, size: 1 }, tr, null));
+  Object.assign(CG, keep); return c;
+}
+function swapDraw(ctx, fn) { const keep = g; g = ctx; try { fn(); } finally { g = keep; } }
+function tapCity(sx, sy) {
+  const [gx, gy] = cscreenToGrid(sx, sy), x = Math.floor(gx), y = Math.floor(gy), c = viewCity;
+  if (x < 0 || y < 0 || x >= G || y >= G) return;
+  const hit = c.layout.find(b => occupies(b, x, y));
+  if (hit) { if (hit.t === 'townhall') { note('The Town Hall is the heart of the city. Raiders who destroy it take the city.'); return; } c.layout = c.layout.filter(b => b !== hit); S.tribes[c.owner].stars += Math.floor(BLD[hit.t].cost / 2); barSync(); cityDock(); return; }
+  const why = canBuild(c, buildSel, x, y);
+  if (why) { note(why); return; }
+  build(c, buildSel, x, y); barSync(); cityDock();
+}
+
+/* ---------- raids (your attacks) ---------- */
+function openRaid(city, u) {
+  const force = S.units.filter(v => v.tribe === S.player && v.hp > 0 && cheb(v, city) === 1 && !v.attacked);
+  if (!force.includes(u)) force.unshift(u);
+  logEl.textContent = '';
+  startRaid(city, force, true);
+  mode = 'raid'; cityLayoutView(); raidDock();
+}
+function raidDock() {
+  const el = $('ctx'); el.textContent = '';
+  const R = RD;
+  el.append(h('h3', null, `Raid on ${R.city.name}`), h('p', null, 'Pick a squad, then tap the ground outside the walls to drop it. Destroy the Town Hall to take the city.'));
+  const cards = h('div', { class: 'units' });
+  R.squads.forEach((sq, i) => cards.append(h('button', { class: 'ucard' + (R.sel === i ? ' on' : ''), type: 'button', disabled: sq.placed, onclick: () => { R.sel = i; raidDock(); } }, unitIcon(R.tr, sq.kind), h('b', null, sq.kind === 'titan' ? T(R.tr).titan.name : UNITS[sq.kind].name), h('i', null, `×${sq.left}`))));
+  el.append(cards, h('div', { class: 'row' },
+    h('button', { class: 'btn small', type: 'button', onclick: () => { const sides = [[-0.9, 5], [5, -0.9], [G + 0.4, 5], [5, G + 0.4]]; const sd = sides[Math.floor(rnd() * 4)]; R.squads.forEach(sq => dropSquad(sq, sd[0] + (rnd() - 0.5) * 3, sd[1] + (rnd() - 0.5) * 3)); raidDock(); } }, 'Drop everything'),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => { R.squads.forEach(sq => { if (!sq.placed) { sq.placed = true; } }); endRaid(false); } }, 'Retreat')));
+}
+function tapRaid(sx, sy) {
+  const R = RD; if (!R || R.over) return;
+  const [gx, gy] = cscreenToGrid(sx, sy);
+  let sq = R.squads[R.sel]; if (!sq || sq.placed) { sq = R.squads.find(s => !s.placed); if (!sq) return; }
+  dropSquad(sq, gx, gy);
+  R.sel = R.squads.findIndex(s => !s.placed);
+  raidDock();
+}
+function raidFinished() {
+  const R = RD, won = R.result, pct = Math.round(destruction() * 100);
+  showModal(won ? 'City taken!' : 'The raid failed', won ? `${R.city.name} is yours. ${pct}% of it lies in ruins, and its Town Hall flies your banner.` : `${R.city.name} held. You destroyed ${pct}% of it. Survivors fall back.`, [{ label: 'Back to the map', go: () => { RD = null; mode = 'map'; revealAll(); barSync(); select(tile(R.city.x, R.city.y)); checkGameOver(); } }]);
+}
+
+/* ---------- turns ---------- */
+function endTurn() {
+  if (S.over) return;
+  sel = null;
+  for (const id of S.order) if (id !== S.player) aiTurn(id);
+  checkAlive();
+  S.turn++;
+  startTurnIncome(S.player);
+  revealAll(); barSync(); ctxRender(); save();
+  const lost = S.cities.filter(c => c.owner === S.player).length;
+  checkLevelUps();
+  if (!checkGameOver()) note(`Turn ${S.turn}. +${incomeOf(S.player)}★ from ${lost} ${lost === 1 ? 'city' : 'cities'}.`);
+}
+function score(id) { const st = S.tribes[id]; const cs = S.cities.filter(c => c.owner === id); return cs.length * 100 + cs.reduce((s, c) => s + c.level * 40, 0) + st.techs.length * 25 + S.units.filter(u => u.tribe === id).length * 5 + st.park + st.kills * 10; }
+function checkGameOver() {
+  const mine = S.cities.some(c => c.owner === S.player), rivals = S.order.filter(id => id !== S.player && S.tribes[id].alive);
+  let title = null, text = '';
+  if (!mine) { title = 'Your age has ended'; text = `${T(S.player).name} fell on turn ${S.turn}. History will be written by others.`; }
+  else if (!rivals.length) { title = 'The Rift is yours'; text = `Every rival has fallen. ${T(S.player).name} will be remembered for all time.`; }
+  else if (S.turn > TURNS) { const board = S.order.filter(id => S.tribes[id].alive).map(id => [id, score(id)]).sort((a, b) => b[1] - a[1]); const win = board[0][0] === S.player; title = win ? 'Your age is remembered' : 'Another age is remembered'; text = board.map(([id, sc], i) => `${i + 1}. ${T(id).name}: ${sc}`).join(' · '); }
+  if (!title) return false;
+  S.over = true; save();
+  showModal(title, text, [{ label: 'Play again', go: () => { $('title').hidden = false; mode = 'title'; $('bar').hidden = $('dock').hidden = true; } }]);
+  return true;
+}
+
+/* ---------- saving ---------- */
+const KEY = 'epochfall.save.v1';
+const NET = { db: null, uid: null, busy: false };
+function save() { if (!S) return; const data = JSON.stringify({ S, uidc }); try { localStorage.setItem(KEY, data); } catch (e) {} if (NET.db && NET.uid && !NET.busy) { NET.busy = true; NET.db.doc('data/users/' + NET.uid + '/game').set({ json: data }).catch(() => {}).finally(() => { NET.busy = false; }); } }
+function loadSave(json) { try { const d = JSON.parse(json); if (d && d.S && d.S.v === 1 && !d.S.over) { S = d.S; uidc = d.uidc || 1000; for (const u of S.units) { u.ax = u.x; u.ay = u.y; } return true; } } catch (e) {} return false; }
+let savedJson = null;
+try { savedJson = localStorage.getItem(KEY); } catch (e) {}
+async function connect() {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  const use = n => window.claude.use(n).catch(() => null);
+  const [db, user] = await Promise.all([use('db'), use('user')]);
+  if (!db || !user) return;
+  try { NET.uid = await user.id(); if (!NET.uid) return; NET.db = db; const snap = await db.doc('data/users/' + NET.uid + '/game').get(); if (snap.exists && snap.data().json && !savedJson) { savedJson = snap.data().json; titleSync(); } } catch (e) {}
+}
+function titleSync() { $('tContinue').hidden = !savedJson || !(() => { try { const d = JSON.parse(savedJson); return d && d.S && !d.S.over; } catch (e) { return false; } })(); }
+
+/* ---------- title, tribe pick, tech, codex ---------- */
+function crest(tr) { const c = h('canvas', { width: '112', height: '112' }), x = c.getContext('2d'); x.fillStyle = T(tr).c1; x.beginPath(); x.arc(56, 56, 54, 0, TAU); x.fill(); x.fillStyle = T(tr).c2; x.beginPath(); x.arc(56, 56, 46, 0, TAU); x.fill(); swapDraw(x, () => figure(56, 100, 3.3, tr, 'warrior', {})); return c; }
+function renderPick() {
+  const list = $('tribeList'); list.textContent = '';
+  for (const id of TRIBE_IDS) {
+    const t = T(id);
+    list.append(h('button', { class: 'tcard', type: 'button', onclick: () => startGame(id) },
+      h('div', { class: 'tn' }, crest(id), h('div', null, h('small', null, t.age), h('br'), h('b', null, t.name))),
+      h('p', null, t.lore),
+      h('p', null, h('span', { class: 'k' }, `${t.perk}: `), t.perkText),
+      h('p', null, h('span', { class: 'k' }, `Titan, ${t.titan.name}: `), `${t.titan.note}`),
+      h('p', null, h('span', { class: 'k' }, `Wonder, ${t.unique.name}: `), t.unique.text),
+      h('p', null, h('span', { class: 'k' }, 'Starts with: '), t.start.map(k => TECHS[k].name).join(', '))));
+  }
+}
+function startGame(id) {
+  uidc = 1; genWorld(id, Math.floor(Math.random() * 1e9));
+  $('pick').hidden = true; $('title').hidden = true; $('bar').hidden = false; $('dock').hidden = false;
+  mode = 'map'; fitMap(); const cap = S.cities.find(c => c.owner === id); centerOn(cap.x + 0.5, cap.y + 2);
+  for (const u of S.units) if (u.tribe === id) { u.moved = u.attacked = false; }
+  barSync(); select(tile(cap.x, cap.y)); save();
+  note(`${T(id).name} arrives on the Rift. Three rivals share it with you.`, T(id).c1);
+}
+function renderTech() {
+  const me = S.player, st = S.tribes[me], list = $('techList'); list.textContent = '';
+  $('techNote').textContent = `You have ${st.stars}★. Research costs more the more cities you hold.`;
+  for (const k of TECH_IDS) {
+    const t = TECHS[k], hv = st.techs.includes(k), can = canResearch(me, k), cost = techCost(me, k);
+    list.append(h('button', { class: 'tech' + (hv ? ' have' : ''), type: 'button', disabled: !hv && (!can || st.stars < cost), onclick: () => { if (!hv && research(me, k)) { barSync(); renderTech(); ctxRender(); note(`Researched ${t.name}.`); } } },
+      h('b', null, t.name), h('span', null, t.text), h('em', null, hv ? 'Known' : !can ? `Needs ${t.req === 'any3' ? 'Smithery, Engineering or Chivalry' : TECHS[t.req].name}` : `${cost}★`)));
+  }
+}
+function renderCodex() {
+  const b = $('codexBody'); b.textContent = '';
+  b.append(h('p', null, 'The Clock of Ages kept every era in its own drawer. When it shattered, the drawers spilled onto one continent. Scholars call it the Rift. Everyone else calls it home, and is not happy about the neighbors.'));
+  b.append(h('h3', { style: 'margin:0;font-family:Cinzel,serif;color:#e9c478' }, 'How war works here'));
+  for (const line of [
+    'Capture villages to found cities. Harvest crops, game, fish and ore inside your borders to grow them. Every level brings a reward.',
+    'Research technology to unlock units, harvesting, sailing, walls and cannons. Each tribe starts with its own knowledge.',
+    'Fight in the open with Polytopia-style combat: attack, defense and remaining health decide every clash. Forests, mountains and walls protect defenders.',
+    'Stratego rules on the field: enemy units hide their rank until you fight them. Spies kill a Titan or Knight outright if they strike first. Hidden traps wait inside borders.',
+    'To take a city, clear its garrison, bring units next to it and raid it. Drop your squads around its walls Clash-style. Destroy the Town Hall and the city is yours.',
+    'Build your own defenses in each city: walls, towers, cannons, mines, barracks and your tribe’s wonder. Rivals raid you the same way.',
+    `After ${TURNS} turns, the highest score is remembered. Conquer every rival to win early.`]) b.append(h('p', null, line));
+  b.append(h('h3', { style: 'margin:0;font-family:Cinzel,serif;color:#e9c478' }, 'Tribes of the Rift'));
+  const tl = h('div', { class: 'tribes' }); for (const id of TRIBE_IDS) tl.append(h('div', { class: 'tcard' }, h('div', { class: 'tn' }, crest(id), h('div', null, h('small', null, T(id).age), h('br'), h('b', null, T(id).name))), h('p', null, T(id).lore))); b.append(tl);
+}
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { b.closest('.sheet').hidden = true; }));
+$('tNew').addEventListener('click', () => { renderPick(); $('pick').hidden = false; });
+$('tContinue').addEventListener('click', () => { if (savedJson && loadSave(savedJson)) { $('title').hidden = true; $('bar').hidden = $('dock').hidden = false; mode = 'map'; fitMap(); const cap = S.cities.find(c => c.owner === S.player) || S.cities[0]; centerOn(cap.x + 0.5, cap.y + 2); barSync(); ctxRender(); } });
+$('bTech').addEventListener('click', () => { renderTech(); $('techSheet').hidden = false; });
+$('bCodex').addEventListener('click', () => { renderCodex(); $('codex').hidden = false; });
+$('bEnd').addEventListener('click', () => { if (mode !== 'map' || !$('modal').hidden) return; endTurn(); });
+
+/* ---------- pointer: pan, pinch, tap ---------- */
+const ptrs = new Map(); let drag = null, pinch = null;
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t: performance.now() }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; drag = null; } });
+cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (mode !== 'map') return; if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, 0.45, 2.4); } else if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 7) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } } });
+const pup = e => {
+  if (drag && !drag.moved && ptrs.size === 1) {
+    const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    if (mode === 'map') { const [x, y] = screenToTile(sx, sy); tapTile(x, y); }
+    else if (mode === 'city') tapCity(sx, sy);
+    else if (mode === 'raid') tapRaid(sx, sy);
+  }
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) drag = null;
+};
+cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'map') cam.z = clamp(cam.z * Math.exp(-e.deltaY * 0.0015), 0.45, 2.4); }, { passive: false });
+addEventListener('resize', () => { resize(); if (mode === 'city' || mode === 'raid') cityLayoutView(); });
+
+/* ---------- the loop ---------- */
+let last = performance.now(), titleS = null;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  g = mainG; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (mode === 'title') {
+    if (!titleS) { const keep = S; genWorld(pickR(TRIBE_IDS), 7); for (const t of S.map) t.seen = true; S.titleMode = true; titleS = S; S = keep; }
+    const keep = S; S = titleS; cam.z = clamp(Math.min(W / (N * TW * 0.7), H / (N * TH * 1.2)), 0.5, 1.6); cam.x = Math.sin(time * 0.1) * 60; cam.y = (N * TH) / 2 - 40; drawMap(); S = keep;
+  } else if (mode === 'map' && S) drawMap();
+  else if (mode === 'city' && viewCity) drawCityGrid(viewCity, viewCity.layout, false);
+  else if (mode === 'raid' && RD) {
+    stepRaid(dt); drawCityGrid(RD.city, RD.blds, true);
+    $('raidbar').hidden = false; $('raidbar').textContent = `${Math.round(destruction() * 100)}% destroyed · ${Math.max(0, Math.ceil(RD.timeLimit - RD.t))}s`;
+    if (RD.over && !RD.shown) { RD.shown = true; setTimeout(raidFinished, 900); }
+  }
+  if (mode !== 'raid') $('raidbar').hidden = true;
+  requestAnimationFrame(frame);
+}
+resize(); titleSync(); requestAnimationFrame(frame); connect();
+window.epochfall = { get S() { return S; }, startGame, endTurn, tile, unitAt, openRaid, openCity, get RD() { return RD; }, stepRaid, combat, moveUnit, reachable, raidables, setMode: m => { mode = m; } };
+})();
+</script>
